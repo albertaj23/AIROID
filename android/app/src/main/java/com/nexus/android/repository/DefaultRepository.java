@@ -348,16 +348,21 @@ public final class DefaultRepository implements NexusRepository {
 
     @Override
     public User refreshMe() throws NexusException {
-        MeResponse me = guard(() -> api().me());
+        ApiClient a = api();
+        String asked = tokenFor(a.config());
+        MeResponse me = guard(a::me);
         User u = me == null ? null : me.user;
-        if (u != null) {
-            ServerConfig hub = server();
-            accountHub = hub == null ? null : hub.hubKey();
-            accountId = u.id;
+        synchronized (this) {
+            // Signed out, or another account or hub since: this answer is about a session that is gone.
+            if (!a.config().equals(config) || !Objects.equals(asked, tokenFor(config))) return u;
+            if (u != null) {
+                accountHub = config.hubKey();
+                accountId = u.id;
+            }
+            applyAccess(me == null ? null : me.access); // before the user: the role is read together with it
+            Live.set(userLive, u);
+            Live.set(googleLive, me == null ? null : me.google);
         }
-        applyAccess(me == null ? null : me.access); // before the user: the role is read together with it
-        Live.set(userLive, u);
-        Live.set(googleLive, me == null ? null : me.google);
         return u;
     }
 

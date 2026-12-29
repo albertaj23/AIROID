@@ -22,6 +22,10 @@ import java.util.Map;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import mockwebserver3.Dispatcher;
 import mockwebserver3.MockResponse;
@@ -63,6 +67,14 @@ public class DefaultRepositoryTest {
     private volatile boolean hidden;
     private DefaultRepository repo;
     private volatile WsServer wsServer;
+    /**
+     * A thread of its own, as in the app. Run in place, this work would call the repository while the
+     * realtime client holds its lock, and deadlock with a sign-out on the test's thread.
+     */
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    /** While set, {@code /auth/me} answers only after it opens. */
+    private volatile CountDownLatch meGate;
+    private final CountDownLatch meAsked = new CountDownLatch(1);
 
     /** The hub side of the realtime socket: sends hello on open. */
     private static final class WsServer extends okhttp3.WebSocketListener {
@@ -99,7 +111,7 @@ public class DefaultRepositoryTest {
         server = new MockWebServer();
         server.setDispatcher(new Dispatcher() {
             @Override
-            public MockResponse dispatch(RecordedRequest r) {
+            public MockResponse dispatch(RecordedRequest r) throws InterruptedException {
                 requests.add(r);
                 String t = r.getTarget();
                 if (t.equals("/api/v1/auth/login")) {
@@ -108,6 +120,11 @@ public class DefaultRepositoryTest {
                             + "\"clientType\":\"android\",\"expiresAt\":\"2027-01-22T10:15:30.123Z\"},\"token\":\"" + issuedToken + "\"}");
                 }
                 if (t.equals("/api/v1/auth/me")) {
+                    CountDownLatch gate = meGate;
+                    if (gate != null) {
+                        meAsked.countDown();
+                        gate.await(5, TimeUnit.SECONDS);
+                    }
                     return json(200, "{\"user\":{\"id\":\"usr_01JF8Z3W5Q9V2K7M4N6P8R0003\",\"username\":\"sam\",\"role\":\"member\"},"
                             + "\"access\":{\"admin\":false,\"deviceGroupIds\":[" + (hidden ? "" : "\"" + TestData.GROUP + "\"")
                             + "]},\"google\":{\"configured\":true,\"linked\":false}}");
@@ -150,13 +167,14 @@ public class DefaultRepositoryTest {
         server.start();
         Context ctx = ApplicationProvider.getApplicationContext();
         prefs = new ServerPrefs(ctx.getSharedPreferences("repo-test-" + UUID.randomUUID(), Context.MODE_PRIVATE));
-        repo = new DefaultRepository(prefs, tokens, (task, delay) -> () -> {}, Runnable::run, () -> SYNC_CLOCK);
+        repo = new DefaultRepository(prefs, tokens, (task, delay) -> () -> {}, io, () -> SYNC_CLOCK);
         repo.saveServer(ServerConfig.of(server.getHostName(), server.getPort()));
     }
 
     @After
     public void tearDown() {
         server.close();
+        io.shutdownNow();
     }
 
     private static MockResponse json(int code, String body) {
@@ -210,7 +228,7 @@ public class DefaultRepositoryTest {
     public void SRS_8_2_serverIsRememberedAndChangingItDropsTheSession() throws Exception {
         repo.login("admin", "pw");
         assertEquals(repo.server(), prefs.load());
-        DefaultRepository restarted = new DefaultRepository(prefs, tokens, (task, delay) -> () -> {}, Runnable::run, () -> 0L);
+        DefaultRepository restarted = new DefaultRepository(prefs, tokens, (task, delay) -> () -> {}, io, () -> 0L);
         assertTrue("token and hub survive a restart", restarted.isLoggedIn());
         repo.saveServer(ServerConfig.of("192.168.1.99", 3000));
         assertFalse("the new hub has no session", repo.isLoggedIn());
@@ -280,7 +298,7 @@ public class DefaultRepositoryTest {
 
     @Test
     public void NFR_SEC_01_legacyTokenIsMigratedToTheConfiguredHub() {
-        DefaultRepository restarted = new DefaultRepository(prefs, tokens, (task, delay) -> () -> {}, Runnable::run, () -> 0L);
+        DefaultRepository restarted = new DefaultRepository(prefs, tokens, (task, delay) -> () -> {}, io, () -> 0L);
         assertEquals(repo.server().hubKey(), tokens.migratedFor);
         assertFalse(restarted.isLoggedIn());
     }
@@ -440,8 +458,24 @@ public class DefaultRepositoryTest {
         await("pruned", () -> repo.store().getValue().devices.isEmpty()
                 && repo.access().getValue().deviceGroupIds.isEmpty());
 
-        repo.logout();
+        io.submit(() -> repo.logout()).get(10, TimeUnit.SECONDS); // off the main thread, as in the app
+        await("access forgotten", () -> repo.access().getValue() == null && repo.google().getValue() == null);
+    }
+
+    @Test
+    public void FR_AUTH_01_anAnswerAboutTheAccountThatArrivesAfterSignOutIsDropped() throws Exception {
+        repo.login("sam", "pw");
+        CountDownLatch gate = new CountDownLatch(1);
+        meGate = gate;
+        Future<?> late = io.submit(() -> repo.refreshMe());
+        assertTrue(meAsked.await(5, TimeUnit.SECONDS));
+
+        repo.clearSession();
+        gate.countDown();
+        late.get(10, TimeUnit.SECONDS);
         idle();
+
+        assertNull(repo.user().getValue());
         assertNull(repo.access().getValue());
         assertNull(repo.google().getValue());
     }
