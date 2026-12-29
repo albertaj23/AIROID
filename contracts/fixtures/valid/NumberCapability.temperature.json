@@ -1,0 +1,9 @@
+{
+  "name": "temperature_c",
+  "type": "number",
+  "min": -40,
+  "max": 85,
+  "step": 0.1,
+  "unit": "°C",
+  "writable": false
+}

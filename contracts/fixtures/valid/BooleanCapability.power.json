@@ -1,0 +1,6 @@
+{
+  "name": "power",
+  "label": "Power",
+  "type": "boolean",
+  "writable": true
+}

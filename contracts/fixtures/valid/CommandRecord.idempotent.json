@@ -1,0 +1,13 @@
+{
+  "id": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0002",
+  "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+  "request": {
+    "type": "toggle",
+    "capability": "power"
+  },
+  "idempotencyKey": "retry_key_0001",
+  "status": "succeeded",
+  "resultVersion": 9,
+  "createdAt": "2026-12-23T10:15:42.123Z",
+  "completedAt": "2026-12-23T10:15:42.223Z"
+}

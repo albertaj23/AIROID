@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/action_groups" android:title="@string/menu_groups" app:showAsAction="ifRoom" />
+    <item android:id="@+id/action_events" android:title="@string/menu_events" app:showAsAction="ifRoom" />
+    <item android:id="@+id/action_discovery" android:title="@string/menu_discovery" android:visible="false" app:showAsAction="never" />
+    <item android:id="@+id/action_account" android:title="@string/menu_account" app:showAsAction="never" />
+    <item android:id="@+id/action_users" android:title="@string/menu_users" android:visible="false" app:showAsAction="never" />
+    <item android:id="@+id/action_user_groups" android:title="@string/menu_user_groups" android:visible="false" app:showAsAction="never" />
+    <item android:id="@+id/action_real_device" android:title="@string/menu_real_device" android:visible="false" app:showAsAction="never" />
+    <item android:id="@+id/action_network" android:title="@string/menu_network" android:visible="false" app:showAsAction="never" />
+    <item android:id="@+id/action_add_network" android:title="@string/menu_add_network" android:visible="false" app:showAsAction="never" />
+    <item android:id="@+id/action_hub_codes" android:title="@string/menu_hub_codes" android:visible="false" app:showAsAction="never" />
+    <item android:id="@+id/action_server" android:title="@string/menu_server" app:showAsAction="never" />
+    <item android:id="@+id/action_logout" android:title="@string/menu_logout" app:showAsAction="never" />
+</menu>

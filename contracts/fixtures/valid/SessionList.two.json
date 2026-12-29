@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "id": "ses_01JF8Z3W5Q9V2K7M4N6P8R0001",
+      "clientType": "web",
+      "createdAt": "2026-12-23T10:15:10.123Z",
+      "lastSeenAt": "2026-12-23T10:20:00.000Z",
+      "expiresAt": "2027-01-22T10:20:00.000Z",
+      "current": true
+    },
+    {
+      "id": "ses_01JF8Z3W5Q9V2K7M4N6P8R0002",
+      "clientType": "android",
+      "createdAt": "2026-12-23T10:15:10.123Z",
+      "lastSeenAt": "2026-12-23T10:15:10.123Z",
+      "expiresAt": "2027-01-22T10:15:10.123Z",
+      "current": false
+    }
+  ]
+}

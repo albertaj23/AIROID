@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./Device.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "./DeviceId.json"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "type": {
+      "$ref": "./DeviceType.json"
+    },
+    "status": {
+      "$ref": "./ConnectionStatus.json"
+    },
+    "connection": {
+      "$ref": "./AdapterType.json"
+    },
+    "capabilities": {
+      "maxItems": 32,
+      "type": "array",
+      "items": {
+        "$ref": "./Capability.json"
+      }
+    },
+    "metadata": {
+      "$ref": "./Metadata.json"
+    },
+    "adapterConfig": {
+      "$ref": "./AdapterConfig.json"
+    },
+    "groupIds": {
+      "type": "array",
+      "items": {
+        "$ref": "./GroupId.json"
+      }
+    },
+    "rev": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "createdAt": {
+      "$ref": "./Timestamp.json"
+    },
+    "updatedAt": {
+      "$ref": "./Timestamp.json"
+    },
+    "state": {
+      "$ref": "./DeviceState.json"
+    },
+    "networkId": {
+      "$ref": "./NetworkId.json"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "type",
+    "status",
+    "connection",
+    "capabilities",
+    "metadata",
+    "adapterConfig",
+    "groupIds",
+    "rev",
+    "createdAt",
+    "updatedAt"
+  ],
+  "additionalProperties": false
+}

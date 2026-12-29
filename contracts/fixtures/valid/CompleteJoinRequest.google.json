@@ -1,0 +1,7 @@
+{
+  "token": "test-join-token-not-a-secret-000000000000",
+  "google": {
+    "idToken": "test.id.token"
+  },
+  "clientType": "android"
+}

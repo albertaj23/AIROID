@@ -1,0 +1,332 @@
+/*
+ * The signed-out scene, "First light" (docs/design 22.3): the room on the left, the card on the
+ * right; stacked on a phone. Tokens only. Nothing here is hidden waiting for JavaScript.
+ */
+.auth-scene {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  /* Stacked, it hangs from the top: a taller card then moves nothing above it. */
+  align-content: start;
+  justify-items: center;
+  gap: var(--s-4);
+  padding: var(--s-4);
+  overflow: clip;
+}
+
+/* ---- the stage: Iris, headline, room ---- */
+.auth-scene__stage {
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.auth-scene__mark {
+  display: grid;
+  justify-items: center;
+}
+.auth-scene .auth-scene__mark .iris {
+  --iris-px: 72px;
+  gap: var(--s-4);
+}
+/* The rings circle the Iris itself and stay clear of the wordmark under it. */
+.auth-scene__mark .rings {
+  top: 36px;
+  scale: 0.64;
+}
+.auth-scene .auth-scene__mark .wordmark__art {
+  font-size: 1.05rem;
+}
+.auth-scene__headline {
+  margin: var(--s-3) 0 0;
+  min-height: 1.15em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.6rem, 0.9rem + 3.4vw, 2.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+/* The mask the words rise behind; the padding keeps descenders out of its way. */
+.auth-scene__word {
+  display: inline-block;
+  overflow: clip;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  vertical-align: top;
+}
+.auth-scene__word > span {
+  display: inline-block;
+}
+.auth-scene__line {
+  margin: var(--s-2) 0 0;
+  min-height: 1.55em;
+  color: var(--text);
+  text-wrap: pretty;
+}
+
+/* ---- the room ---- */
+.sketch {
+  display: block;
+  width: min(300px, 82%);
+  height: auto;
+  margin-top: var(--s-2);
+  overflow: visible;
+}
+.sketch__line,
+.sketch__trace,
+.sketch__floor {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sketch__line {
+  stroke: color-mix(in srgb, var(--text-muted) 78%, transparent);
+  transition:
+    stroke 280ms var(--ease-out, ease-out),
+    filter 280ms var(--ease-out, ease-out);
+}
+.sketch__trace {
+  stroke: var(--ember-hover);
+  stroke-width: 2.4;
+  opacity: 0;
+}
+.sketch__floor {
+  stroke-width: 1.5;
+}
+.sketch__stop {
+  stop-color: var(--ember);
+}
+.sketch__stop-b {
+  stop-color: var(--phosphor);
+}
+.sketch__glow {
+  opacity: 0;
+  transition: opacity 280ms var(--ease-out, ease-out);
+}
+.sketch__spark {
+  fill: none;
+  stroke: var(--ember);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.sketch__dot {
+  fill: var(--ember);
+}
+.sketch__item[data-on='true'] .sketch__line {
+  stroke: var(--ember);
+  filter: drop-shadow(0 0 5px var(--ember-glow));
+}
+.sketch__item[data-on='true'] .sketch__glow {
+  opacity: 1;
+}
+/* Refused: the lights go out a touch more slowly than they came on. */
+.auth-scene[data-mood='refused'] :is(.sketch__line, .sketch__glow) {
+  transition-duration: 360ms;
+}
+
+/* While the hub answers, a small light runs along the floor. */
+.sketch__runner {
+  fill: var(--ember);
+  opacity: 0;
+}
+.auth-scene[data-mood='submitting'] .sketch__runner {
+  opacity: 1;
+  animation: auth-run 1.1s var(--ease-in-out, ease-in-out) infinite alternate;
+}
+@keyframes auth-run {
+  to {
+    transform: translateX(384px);
+  }
+}
+
+/* ---- the card ---- */
+.auth-scene__side {
+  width: min(420px, 100%);
+  display: flex;
+  justify-content: center;
+}
+.auth-scene__card {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--surface-raised) 90%, transparent);
+  box-shadow: var(--shadow-2);
+  overflow: clip;
+  transition: border-color 280ms ease;
+}
+.auth-scene[data-mood='success'] .auth-scene__card {
+  border-color: var(--ember);
+}
+.auth-scene .card.login {
+  gap: 0;
+  padding: var(--s-5);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.auth-scene .login h1 {
+  margin: 0 0 var(--s-4);
+  font-size: var(--t-h2);
+}
+.auth-scene .login > p {
+  margin-top: 0;
+}
+.auth-scene .login .field {
+  margin-bottom: var(--s-3);
+}
+.auth-scene .login .field > span {
+  font-size: var(--t-small);
+  color: var(--text-muted);
+}
+.auth-scene .login input {
+  width: 100%;
+  min-height: 2.9rem;
+  padding-inline: var(--s-3);
+  background: var(--surface);
+}
+.auth-scene .login .btn-primary,
+.auth-scene .login .auth-google {
+  width: 100%;
+  min-height: 2.9rem;
+}
+.auth-scene .login .btn-primary {
+  margin-top: var(--s-2);
+}
+/* Accepted: the button stays lit while the room answers. */
+.auth-scene[data-mood='success'] .login .btn-primary:disabled {
+  opacity: 1;
+}
+.auth-scene .login form {
+  display: flex;
+  flex-direction: column;
+}
+.auth-scene .login > :last-child {
+  margin-bottom: 0;
+}
+.auth-scene .login > p:last-child {
+  margin-top: var(--s-4);
+  text-align: center;
+}
+.auth-scene .login .field__hint {
+  margin: calc(var(--s-2) * -1) 0 var(--s-3);
+}
+.auth-scene__card:empty {
+  min-height: 21.75rem;
+}
+/* Waiting for the session or a page chunk: as tall as the sign-in card, so nothing jumps. */
+.auth-scene__wait,
+.auth-scene__card > .skeleton-page {
+  display: grid;
+  align-content: center;
+  min-height: 21.75rem;
+  padding: var(--s-6) var(--s-5);
+  text-align: center;
+}
+
+/* ---- fog, behind everything in the scene ---- */
+.fog,
+.fog__canvas,
+.fog__scrim {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.fog {
+  z-index: -1;
+  background: var(--bg);
+}
+.fog__canvas {
+  opacity: var(--fog-opacity);
+  animation: fog-in 700ms ease-out backwards;
+  transition: filter 400ms ease-out;
+}
+.auth-scene[data-mood='success'] .fog__canvas {
+  filter: brightness(1.35) saturate(1.15);
+}
+@keyframes fog-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Keeps text at its contrast levels over the brightest fog (design 3.5). */
+.fog__scrim {
+  background: color-mix(in srgb, var(--bg) var(--fog-scrim), transparent);
+}
+
+/* ---- two columns ---- */
+@media (min-width: 1024px) {
+  .auth-scene {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-content: center;
+    align-items: center;
+    padding: var(--s-6);
+  }
+  .auth-scene__stage {
+    width: min(620px, 100%);
+  }
+  .auth-scene .auth-scene__mark .iris {
+    --iris-px: 112px;
+    gap: var(--s-5);
+  }
+  .auth-scene__mark .rings {
+    top: 56px;
+    scale: 1;
+  }
+  .auth-scene .auth-scene__mark .wordmark__art {
+    font-size: 1.5rem;
+  }
+  .auth-scene__headline {
+    /* Two lines are kept for it, whatever it says; one line sits by the text under it. */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    /* A fixed box, so the display font arriving late moves nothing below it. */
+    height: 2.32em;
+    margin-top: var(--s-5);
+    font-size: var(--t-hero);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+  .auth-scene__line {
+    margin-top: var(--s-4);
+    font-size: 1.0625rem;
+  }
+  .sketch {
+    width: min(540px, 100%);
+    margin-top: var(--s-6);
+  }
+}
+
+/* ---- preferences ---- */
+.motion-reduced .auth-scene :is(.sketch__line, .sketch__glow, .auth-scene__card) {
+  transition: none;
+}
+.motion-reduced .auth-scene .sketch__runner {
+  animation: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-scene :is(.sketch__line, .sketch__glow, .auth-scene__card) {
+    transition: none;
+  }
+  .auth-scene .sketch__runner {
+    animation: none;
+    opacity: 0;
+  }
+}
+@media (forced-colors: active) {
+  .sketch__line,
+  .sketch__floor {
+    stroke: CanvasText;
+  }
+}

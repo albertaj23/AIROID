@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Fast gate + secret scan on staged changes.
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+gitleaks git --staged --redact --no-banner "$ROOT"
+[[ "${NEXUS_SKIP_FAST_GATE:-0}" == 1 ]] || "$ROOT/scripts/verify.sh" --level fast --quiet

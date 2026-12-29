@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./SetupRequest.json",
+  "type": "object",
+  "properties": {
+    "username": {
+      "$ref": "./Username.json"
+    },
+    "password": {
+      "$ref": "./NewPassword.json"
+    },
+    "clientType": {
+      "$ref": "./ClientType.json"
+    },
+    "setupCode": {
+      "$ref": "./OneTimeCode.json"
+    }
+  },
+  "required": [
+    "username",
+    "password",
+    "clientType"
+  ],
+  "additionalProperties": false
+}

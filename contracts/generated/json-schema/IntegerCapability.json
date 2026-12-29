@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./IntegerCapability.json",
+  "type": "object",
+  "properties": {
+    "name": {
+      "$ref": "./CapabilityName.json"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "writable": {
+      "type": "boolean"
+    },
+    "type": {
+      "type": "string",
+      "const": "integer"
+    },
+    "min": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "max": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "step": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "unit": {
+      "type": "string",
+      "maxLength": 16
+    }
+  },
+  "required": [
+    "name",
+    "writable",
+    "type",
+    "min",
+    "max"
+  ],
+  "additionalProperties": false
+}

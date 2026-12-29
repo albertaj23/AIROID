@@ -1,0 +1,16 @@
+{
+  "name": "nexus",
+  "version": "0.1.0",
+  "protocolVersion": 1,
+  "bootId": "boot_01JF8Z3W5Q9V2K7M4N6P8R0001",
+  "startedAt": "2026-12-23T10:15:00.123Z",
+  "lan": true,
+  "urls": ["http://192.168.1.20:3000", "http://127.0.0.1:3000"],
+  "mdns": true,
+  "udp": {
+    "direct": {
+      "host": "192.168.1.20",
+      "port": 5684
+    }
+  }
+}

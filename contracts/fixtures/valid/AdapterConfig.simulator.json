@@ -1,0 +1,5 @@
+{
+  "profile": "light",
+  "latencyMs": 50,
+  "failureRate": 0.05
+}

@@ -1,0 +1,30 @@
+{
+  "name": "@nexus/udp-protocol",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./test-vectors.json": "./test-vectors.json"
+  },
+  "files": [
+    "dist",
+    "test-vectors.json"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --coverage",
+    "gen:vectors": "tsx scripts/gen-vectors.ts"
+  },
+  "devDependencies": {
+    "@nexus/contracts": "workspace:*",
+    "fast-check": "^5.0.1"
+  }
+}

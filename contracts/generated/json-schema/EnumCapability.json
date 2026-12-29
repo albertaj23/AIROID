@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./EnumCapability.json",
+  "type": "object",
+  "properties": {
+    "name": {
+      "$ref": "./CapabilityName.json"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "writable": {
+      "type": "boolean"
+    },
+    "type": {
+      "type": "string",
+      "const": "enum"
+    },
+    "values": {
+      "minItems": 1,
+      "maxItems": 32,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      }
+    }
+  },
+  "required": [
+    "name",
+    "writable",
+    "type",
+    "values"
+  ],
+  "additionalProperties": false
+}

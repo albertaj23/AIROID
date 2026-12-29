@@ -1,0 +1,10 @@
+packages:
+  - contracts
+  - backend
+  - web
+  - harness
+  - packages/udp-protocol
+  - relay
+  - devices/node
+allowBuilds:
+  esbuild: true

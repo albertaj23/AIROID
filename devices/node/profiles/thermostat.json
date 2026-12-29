@@ -1,0 +1,16 @@
+{
+  "capabilities": [
+    { "name": "target", "type": "number", "writable": true, "min": 10, "max": 30, "unit": "°C" },
+    { "name": "mode", "type": "enum", "writable": true, "values": ["off", "heat", "cool"] },
+    {
+      "name": "temperature",
+      "type": "number",
+      "writable": false,
+      "min": -40,
+      "max": 85,
+      "unit": "°C"
+    }
+  ],
+  "state": { "target": 21, "mode": "off", "temperature": 20 },
+  "drift": { "temperature": { "step": 0.2, "min": 17, "max": 25 } }
+}

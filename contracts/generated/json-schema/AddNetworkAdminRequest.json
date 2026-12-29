@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./AddNetworkAdminRequest.json",
+  "type": "object",
+  "properties": {
+    "userId": {
+      "$ref": "./UserId.json"
+    }
+  },
+  "required": [
+    "userId"
+  ],
+  "additionalProperties": false
+}

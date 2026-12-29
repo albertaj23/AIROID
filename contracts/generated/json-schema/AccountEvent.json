@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./AccountEvent.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "./EventId.json"
+    },
+    "type": {
+      "$ref": "./AccountEventType.json"
+    },
+    "userId": {
+      "$ref": "./UserId.json"
+    },
+    "username": {
+      "type": "string"
+    },
+    "actorId": {
+      "$ref": "./UserId.json"
+    },
+    "timestamp": {
+      "$ref": "./Timestamp.json"
+    }
+  },
+  "required": [
+    "id",
+    "type",
+    "userId",
+    "username",
+    "timestamp"
+  ],
+  "additionalProperties": false
+}

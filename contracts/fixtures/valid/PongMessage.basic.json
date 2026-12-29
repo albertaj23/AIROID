@@ -1,0 +1,10 @@
+{
+  "type": "pong",
+  "id": "msg_11",
+  "ts": "2026-12-23T10:15:41.123Z",
+  "seq": 11,
+  "bootId": "boot_01JF8Z3W5Q9V2K7M4N6P8R0001",
+  "data": {
+    "nonce": "n-1"
+  }
+}

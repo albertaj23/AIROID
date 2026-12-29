@@ -1,0 +1,150 @@
+/* Per-device power switch (components/ui/PowerToggle, UI7-03): 28 px dot, 36 px hit area. */
+.ptoggle {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  cursor: auto;
+}
+button.ptoggle__btn,
+button.ptoggle__btn:hover:not(:disabled) {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+button.ptoggle__btn[aria-disabled='true'] {
+  cursor: default;
+}
+.ptoggle__dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid color-mix(in srgb, var(--fog) 40%, transparent);
+  border-radius: 50%;
+  color: var(--fog);
+  transition:
+    background-color var(--d-quick) var(--ease-out),
+    border-color var(--d-quick) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out);
+}
+.ptoggle__dot svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.ptoggle__btn:hover:not([aria-disabled='true']) .ptoggle__dot {
+  border-color: var(--phosphor);
+}
+.ptoggle__btn[data-on='true'] .ptoggle__dot {
+  border-color: var(--phosphor);
+  background: var(--phosphor);
+  color: var(--ink-0);
+  box-shadow: 0 0 12px 2px var(--phosphor-glow);
+}
+.ptoggle__btn[aria-disabled='true']:not([data-pending]) {
+  opacity: 0.5;
+}
+/* Pending: a ring around the dot until the final result. */
+.ptoggle__btn[data-pending] .ptoggle__dot::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 1.5px dashed var(--phosphor);
+  border-radius: 50%;
+}
+.ptoggle:not([data-reduced]) .ptoggle__btn[data-pending] .ptoggle__dot::after {
+  border-style: solid;
+  animation: ptoggle-pulse 900ms var(--ease-in-out) infinite;
+}
+.ptoggle__btn[data-error] .ptoggle__dot {
+  outline: 2px solid var(--rose);
+  outline-offset: 2px;
+}
+.ptoggle:not([data-reduced]) .ptoggle__btn[data-error] .ptoggle__dot {
+  outline-color: transparent;
+  animation: ptoggle-flash 520ms var(--ease-out) 1;
+}
+/* Out of flow, so an error never moves what is around the switch. */
+.ptoggle__error {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 10;
+  width: max-content;
+  max-width: 14rem;
+  padding: var(--s-1) var(--s-2);
+  transform: translateX(-50%);
+  border: 1px solid var(--rose);
+  border-radius: var(--r-sm);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: var(--t-label);
+  font-weight: 400;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ---- placements ---- */
+/* Stage: every slot keeps the same room under its Object, with or without a switch, so Objects
+   stay on one floor line and nothing moves when a switch appears. Hidden while arranging. */
+.stage:not([data-arranging]) .stage__slot:not(.stage__slot--more) {
+  position: relative;
+  padding-bottom: 36px;
+}
+.stage__slot > .ptoggle {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  margin-left: -18px;
+}
+/* A card sits at the right edge of its row: the bubble grows inwards. */
+.oc__actions .ptoggle__error,
+.chip .ptoggle__error {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+.chip:has(.ptoggle__error) {
+  z-index: 5;
+}
+
+@keyframes ptoggle-pulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.2);
+    opacity: 0.15;
+  }
+}
+@keyframes ptoggle-flash {
+  0%,
+  60% {
+    outline-color: var(--rose);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}
+@media (prefers-contrast: more) {
+  .ptoggle__dot {
+    border-color: var(--fog);
+  }
+}
+@media (forced-colors: active) {
+  .ptoggle__btn[data-on='true'] .ptoggle__dot {
+    background: Highlight;
+    color: HighlightText;
+  }
+}

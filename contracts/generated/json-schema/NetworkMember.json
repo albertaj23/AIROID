@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./NetworkMember.json",
+  "type": "object",
+  "properties": {
+    "userId": {
+      "$ref": "./UserId.json"
+    },
+    "username": {
+      "type": "string"
+    },
+    "role": {
+      "$ref": "./NetworkRole.json"
+    },
+    "status": {
+      "$ref": "./NetworkMemberStatus.json"
+    },
+    "joinedAt": {
+      "$ref": "./Timestamp.json"
+    }
+  },
+  "required": [
+    "userId",
+    "username",
+    "role",
+    "status",
+    "joinedAt"
+  ],
+  "additionalProperties": false
+}

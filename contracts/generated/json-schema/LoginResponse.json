@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./LoginResponse.json",
+  "type": "object",
+  "properties": {
+    "user": {
+      "$ref": "./User.json"
+    },
+    "session": {
+      "$ref": "./SessionInfo.json"
+    },
+    "token": {
+      "type": "string",
+      "minLength": 32
+    }
+  },
+  "required": [
+    "user",
+    "session"
+  ],
+  "additionalProperties": false
+}

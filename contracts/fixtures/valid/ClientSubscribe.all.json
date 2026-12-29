@@ -1,0 +1,7 @@
+{
+  "type": "client:subscribe",
+  "id": "c1",
+  "data": {
+    "scope": "all"
+  }
+}

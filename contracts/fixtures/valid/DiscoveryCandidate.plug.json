@@ -1,0 +1,28 @@
+{
+  "id": "cand_01JF8Z3W5Q9V2K7M4N6P8R0001",
+  "source": "simulator",
+  "name": "Kitchen Plug",
+  "type": "plug",
+  "connection": "simulator",
+  "capabilities": [
+    {
+      "name": "power",
+      "label": "Power",
+      "type": "boolean",
+      "writable": true
+    },
+    {
+      "name": "power_w",
+      "type": "number",
+      "min": 0,
+      "max": 3680,
+      "unit": "W",
+      "writable": false
+    }
+  ],
+  "adapterConfig": {
+    "profile": "plug"
+  },
+  "discoveredAt": "2026-12-23T10:15:50.123Z",
+  "status": "pending"
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./UpdateUserRequest.json",
+  "type": "object",
+  "properties": {
+    "role": {
+      "$ref": "./Role.json"
+    },
+    "email": {
+      "$ref": "./Email.json"
+    }
+  },
+  "additionalProperties": false
+}

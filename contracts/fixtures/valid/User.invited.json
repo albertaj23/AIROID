@@ -1,0 +1,13 @@
+{
+  "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0002",
+  "username": "sam",
+  "role": "member",
+  "status": "invited",
+  "email": "sam@example.com",
+  "invitation": {
+    "expiresAt": "2026-12-28T10:20:00.000Z",
+    "delivery": "manual",
+    "link": "http://192.168.1.20:3000/join/test-join-token-not-a-secret-000000000000"
+  },
+  "createdAt": "2026-12-26T10:20:00.000Z"
+}

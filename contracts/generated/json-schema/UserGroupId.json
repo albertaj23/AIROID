@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./UserGroupId.json",
+  "type": "string",
+  "pattern": "^ugr_[0-9A-HJKMNP-TV-Z]{26}$"
+}

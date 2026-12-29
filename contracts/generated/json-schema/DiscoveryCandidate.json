@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./DiscoveryCandidate.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "./CandidateId.json"
+    },
+    "source": {
+      "$ref": "./DiscoverySource.json"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "type": {
+      "$ref": "./DeviceType.json"
+    },
+    "connection": {
+      "$ref": "./AdapterType.json"
+    },
+    "capabilities": {
+      "minItems": 1,
+      "maxItems": 32,
+      "type": "array",
+      "items": {
+        "$ref": "./Capability.json"
+      }
+    },
+    "adapterConfig": {
+      "$ref": "./AdapterConfig.json"
+    },
+    "discoveredAt": {
+      "$ref": "./Timestamp.json"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "source",
+    "name",
+    "type",
+    "connection",
+    "capabilities",
+    "adapterConfig",
+    "discoveredAt",
+    "status"
+  ],
+  "additionalProperties": false
+}

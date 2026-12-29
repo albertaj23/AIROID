@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./SimConnectivityRequest.json",
+  "type": "object",
+  "properties": {
+    "online": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "online"
+  ],
+  "additionalProperties": false
+}

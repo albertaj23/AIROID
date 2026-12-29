@@ -1,0 +1,32 @@
+# deps / builds
+node_modules/
+dist/
+build/
+.gradle/
+.kotlin/
+*.tsbuildinfo
+coverage/
+playwright-report/
+test-results/
+# runtime data (anchored: a bare `data/` would also hide source packages named data — CCR-AND-002-1)
+/data/
+/backend/data/
+/harness/data/
+*.db
+*.db-wal
+*.db-shm
+reports/
+# env / secrets
+.env
+.env.*
+!.env.example
+local.properties
+*.jks
+*.keystore
+# os / editor
+.DS_Store
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+

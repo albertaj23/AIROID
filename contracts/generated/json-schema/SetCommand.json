@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./SetCommand.json",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "const": "set"
+    },
+    "capability": {
+      "$ref": "./CapabilityName.json"
+    },
+    "value": {
+      "$ref": "./ScalarValue.json"
+    },
+    "idempotencyKey": {
+      "$ref": "./IdempotencyKey.json"
+    }
+  },
+  "required": [
+    "type",
+    "capability",
+    "value"
+  ],
+  "additionalProperties": false
+}

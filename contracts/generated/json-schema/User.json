@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./User.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "./UserId.json"
+    },
+    "username": {
+      "type": "string"
+    },
+    "role": {
+      "$ref": "./Role.json"
+    },
+    "status": {
+      "$ref": "./UserStatus.json"
+    },
+    "email": {
+      "$ref": "./Email.json"
+    },
+    "invitation": {
+      "$ref": "./AccountLink.json"
+    },
+    "createdAt": {
+      "$ref": "./Timestamp.json"
+    }
+  },
+  "required": [
+    "id",
+    "username",
+    "role",
+    "status",
+    "createdAt"
+  ],
+  "additionalProperties": false
+}

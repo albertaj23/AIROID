@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./DeviceUpdatedMessage.json",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "const": "device:updated"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "ts": {
+      "$ref": "./Timestamp.json"
+    },
+    "seq": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "bootId": {
+      "$ref": "./BootId.json"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "$ref": "./DeviceState.json"
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "$ref": "./CapabilityName.json"
+          }
+        }
+      },
+      "required": [
+        "state",
+        "changed"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "id",
+    "ts",
+    "seq",
+    "bootId",
+    "data"
+  ],
+  "additionalProperties": false
+}

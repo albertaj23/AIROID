@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./CreateNetworkResponse.json",
+  "type": "object",
+  "properties": {
+    "network": {
+      "$ref": "./Network.json"
+    },
+    "joinCode": {
+      "$ref": "./IssuedJoinCode.json"
+    }
+  },
+  "required": [
+    "network"
+  ],
+  "additionalProperties": false
+}

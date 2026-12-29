@@ -1,0 +1,35 @@
+{
+  "items": [
+    {
+      "profile": "light",
+      "type": "light",
+      "defaultName": "Simulated Light",
+      "capabilities": [
+        {
+          "name": "power",
+          "label": "Power",
+          "type": "boolean",
+          "writable": true
+        },
+        {
+          "name": "brightness",
+          "label": "Brightness",
+          "type": "integer",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "writable": true
+        }
+      ],
+      "defaultState": {
+        "power": false,
+        "brightness": 0
+      },
+      "defaultConfig": {
+        "latencyMs": 50,
+        "failureRate": 0
+      }
+    }
+  ]
+}

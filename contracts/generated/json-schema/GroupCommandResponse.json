@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./GroupCommandResponse.json",
+  "type": "object",
+  "properties": {
+    "groupId": {
+      "$ref": "./GroupId.json"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "./GroupCommandItem.json"
+      }
+    }
+  },
+  "required": [
+    "groupId",
+    "items"
+  ],
+  "additionalProperties": false
+}

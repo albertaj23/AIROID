@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./DeviceStatusMessage.json",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "const": "device:status"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "ts": {
+      "$ref": "./Timestamp.json"
+    },
+    "seq": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "bootId": {
+      "$ref": "./BootId.json"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "deviceId": {
+          "$ref": "./DeviceId.json"
+        },
+        "status": {
+          "$ref": "./ConnectionStatus.json"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "deviceId",
+        "status",
+        "version"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "id",
+    "ts",
+    "seq",
+    "bootId",
+    "data"
+  ],
+  "additionalProperties": false
+}

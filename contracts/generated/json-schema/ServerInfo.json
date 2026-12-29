@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./ServerInfo.json",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "const": "nexus"
+    },
+    "version": {
+      "type": "string"
+    },
+    "protocolVersion": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "bootId": {
+      "$ref": "./BootId.json"
+    },
+    "startedAt": {
+      "$ref": "./Timestamp.json"
+    },
+    "lan": {
+      "type": "boolean"
+    },
+    "urls": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "mdns": {
+      "type": "boolean"
+    },
+    "udp": {
+      "$ref": "./ServerUdpInfo.json"
+    }
+  },
+  "required": [
+    "name",
+    "version",
+    "protocolVersion",
+    "bootId",
+    "startedAt",
+    "lan",
+    "urls",
+    "mdns"
+  ],
+  "additionalProperties": false
+}

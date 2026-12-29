@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./Capability.json",
+  "oneOf": [
+    {
+      "$ref": "./BooleanCapability.json"
+    },
+    {
+      "$ref": "./IntegerCapability.json"
+    },
+    {
+      "$ref": "./NumberCapability.json"
+    },
+    {
+      "$ref": "./EnumCapability.json"
+    },
+    {
+      "$ref": "./StringCapability.json"
+    }
+  ]
+}

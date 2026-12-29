@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./ApproveCandidateRequest.json",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "groupIds": {
+      "maxItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "./GroupId.json"
+      }
+    },
+    "networkId": {
+      "$ref": "./NetworkId.json"
+    }
+  },
+  "additionalProperties": false
+}

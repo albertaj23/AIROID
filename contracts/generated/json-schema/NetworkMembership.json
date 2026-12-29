@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./NetworkMembership.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "./NetworkId.json"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "role": {
+      "$ref": "./NetworkRole.json"
+    },
+    "status": {
+      "$ref": "./NetworkMemberStatus.json"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "role",
+    "status"
+  ],
+  "additionalProperties": false
+}

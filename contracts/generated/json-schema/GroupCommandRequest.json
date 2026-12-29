@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./GroupCommandRequest.json",
+  "type": "object",
+  "properties": {
+    "capability": {
+      "$ref": "./CapabilityName.json"
+    },
+    "value": {
+      "$ref": "./ScalarValue.json"
+    },
+    "idempotencyKey": {
+      "$ref": "./IdempotencyKey.json"
+    }
+  },
+  "required": [
+    "capability",
+    "value"
+  ],
+  "additionalProperties": false
+}

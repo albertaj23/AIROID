@@ -1,0 +1,7 @@
+{
+  "type": "client:ping",
+  "id": "c2",
+  "data": {
+    "nonce": "n-1"
+  }
+}

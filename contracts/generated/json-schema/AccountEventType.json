@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./AccountEventType.json",
+  "type": "string",
+  "enum": [
+    "account.created",
+    "account.invited",
+    "account.joined",
+    "account.disabled",
+    "account.enabled",
+    "account.deleted",
+    "account.role_changed",
+    "account.email_changed",
+    "invitation.resent",
+    "invitation.revoked",
+    "mail.failed",
+    "password.reset_requested",
+    "password.reset",
+    "password.changed",
+    "google.linked",
+    "google.unlinked"
+  ]
+}

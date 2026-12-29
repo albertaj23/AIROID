@@ -1,0 +1,7 @@
+{
+  "name": "x",
+  "type": "integer",
+  "min": 10,
+  "max": 1,
+  "writable": true
+}

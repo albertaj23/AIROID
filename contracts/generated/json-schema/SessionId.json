@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./SessionId.json",
+  "type": "string",
+  "pattern": "^ses_[0-9A-HJKMNP-TV-Z]{26}$"
+}

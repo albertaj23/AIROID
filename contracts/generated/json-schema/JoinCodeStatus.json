@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./JoinCodeStatus.json",
+  "type": "object",
+  "properties": {
+    "joinCode": {
+      "$ref": "./JoinCode.json"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,29 @@
+/* Page scrolling (lib/scroll.ts, design 22.2). Lenis moves the page one frame at a time, so the
+   browser's own smooth scrolling has to stay out of its way. */
+html.lenis {
+  scroll-behavior: auto;
+}
+
+/* Behind a sheet or a confirm dialog. */
+html.scroll-locked {
+  overflow: hidden;
+}
+
+/* A device page arriving sideways must not give the page a horizontal scrollbar. */
+.content:has(> .route-page[data-turn='x']) {
+  overflow-x: clip;
+}
+
+/* Previous and next device (components/shell/DevicePager.tsx). */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-3);
+}
+.pager button {
+  min-height: 44px;
+}
+.pager__at {
+  font-variant-numeric: tabular-nums;
+}

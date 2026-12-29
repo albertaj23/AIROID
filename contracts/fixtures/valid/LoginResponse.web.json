@@ -1,0 +1,14 @@
+{
+  "user": {
+    "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+    "username": "admin",
+    "role": "admin",
+    "status": "active",
+    "createdAt": "2026-12-23T10:15:01.123Z"
+  },
+  "session": {
+    "id": "ses_01JF8Z3W5Q9V2K7M4N6P8R0001",
+    "clientType": "web",
+    "expiresAt": "2027-01-22T10:15:30.123Z"
+  }
+}

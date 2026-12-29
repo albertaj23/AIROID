@@ -1,0 +1,6 @@
+# local Python environment
+python/.venv/
+__pycache__/
+# ESP32: real Wi-Fi credentials and the device key; PlatformIO output
+esp32/nexus_light/secrets.h
+esp32/.pio/

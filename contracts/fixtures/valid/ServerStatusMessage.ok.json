@@ -1,0 +1,11 @@
+{
+  "type": "server:status",
+  "id": "msg_2",
+  "ts": "2026-12-23T10:15:32.123Z",
+  "seq": 2,
+  "bootId": "boot_01JF8Z3W5Q9V2K7M4N6P8R0001",
+  "data": {
+    "status": "ok",
+    "urls": ["http://192.168.1.20:3000"]
+  }
+}

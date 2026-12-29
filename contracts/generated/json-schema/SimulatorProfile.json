@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./SimulatorProfile.json",
+  "type": "object",
+  "properties": {
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+    },
+    "type": {
+      "$ref": "./DeviceType.json"
+    },
+    "defaultName": {
+      "type": "string"
+    },
+    "capabilities": {
+      "minItems": 1,
+      "maxItems": 32,
+      "type": "array",
+      "items": {
+        "$ref": "./Capability.json"
+      }
+    },
+    "defaultState": {
+      "$ref": "./StateMap.json"
+    },
+    "defaultConfig": {
+      "$ref": "./AdapterConfig.json"
+    }
+  },
+  "required": [
+    "profile",
+    "type",
+    "defaultName",
+    "capabilities",
+    "defaultState",
+    "defaultConfig"
+  ],
+  "additionalProperties": false
+}

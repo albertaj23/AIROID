@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "allowJs": false, "jsx": "react-jsx", "noEmit": true },
+  "include": ["contracts/src", "backend/src", "web/src", "harness/src", "packages/udp-protocol/src"]
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./MyNetwork.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "./NetworkId.json"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "approveJoins": {
+      "type": "boolean"
+    },
+    "createdAt": {
+      "$ref": "./Timestamp.json"
+    },
+    "updatedAt": {
+      "$ref": "./Timestamp.json"
+    },
+    "role": {
+      "$ref": "./NetworkRole.json"
+    },
+    "status": {
+      "$ref": "./NetworkMemberStatus.json"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "approveJoins",
+    "createdAt",
+    "updatedAt",
+    "role",
+    "status"
+  ],
+  "additionalProperties": false
+}

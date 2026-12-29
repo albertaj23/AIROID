@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./CreateGroupRequest.json",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "deviceIds": {
+      "maxItems": 256,
+      "type": "array",
+      "items": {
+        "$ref": "./DeviceId.json"
+      }
+    },
+    "networkId": {
+      "$ref": "./NetworkId.json"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "additionalProperties": false
+}

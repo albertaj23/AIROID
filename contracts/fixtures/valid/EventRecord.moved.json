@@ -1,0 +1,10 @@
+{
+  "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0009",
+  "type": "device.moved",
+  "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+  "payload": {
+    "fromGroupId": "grp_01JF8Z3W5Q9V2K7M4N6P8R0001",
+    "toGroupId": "grp_01JF8Z3W5Q9V2K7M4N6P8R0002"
+  },
+  "timestamp": "2026-12-25T10:00:00.000Z"
+}

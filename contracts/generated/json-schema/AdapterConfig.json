@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./AdapterConfig.json",
+  "type": "object",
+  "propertyNames": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 64
+  },
+  "additionalProperties": {
+    "$ref": "./ScalarValue.json"
+  }
+}

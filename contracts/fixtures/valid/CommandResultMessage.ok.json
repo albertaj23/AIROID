@@ -1,0 +1,22 @@
+{
+  "type": "command:result",
+  "id": "msg_10",
+  "ts": "2026-12-23T10:15:40.123Z",
+  "seq": 10,
+  "bootId": "boot_01JF8Z3W5Q9V2K7M4N6P8R0001",
+  "data": {
+    "command": {
+      "id": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+      "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+      "request": {
+        "type": "set",
+        "capability": "brightness",
+        "value": 80
+      },
+      "status": "succeeded",
+      "resultVersion": 8,
+      "createdAt": "2026-12-23T10:15:40.123Z",
+      "completedAt": "2026-12-23T10:15:41.123Z"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./IssuedHubCode.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "./AccessCodeId.json"
+    },
+    "createdAt": {
+      "$ref": "./Timestamp.json"
+    },
+    "expiresAt": {
+      "$ref": "./Timestamp.json"
+    },
+    "code": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "createdAt",
+    "expiresAt",
+    "code"
+  ],
+  "additionalProperties": false
+}

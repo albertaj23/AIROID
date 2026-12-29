@@ -1,0 +1,58 @@
+/* Drag-and-drop engine (docs/design/AIROID_DESIGN.md 19.2). The ghost's position is set from code
+   (CSSOM); no inline styles in markup. */
+.dnd-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  pointer-events: none;
+  will-change: transform;
+}
+.dnd-ghost__body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-raised);
+  font-size: var(--t-label);
+  white-space: nowrap;
+}
+.dnd-ghost__body[data-lift] {
+  scale: 1.04;
+  box-shadow: var(--shadow-2);
+}
+.dnd-ghost__body[data-stack] {
+  outline: 1px solid var(--border-strong);
+  outline-offset: 3px;
+}
+.dnd-ghost__more {
+  padding: 0 var(--s-2);
+  border-radius: 999px;
+  border: 1px solid var(--ember);
+  color: var(--ember);
+  font-family: var(--font-mono);
+}
+:root[data-dnd-dragging],
+:root[data-dnd-dragging] * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+[data-dnd-item] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The action button of a toast ("Undo"). */
+.toast__action {
+  flex: none;
+  min-height: 32px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--ember);
+  font-weight: 600;
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./SignupRequest.json",
+  "type": "object",
+  "properties": {
+    "username": {
+      "$ref": "./Username.json"
+    },
+    "password": {
+      "$ref": "./NewPassword.json"
+    },
+    "clientType": {
+      "$ref": "./ClientType.json"
+    }
+  },
+  "required": [
+    "username",
+    "password",
+    "clientType"
+  ],
+  "additionalProperties": false
+}

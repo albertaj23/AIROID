@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./NumberCapability.json",
+  "type": "object",
+  "properties": {
+    "name": {
+      "$ref": "./CapabilityName.json"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "writable": {
+      "type": "boolean"
+    },
+    "type": {
+      "type": "string",
+      "const": "number"
+    },
+    "min": {
+      "type": "number"
+    },
+    "max": {
+      "type": "number"
+    },
+    "step": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "unit": {
+      "type": "string",
+      "maxLength": 16
+    }
+  },
+  "required": [
+    "name",
+    "writable",
+    "type",
+    "min",
+    "max"
+  ],
+  "additionalProperties": false
+}

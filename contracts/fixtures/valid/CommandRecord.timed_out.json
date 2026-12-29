@@ -1,0 +1,15 @@
+{
+  "id": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0002",
+  "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+  "request": {
+    "type": "toggle",
+    "capability": "power"
+  },
+  "status": "timed_out",
+  "error": {
+    "code": "ADAPTER_TIMEOUT",
+    "message": "Device did not respond within 5000 ms"
+  },
+  "createdAt": "2026-12-23T10:15:42.123Z",
+  "completedAt": "2026-12-23T10:15:47.123Z"
+}

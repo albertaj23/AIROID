@@ -1,0 +1,20 @@
+{
+  "type": "device:updated",
+  "id": "msg_3",
+  "ts": "2026-12-23T10:15:33.123Z",
+  "seq": 3,
+  "bootId": "boot_01JF8Z3W5Q9V2K7M4N6P8R0001",
+  "data": {
+    "state": {
+      "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+      "version": 8,
+      "reported": {
+        "power": true,
+        "brightness": 80
+      },
+      "desired": {},
+      "updatedAt": "2026-12-23T10:15:31.123Z"
+    },
+    "changed": ["brightness"]
+  }
+}

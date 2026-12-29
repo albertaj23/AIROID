@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./SetUserGroupMembersRequest.json",
+  "type": "object",
+  "properties": {
+    "userIds": {
+      "maxItems": 256,
+      "type": "array",
+      "items": {
+        "$ref": "./UserId.json"
+      }
+    }
+  },
+  "required": [
+    "userIds"
+  ],
+  "additionalProperties": false
+}

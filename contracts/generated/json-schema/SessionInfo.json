@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./SessionInfo.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "./SessionId.json"
+    },
+    "clientType": {
+      "$ref": "./ClientType.json"
+    },
+    "expiresAt": {
+      "$ref": "./Timestamp.json"
+    }
+  },
+  "required": [
+    "id",
+    "clientType",
+    "expiresAt"
+  ],
+  "additionalProperties": false
+}

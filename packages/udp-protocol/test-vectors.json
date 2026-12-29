@@ -1,0 +1,372 @@
+{
+  "protocol": "NXU/1",
+  "description": "Known-answer vectors. Bytes are lowercase hex. See README.md.",
+  "sessions": [
+    {
+      "name": "ulid-device-id",
+      "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0T1A",
+      "psk": "1111111111111111111111111111111111111111111111111111111111111111",
+      "clientRandom": "2222222222222222222222222222222222222222222222222222222222222222",
+      "serverRandom": "3333333333333333333333333333333333333333333333333333333333333333",
+      "sessionId": "a0a1a2a3a4a5a6a7",
+      "hkdf": {
+        "salt": "22222222222222222222222222222222222222222222222222222222222222223333333333333333333333333333333333333333333333333333333333333333",
+        "info": "6e78752f31206465765f30314a46385a335735513956324b374d344e3650385230543141",
+        "okm": "1502eec254b24ca240474f14822327411fff97afdd0e1cc709703284b61a84adf4b172292731f0ce9c72c23c70366c48ce051265cd64da54f763cce7555290ca4812e9598b86a077",
+        "kC2s": "1502eec254b24ca240474f14822327411fff97afdd0e1cc709703284b61a84ad",
+        "kS2c": "f4b172292731f0ce9c72c23c70366c48ce051265cd64da54f763cce7555290ca",
+        "ivPrefixC2s": "4812e959",
+        "ivPrefixS2c": "8b86a077"
+      },
+      "cookie": {
+        "secret": "4444444444444444444444444444444444444444444444444444444444444444",
+        "address": "192.0.2.10",
+        "port": 50000,
+        "value": "2a37091f5578eb5744efb11244cf31ef"
+      },
+      "handshake": {
+        "hello": "111e6465765f30314a46385a335735513956324b374d344e365038523054314122222222222222222222222222222222222222222222222222222222222222220000000000000000000000000000000000000000000000000000000000000000",
+        "cookie": "122a37091f5578eb5744efb11244cf31ef",
+        "hello2": "131e6465765f30314a46385a335735513956324b374d344e365038523054314122222222222222222222222222222222222222222222222222222222222222222a37091f5578eb5744efb11244cf31ef",
+        "welcomeNonce": "8b86a0770000000000000000",
+        "welcomeAad": "14a0a1a2a3a4a5a6a70000000000000000",
+        "welcome": "143333333333333333333333333333333333333333333333333333333333333333a0a1a2a3a4a5a6a7cfe0e147f5314c9223d8edbfde3ef8c344c513ca7f83bb"
+      },
+      "data": [
+        {
+          "direction": "c2s",
+          "type": "DATA",
+          "counter": "1",
+          "nonce": "4812e9590000000000000001",
+          "aad": "15a0a1a2a3a4a5a6a70000000000000001",
+          "plaintextUtf8": "{\"t\":\"hello\",\"caps\":[{\"name\":\"power\",\"type\":\"boolean\",\"writable\":true}],\"fw\":\"1.2.0\",\"state\":{\"power\":false}}",
+          "packet": "15a0a1a2a3a4a5a6a700000000000000017d5261b7fd589bdbb2ac7ed90e6dd60a73a30011fdf3113d648aa1217e05702eaa3270861ba7793549a647b620897ba9e864bf9a4397765def97599e7e34f5139b5a0e1db0f1ec17a09c2897fbe92ae120742c9cd1b252f3b39e5fb1c7c6bf8317247461eb77ef3b830eb103319eba371e5dd84a8fe55e774188a45aa5"
+        },
+        {
+          "direction": "c2s",
+          "type": "DATA",
+          "counter": "2",
+          "nonce": "4812e9590000000000000002",
+          "aad": "15a0a1a2a3a4a5a6a70000000000000002",
+          "plaintextUtf8": "{\"t\":\"state\",\"s\":{\"power\":true}}",
+          "packet": "15a0a1a2a3a4a5a6a7000000000000000247fa96e7d708cc268c8a2c24cca9b468da90470822eb0080ba1c33987026c7eebb6f66b435742059c1b7dcd4fc0691e7"
+        },
+        {
+          "direction": "s2c",
+          "type": "DATA",
+          "counter": "3",
+          "nonce": "8b86a0770000000000000003",
+          "aad": "15a0a1a2a3a4a5a6a70000000000000003",
+          "plaintextUtf8": "{\"t\":\"cmd\",\"id\":\"cmd_01JF8Z3W5Q9V2K7M4N6P8R0T1A\",\"cap\":\"power\",\"val\":true}",
+          "packet": "15a0a1a2a3a4a5a6a700000000000000036ec93b5eaf56614e0a57a2be8d680df8423bed54ed89ae0828b0292494029fa6a8a60d4fa3c4d31ebdf204559404af3b5177b06cbb736ebe910efa6dcf0d44729a276af48c77142731b5e0ad54913023f77ade6b0beeb11c20c5"
+        },
+        {
+          "direction": "c2s",
+          "type": "DATA",
+          "counter": "4",
+          "nonce": "4812e9590000000000000004",
+          "aad": "15a0a1a2a3a4a5a6a70000000000000004",
+          "plaintextUtf8": "{\"t\":\"ack\",\"id\":\"cmd_01JF8Z3W5Q9V2K7M4N6P8R0T1A\",\"ok\":true,\"s\":{\"power\":true}}",
+          "packet": "15a0a1a2a3a4a5a6a70000000000000004d180088d02f8d4da84ef2ca4ed0bbeac8eddbf8d0693551b6b2813e455536be8720abecede627a8ae2a51ef74b1c9a69bd1a4498ca411953dd30b03f393df4c406a4751eab8b3fc40b3daefe7a62d97c5b9554fba1511db47f3af235aa92"
+        },
+        {
+          "direction": "c2s",
+          "type": "DATA",
+          "counter": "5",
+          "nonce": "4812e9590000000000000005",
+          "aad": "15a0a1a2a3a4a5a6a70000000000000005",
+          "plaintextUtf8": "{\"t\":\"ack\",\"id\":\"cmd_01JF8Z3W5Q9V2K7M4N6P8R0T1A\",\"ok\":false,\"err\":\"unsupported\"}",
+          "packet": "15a0a1a2a3a4a5a6a70000000000000005db64e8f10163a20d4712a55ffdc6af7311f2fda1fc9b2b384921ad3aa57457e7f4d891598dfdb392d196815173373d9926505f94254ef3fdf2da3061f9e11f4e0645b272fd2a0a6dbc2ad9ffbc1279b121751ae92f974bd31acdb95b57fc4fd7"
+        },
+        {
+          "direction": "c2s",
+          "type": "DATA",
+          "counter": "6",
+          "nonce": "4812e9590000000000000006",
+          "aad": "15a0a1a2a3a4a5a6a70000000000000006",
+          "plaintextUtf8": "{\"t\":\"hb\"}",
+          "packet": "15a0a1a2a3a4a5a6a700000000000000069ca747a096d600f6d839724e250caafa74cd9f7208fdc6978f61"
+        },
+        {
+          "direction": "c2s",
+          "type": "DATA",
+          "counter": "72623859790382856",
+          "nonce": "4812e9590102030405060708",
+          "aad": "15a0a1a2a3a4a5a6a70102030405060708",
+          "plaintextUtf8": "{}",
+          "packet": "15a0a1a2a3a4a5a6a701020304050607084c9ad9d9d27143f8f0f7018c3ffabc3ea27e"
+        },
+        {
+          "direction": "s2c",
+          "type": "CLOSE",
+          "counter": "100",
+          "nonce": "8b86a0770000000000000064",
+          "aad": "16a0a1a2a3a4a5a6a70000000000000064",
+          "plaintextUtf8": "close",
+          "packet": "16a0a1a2a3a4a5a6a70000000000000064f6e64099a7e53990e5f3ddb4442d9bca2b0f35dd74"
+        }
+      ]
+    },
+    {
+      "name": "short-device-id",
+      "deviceId": "a",
+      "psk": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "clientRandom": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "serverRandom": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+      "sessionId": "ffffffffffffffff",
+      "hkdf": {
+        "salt": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+        "info": "6e78752f312061",
+        "okm": "27616fb1317da33dfaf8aacc16225ba9389056ca45cc3eb82f26b8dfa34064adf56d630e431911cea07795c933477ca7453c5a12c730c31c8985e70bc23f4d4cd6c005bc3063eb50",
+        "kC2s": "27616fb1317da33dfaf8aacc16225ba9389056ca45cc3eb82f26b8dfa34064ad",
+        "kS2c": "f56d630e431911cea07795c933477ca7453c5a12c730c31c8985e70bc23f4d4c",
+        "ivPrefixC2s": "d6c005bc",
+        "ivPrefixS2c": "3063eb50"
+      },
+      "cookie": {
+        "secret": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f",
+        "address": "2001:db8::1",
+        "port": 1,
+        "value": "329e2cc9391fb0bf4323ae260b79028a"
+      },
+      "handshake": {
+        "hello": "110161202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "cookie": "12329e2cc9391fb0bf4323ae260b79028a",
+        "hello2": "130161202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f329e2cc9391fb0bf4323ae260b79028a",
+        "welcomeNonce": "3063eb500000000000000000",
+        "welcomeAad": "14ffffffffffffffff0000000000000000",
+        "welcome": "14404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5fffffffffffffffff3746c6d9727bf8f19bf653d0982b2cd0d8fe03f2e02675"
+      },
+      "data": [
+        {
+          "direction": "c2s",
+          "type": "DATA",
+          "counter": "1",
+          "nonce": "d6c005bc0000000000000001",
+          "aad": "15ffffffffffffffff0000000000000001",
+          "plaintextUtf8": "{\"t\":\"hello\",\"caps\":[{\"name\":\"power\",\"type\":\"boolean\",\"writable\":true}],\"fw\":\"1.2.0\",\"state\":{\"power\":false}}",
+          "packet": "15ffffffffffffffff000000000000000126c4aeabde55679fffc670cc21893ed748402f099df4eb0ff16a3e067ee4fcb14055e162ebe01f877d674d9c0d9c60862b5e6992cee3fca22d5e9fe67470107ba9894fe02363219890af4f0bd9a8fdb95f1dfa96128be5cafeaab7947f13f79204ef3dcd355ef5a20fb241d46d78561e10694bfd14267320ccd72a93cd"
+        },
+        {
+          "direction": "c2s",
+          "type": "DATA",
+          "counter": "2",
+          "nonce": "d6c005bc0000000000000002",
+          "aad": "15ffffffffffffffff0000000000000002",
+          "plaintextUtf8": "{\"t\":\"state\",\"s\":{\"power\":true}}",
+          "packet": "15ffffffffffffffff00000000000000025986241e904b62d7b532267f99b555e0f7b96e9e3d06818ba6dc5d7b57325c83c015de2eccfa0c0884297745a1f969cc"
+        },
+        {
+          "direction": "s2c",
+          "type": "DATA",
+          "counter": "3",
+          "nonce": "3063eb500000000000000003",
+          "aad": "15ffffffffffffffff0000000000000003",
+          "plaintextUtf8": "{\"t\":\"cmd\",\"id\":\"cmd_01JF8Z3W5Q9V2K7M4N6P8R0T1A\",\"cap\":\"power\",\"val\":true}",
+          "packet": "15ffffffffffffffff000000000000000331f3b2a1f6bdc943f9a070bbd7a9ec9785f8e2ec20b3c9f724177701aeccffde1d87536534cc7ff639ef292d08bc0dde955b609b744e24c39f45ddf795255b02c758caaa90a24a5356e2a4979eb70cb32e206ad3a892b565630b"
+        },
+        {
+          "direction": "c2s",
+          "type": "DATA",
+          "counter": "4",
+          "nonce": "d6c005bc0000000000000004",
+          "aad": "15ffffffffffffffff0000000000000004",
+          "plaintextUtf8": "{\"t\":\"ack\",\"id\":\"cmd_01JF8Z3W5Q9V2K7M4N6P8R0T1A\",\"ok\":true,\"s\":{\"power\":true}}",
+          "packet": "15ffffffffffffffff0000000000000004882efc8b278cd77b72a318f2d3353062312e898be343b8106ba31bbfd30dafe0c248fa04b17169f6b64686f02fb7ad945b6a9aea021a59ef23f6c4e7c43a5525b2b53e4515fd91b3fd3c38cda9b9bd6d58a94bfbd0fafc46d4a04f1bbe43"
+        },
+        {
+          "direction": "c2s",
+          "type": "DATA",
+          "counter": "5",
+          "nonce": "d6c005bc0000000000000005",
+          "aad": "15ffffffffffffffff0000000000000005",
+          "plaintextUtf8": "{\"t\":\"ack\",\"id\":\"cmd_01JF8Z3W5Q9V2K7M4N6P8R0T1A\",\"ok\":false,\"err\":\"unsupported\"}",
+          "packet": "15ffffffffffffffff0000000000000005de195469d15f198f6e6b953762d464993f01e9489a34693b48ad3ef2fcd39bceda94afc4b7b6aedf4195db30603b88d1389ad9f27c0b4e325a0af39c181d2a70282194a58db4266005d884c29c0a986de7ea49986a06acd0bd83f33cc81e56d3"
+        },
+        {
+          "direction": "c2s",
+          "type": "DATA",
+          "counter": "6",
+          "nonce": "d6c005bc0000000000000006",
+          "aad": "15ffffffffffffffff0000000000000006",
+          "plaintextUtf8": "{\"t\":\"hb\"}",
+          "packet": "15ffffffffffffffff0000000000000006a40fc00119a8cf4b2e9226ba769e55a1dd7317d87b67e3a004af"
+        },
+        {
+          "direction": "c2s",
+          "type": "DATA",
+          "counter": "72623859790382856",
+          "nonce": "d6c005bc0102030405060708",
+          "aad": "15ffffffffffffffff0102030405060708",
+          "plaintextUtf8": "{}",
+          "packet": "15ffffffffffffffff0102030405060708fa684d66f05f2d60f85b14f07b9b8002dc75"
+        },
+        {
+          "direction": "s2c",
+          "type": "CLOSE",
+          "counter": "100",
+          "nonce": "3063eb500000000000000064",
+          "aad": "16ffffffffffffffff0000000000000064",
+          "plaintextUtf8": "close",
+          "packet": "16ffffffffffffffff00000000000000641efb23a6c2ddc56ccda18ca0a689ad157b4b556139"
+        }
+      ]
+    }
+  ],
+  "cookieRotation": [
+    {
+      "issuedAtMs": 0,
+      "checkedAtMs": 0,
+      "accept": true
+    },
+    {
+      "issuedAtMs": 0,
+      "checkedAtMs": 119999,
+      "accept": true
+    },
+    {
+      "issuedAtMs": 0,
+      "checkedAtMs": 120000,
+      "accept": true
+    },
+    {
+      "issuedAtMs": 0,
+      "checkedAtMs": 239999,
+      "accept": true
+    },
+    {
+      "issuedAtMs": 0,
+      "checkedAtMs": 240000,
+      "accept": false
+    }
+  ],
+  "replayWindow": [
+    {
+      "counter": 1,
+      "accept": true
+    },
+    {
+      "counter": 2,
+      "accept": true
+    },
+    {
+      "counter": 2,
+      "accept": false
+    },
+    {
+      "counter": 5,
+      "accept": true
+    },
+    {
+      "counter": 3,
+      "accept": true
+    },
+    {
+      "counter": 4,
+      "accept": true
+    },
+    {
+      "counter": 3,
+      "accept": false
+    },
+    {
+      "counter": 70,
+      "accept": true
+    },
+    {
+      "counter": 6,
+      "accept": false
+    },
+    {
+      "counter": 7,
+      "accept": true
+    },
+    {
+      "counter": 7,
+      "accept": false
+    },
+    {
+      "counter": 69,
+      "accept": true
+    },
+    {
+      "counter": 70,
+      "accept": false
+    },
+    {
+      "counter": 200,
+      "accept": true
+    },
+    {
+      "counter": 136,
+      "accept": false
+    },
+    {
+      "counter": 137,
+      "accept": true
+    },
+    {
+      "counter": 137,
+      "accept": false
+    },
+    {
+      "counter": 201,
+      "accept": true
+    },
+    {
+      "counter": 138,
+      "accept": true
+    }
+  ],
+  "relay": {
+    "hubId": "c0c1c2c3c4c5c6c7c8c9cacbcccdcecf",
+    "secret": "5555555555555555555555555555555555555555555555555555555555555555",
+    "timestamp": 1790000000000,
+    "mac": "00a11620c1e4ba791d5acc2ccbca72ea3022b9d2f0617c19748d11fae7c2ca27",
+    "register": "4e58523101c0c1c2c3c4c5c6c7c8c9cacbcccdcecf000001a0c4506c0000a11620c1e4ba791d5acc2ccbca72ea3022b9d2f0617c19748d11fae7c2ca27",
+    "keepalive": "4e58523102c0c1c2c3c4c5c6c7c8c9cacbcccdcecf000001a0c4506c0000a11620c1e4ba791d5acc2ccbca72ea3022b9d2f0617c19748d11fae7c2ca27",
+    "peer": "c000020ac350",
+    "innerPacket": "1266666666666666666666666666666666",
+    "toHubFromDevice": "4e58523103c0c1c2c3c4c5c6c7c8c9cacbcccdcecf001266666666666666666666666666666666",
+    "toHubFromRelay": "4e58523103c0c1c2c3c4c5c6c7c8c9cacbcccdcecf06c000020ac3501266666666666666666666666666666666",
+    "toDevice": "4e58523104c0c1c2c3c4c5c6c7c8c9cacbcccdcecf06c000020ac3501266666666666666666666666666666666",
+    "checks": [
+      {
+        "timestamp": 1790000000000,
+        "nowMs": 1790000000000,
+        "lastTimestamp": null,
+        "result": "ok"
+      },
+      {
+        "timestamp": 1790000000000,
+        "nowMs": 1790000060000,
+        "lastTimestamp": null,
+        "result": "ok"
+      },
+      {
+        "timestamp": 1790000000000,
+        "nowMs": 1790000060001,
+        "lastTimestamp": null,
+        "result": "stale"
+      },
+      {
+        "timestamp": 1790000000000,
+        "nowMs": 1789999940000,
+        "lastTimestamp": null,
+        "result": "ok"
+      },
+      {
+        "timestamp": 1790000000000,
+        "nowMs": 1789999939999,
+        "lastTimestamp": null,
+        "result": "stale"
+      },
+      {
+        "timestamp": 1790000000000,
+        "nowMs": 1790000000000,
+        "lastTimestamp": 1790000000000,
+        "result": "replayed"
+      }
+    ]
+  }
+}

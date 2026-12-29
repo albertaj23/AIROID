@@ -1,0 +1,6 @@
+{
+  "mode": "relay",
+  "host": "relay.example.org",
+  "port": 5685,
+  "hubId": "00112233445566778899aabbccddeeff"
+}

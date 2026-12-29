@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./MovedDevice.json",
+  "type": "object",
+  "properties": {
+    "deviceId": {
+      "$ref": "./DeviceId.json"
+    },
+    "fromGroupId": {
+      "$ref": "./GroupId.json"
+    },
+    "toGroupId": {
+      "$ref": "./GroupId.json"
+    }
+  },
+  "required": [
+    "deviceId"
+  ],
+  "additionalProperties": false
+}

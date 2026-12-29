@@ -1,0 +1,2 @@
+# The only dependency: ChaCha20-Poly1305. Everything else is the standard library.
+cryptography>=41

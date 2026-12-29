@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./CreateDeviceRequest.json",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "type": {
+      "$ref": "./DeviceType.json"
+    },
+    "connection": {
+      "$ref": "./AdapterType.json"
+    },
+    "capabilities": {
+      "minItems": 1,
+      "maxItems": 32,
+      "type": "array",
+      "items": {
+        "$ref": "./Capability.json"
+      }
+    },
+    "metadata": {
+      "$ref": "./Metadata.json"
+    },
+    "adapterConfig": {
+      "$ref": "./AdapterConfig.json"
+    },
+    "groupIds": {
+      "maxItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "./GroupId.json"
+      }
+    },
+    "initialState": {
+      "$ref": "./StateMap.json"
+    },
+    "networkId": {
+      "$ref": "./NetworkId.json"
+    }
+  },
+  "required": [
+    "name",
+    "type",
+    "connection",
+    "capabilities"
+  ],
+  "additionalProperties": false
+}

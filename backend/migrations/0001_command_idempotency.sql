@@ -1,0 +1,2 @@
+ALTER TABLE `commands` ADD `idempotency_key` text;--> statement-breakpoint
+CREATE UNIQUE INDEX `commands_device_idem_uq` ON `commands` (`device_id`,`idempotency_key`) WHERE "commands"."idempotency_key" IS NOT NULL;

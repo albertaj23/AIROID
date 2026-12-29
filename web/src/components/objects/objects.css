@@ -1,0 +1,327 @@
+/*
+ * Device Objects (docs/design/AIROID_DESIGN.md 8). Tokens only: no raw colours except the cool end of
+ * the light's colour-temperature range (#FFE9C7, set in LightObject from the spec). Stroke width is
+ * in viewBox units and scales with the size so the line stays about 1.5 px on screen.
+ */
+.obj {
+  display: block;
+  overflow: visible;
+  color: var(--text-muted);
+  --obj-stroke: 1.9;
+  touch-action: none;
+}
+.obj[data-size='dock'] {
+  --obj-stroke: 4.5;
+}
+.obj[data-size='card'] {
+  --obj-stroke: 1.9;
+}
+.obj[data-size='stage'] {
+  --obj-stroke: 1.35;
+}
+.obj[data-size='focus'] {
+  --obj-stroke: 1;
+}
+.obj[data-interactive='true'] {
+  cursor: pointer;
+}
+.obj[data-interactive='true'][data-object-type='light'] {
+  cursor: ns-resize;
+}
+.obj:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 16px;
+}
+
+/* 3.4: offline and unknown are desaturated, 60%, no glow (glows are not drawn when not online) */
+.obj__body {
+  transition:
+    opacity var(--d-slow) var(--ease-out),
+    filter var(--d-slow) var(--ease-out);
+}
+.obj[data-status='offline'] .obj__body,
+.obj[data-status='unknown'] .obj__body {
+  filter: saturate(0.15);
+  opacity: 0.6;
+}
+.obj__unknown {
+  fill: none;
+  stroke: var(--unknown);
+  stroke-width: var(--obj-stroke);
+  stroke-dasharray: 4 4;
+}
+
+/* shared drawing classes */
+.o-line,
+.o-surface,
+.o-slot,
+.o-bulb,
+.o-cone,
+.o-cap,
+.o-chip {
+  stroke: var(--text-muted);
+  stroke-width: var(--obj-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.o-line {
+  fill: none;
+}
+.o-surface {
+  fill: var(--surface-raised);
+}
+.o-slot {
+  fill: var(--ink-3);
+}
+.o-track {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.o-mono,
+.o-metric,
+.o-sending {
+  user-select: none;
+}
+.o-mono {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  fill: var(--text-muted);
+}
+.o-mono--small {
+  font-size: 7.5px;
+}
+.o-mono--value {
+  font-size: 11px;
+  fill: var(--text);
+}
+.o-mono--big {
+  font-size: 11px;
+  fill: var(--text);
+}
+.o-mono--chip {
+  font-size: 8px;
+}
+.o-metric {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 24px;
+  fill: var(--text);
+}
+.o-unit {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 9px;
+  fill: var(--text-muted);
+}
+.o-chip {
+  fill: var(--ink-3);
+  stroke: none;
+}
+.obj__sending {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  fill: var(--saffron);
+}
+
+/* light */
+.o-light-stop {
+  stop-color: var(--obj-light, var(--ember));
+}
+.o-light-fill {
+  fill: var(--obj-light, var(--ember));
+}
+.o-bulb {
+  fill: var(--ink-3);
+  transition: fill var(--d-quick) var(--ease-out);
+}
+.o-bulb--lit {
+  fill: var(--obj-light, var(--ember));
+  stroke: var(--obj-light, var(--ember));
+}
+
+/* plug */
+.o-cable {
+  stroke-width: calc(var(--obj-stroke) * 2);
+  stroke: var(--ink-3);
+}
+.o-flow {
+  fill: none;
+  stroke: var(--phosphor);
+  stroke-width: calc(var(--obj-stroke) * 1.3);
+  stroke-linecap: round;
+  stroke-dasharray: 4 6;
+}
+.o-led {
+  fill: var(--ink-3);
+  stroke: var(--text-muted);
+  stroke-width: calc(var(--obj-stroke) * 0.6);
+}
+.o-led--on,
+.o-led--online {
+  fill: var(--phosphor);
+  stroke: var(--phosphor);
+}
+.o-led--offline,
+.o-led--unknown {
+  fill: var(--unknown);
+  stroke: var(--unknown);
+}
+
+/* thermostat */
+.o-arc {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.o-arc--heat {
+  stroke: var(--ember);
+}
+.o-arc--eco {
+  stroke: var(--phosphor);
+}
+.o-arc--off {
+  stroke: var(--fog);
+}
+.o-needle {
+  stroke: var(--text);
+  stroke-width: calc(var(--obj-stroke) * 1.6);
+  stroke-linecap: round;
+}
+
+/* sensor */
+.o-ring {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: butt;
+  transition: stroke-dasharray var(--d-base) var(--ease-out);
+}
+.o-ring--hum {
+  stroke: var(--sky);
+}
+.o-ring--temp {
+  stroke: var(--phosphor);
+}
+.o-shimmer {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+/* speaker */
+.o-cone {
+  fill: var(--ink-3);
+}
+.o-cone--on {
+  fill: var(--ink-2);
+}
+.o-cap {
+  fill: var(--ink-3);
+}
+.o-cap--on {
+  fill: var(--phosphor);
+  stroke: var(--phosphor);
+}
+.o-wave {
+  fill: none;
+  stroke: var(--phosphor);
+  stroke-linecap: round;
+}
+.o-slash {
+  stroke: var(--text);
+  stroke-width: calc(var(--obj-stroke) * 1.6);
+  stroke-linecap: round;
+}
+
+/* pending ghost (3.4): 40% opacity, dashed saffron outline of the desired look */
+.obj__ghost {
+  opacity: 0.4;
+}
+.o-gstroke {
+  stroke: var(--saffron);
+  stroke-width: var(--obj-stroke);
+  stroke-dasharray: 3 3;
+}
+.o-arc.o-gstroke {
+  stroke-width: 5;
+}
+
+@media (forced-colors: active) {
+  .o-line,
+  .o-surface,
+  .o-slot,
+  .o-bulb,
+  .o-cone,
+  .o-cap,
+  .o-track,
+  .o-wave,
+  .o-needle,
+  .o-flow,
+  .o-ring,
+  .o-arc {
+    stroke: CanvasText;
+  }
+  .o-mono,
+  .o-metric,
+  .o-unit {
+    fill: CanvasText;
+  }
+  .obj__sending {
+    fill: CanvasText;
+  }
+}
+
+/* ---- dev gallery (pages/DesignGalleryPage.tsx) ---- */
+.gallery {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+.gallery__note {
+  color: var(--text-muted);
+  margin: 4px 0 16px;
+}
+.gallery__controls {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.gallery__controls fieldset {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.gallery__section {
+  margin: 32px 0;
+}
+.gallery__section h2 {
+  font-size: 1.1rem;
+  margin: 0 0 12px;
+}
+.gallery__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-end;
+}
+.gallery__cell {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.gallery__cell figcaption {
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  color: var(--text-muted);
+}

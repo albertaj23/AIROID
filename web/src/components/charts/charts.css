@@ -1,0 +1,173 @@
+/* Chart frames (docs/design/AIROID_DESIGN.md 10). Tokens only. */
+.chart-frame {
+  margin: 0;
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border-radius: var(--r-md);
+  background: var(--glass);
+  border: 1px solid var(--border);
+  min-inline-size: 0;
+}
+.chart-frame__head {
+  display: grid;
+  gap: var(--s-1);
+}
+.chart-frame__title {
+  margin: 0;
+  font-size: var(--t-h3);
+  font-weight: 600;
+  color: var(--text);
+}
+.chart-frame__coverage {
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  color: var(--text-muted);
+}
+.chart-frame__body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  align-items: center;
+}
+.chart-frame__plot {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+.chart-frame__aside {
+  display: grid;
+  gap: var(--s-2);
+  font-size: var(--t-small);
+  color: var(--text-muted);
+}
+.chart-canvas {
+  inline-size: 100%;
+  block-size: 14rem; /* reserved so the layout does not shift when ECharts loads */
+}
+.chart-canvas--loading {
+  border-radius: var(--r-sm);
+  background: var(--surface-hover);
+  opacity: 0.4;
+}
+.chart-canvas--ring {
+  block-size: 11rem;
+  inline-size: 11rem;
+}
+.chart-frame__toggle {
+  justify-self: start;
+  min-block-size: 44px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--t-small);
+  cursor: pointer;
+}
+.chart-frame__toggle:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+.chart-frame__table {
+  overflow-x: auto;
+}
+.chart-frame__table table {
+  border-collapse: collapse;
+  inline-size: 100%;
+  font-size: var(--t-small);
+}
+.chart-frame__table caption {
+  text-align: start;
+  color: var(--text-muted);
+  padding-block-end: var(--s-2);
+}
+.chart-frame__table th,
+.chart-frame__table td {
+  padding: var(--s-1) var(--s-3);
+  text-align: start;
+  border-block-end: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+.chart-frame__table thead th {
+  color: var(--text-muted);
+  font-family: var(--font-body);
+}
+.chart-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  padding-block: var(--s-4);
+  color: var(--text-muted);
+  font-size: var(--t-small);
+}
+.chart-empty p {
+  margin: 0;
+}
+.chart-empty__art {
+  inline-size: 6rem;
+  block-size: auto;
+}
+.chart-empty__line {
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  fill: none;
+}
+.chart-empty__bar {
+  fill: var(--border);
+}
+.chart-legend {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.chart-legend__dot {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: var(--r-pill);
+  flex: none;
+}
+.chart-legend__n {
+  margin-inline-start: auto;
+  padding-inline-start: var(--s-3);
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+.chart-ring {
+  position: relative;
+  inline-size: 11rem;
+  block-size: 11rem;
+  flex: none;
+}
+.chart-ring__total {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.chart-ring__n {
+  font-family: var(--font-mono);
+  font-size: var(--t-metric);
+  line-height: 1;
+  color: var(--text);
+}
+.chart-ring__unit {
+  font-size: var(--t-label);
+  color: var(--text-muted);
+}
+@media (forced-colors: active) {
+  .chart-frame {
+    border-color: CanvasText;
+  }
+}

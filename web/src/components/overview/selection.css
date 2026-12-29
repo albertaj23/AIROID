@@ -1,0 +1,106 @@
+/* Selection marks, the in-place name editor, the shortcuts overlay and the delete list.
+   Tokens only; no inline styles (CSP). */
+.rename,
+.rename-host {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+}
+.rename__input {
+  font: inherit;
+  width: 100%;
+  min-width: 8rem;
+  max-width: 100%;
+}
+.rename__name {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: text;
+  overflow-wrap: anywhere;
+}
+.rename__name:hover {
+  text-decoration: underline dashed;
+  text-underline-offset: 0.2em;
+}
+.rename__error {
+  font: 400 var(--t-label) / 1.4 var(--font-body, inherit);
+}
+
+.device-card[data-selected] {
+  outline: 2px solid var(--ember);
+  outline-offset: 2px;
+}
+.device-card {
+  position: relative;
+}
+input.oc__select {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--s-2);
+  z-index: 1;
+  opacity: 0;
+}
+.device-card:hover .oc__select,
+.device-card:focus-within .oc__select,
+.device-card[data-selected] .oc__select {
+  opacity: 1;
+}
+@media (hover: none) {
+  input.oc__select {
+    opacity: 1;
+  }
+}
+
+.shortcuts__list {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+}
+.shortcuts__list > div {
+  display: grid;
+  grid-template-columns: minmax(9rem, 2fr) 3fr;
+  gap: var(--s-3);
+}
+.shortcuts__list dd {
+  margin: 0;
+}
+
+.delete-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 12rem;
+  overflow-y: auto;
+}
+.delete-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.add-devices__list {
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: min(18rem, 40vh);
+  overflow-y: auto;
+}
+.add-devices__list label {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  cursor: pointer;
+}
+.add-devices__where {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--t-label);
+}

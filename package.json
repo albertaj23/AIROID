@@ -1,0 +1,41 @@
+{
+  "name": "nexus",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Nexus — local-first device management platform",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "doctor": "scripts/doctor.sh",
+    "verify": "scripts/verify.sh --level merge",
+    "verify:fast": "scripts/verify.sh --level fast",
+    "verify:full": "scripts/verify.sh --level full",
+    "build": "pnpm -r --workspace-concurrency=1 build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "arch": "depcruise --config .dependency-cruiser.cjs contracts/src backend/src web/src harness/src packages/udp-protocol/src",
+    "dev": "pnpm --filter @nexus/backend dev",
+    "start": "node backend/dist/index.js",
+    "nexus": "node backend/dist/cli/index.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

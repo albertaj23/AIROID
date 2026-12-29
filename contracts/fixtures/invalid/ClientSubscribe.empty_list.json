@@ -1,0 +1,8 @@
+{
+  "type": "client:subscribe",
+  "data": {
+    "scope": {
+      "deviceIds": []
+    }
+  }
+}

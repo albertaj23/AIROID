@@ -1,0 +1,15 @@
+{
+  "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "Request body is invalid",
+    "details": {
+      "issues": [
+        {
+          "path": "name",
+          "message": "Required"
+        }
+      ]
+    },
+    "requestId": "req-42"
+  }
+}

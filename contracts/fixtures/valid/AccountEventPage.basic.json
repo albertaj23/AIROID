@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0001",
+      "type": "account.invited",
+      "userId": "usr_01JF8Z3W5Q9V2K7M4N6P8R0002",
+      "username": "sam",
+      "actorId": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+      "timestamp": "2026-12-26T10:20:00.000Z"
+    }
+  ]
+}

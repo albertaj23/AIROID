@@ -1,0 +1,5 @@
+{
+  "capability": "power",
+  "value": false,
+  "idempotencyKey": "retry_key_0002"
+}

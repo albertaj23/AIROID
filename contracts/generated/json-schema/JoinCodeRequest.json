@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./JoinCodeRequest.json",
+  "type": "object",
+  "properties": {
+    "code": {
+      "$ref": "./AccessCode.json"
+    }
+  },
+  "required": [
+    "code"
+  ],
+  "additionalProperties": false
+}

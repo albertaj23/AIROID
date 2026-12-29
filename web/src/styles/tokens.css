@@ -1,0 +1,172 @@
+/*
+ * AIROID design tokens ("Lumen Field", docs/design/AIROID_DESIGN.md section 3, 4, 7.1, 9.2).
+ * The only file in web/ that holds raw colour values. Night is the default; Daylight follows the
+ * OS until the user picks a theme (.light / .dark on <html>). The two blocks below that repeat a
+ * palette must stay identical (checked by tests/unit/contrast.test.ts).
+ */
+
+/* Night */
+:root,
+:root.dark {
+  --ink-0: #07090d;
+  --ink-1: #0d1117;
+  --ink-2: #141a22;
+  --ink-3: #1c2430;
+  --line: rgb(160 180 210 / 12%);
+  --line-strong: rgb(160 180 210 / 24%);
+  --text: #e9edf2;
+  --text-muted: #93a0af;
+  --text-faint: #64707f;
+  --ember: #ff7444;
+  --ember-hover: #ff8f66;
+  --ember-ink: #1a0a04;
+  --ember-glow: rgb(255 116 68 / 32%);
+  --phosphor: #3ddcb4;
+  --phosphor-glow: rgb(61 220 180 / 28%);
+  --saffron: #f4c24f;
+  --rose: #ff5c77;
+  --sky: #8db8ff;
+  --fog: #818d9b;
+  --glass: rgb(13 17 23 / 62%);
+  --shadow-1: 0 1px 0 rgb(255 255 255 / 4%) inset, 0 8px 24px -12px rgb(0 0 0 / 60%);
+  --shadow-2: 0 24px 64px -24px rgb(0 0 0 / 75%);
+  --scrim: rgb(0 0 0 / 55%);
+  --grain-opacity: 0.035;
+  --fog-mid: #1a2a33;
+  --fog-opacity: 1;
+  --fog-scrim: 56%;
+  color-scheme: dark;
+}
+
+/* Daylight, chosen explicitly */
+:root.light {
+  --ink-0: #efebe3;
+  --ink-1: #f7f4ee;
+  --ink-2: #ffffff;
+  --ink-3: #ece7dd;
+  --line: rgb(40 32 20 / 12%);
+  --line-strong: rgb(40 32 20 / 24%);
+  --text: #15181d;
+  --text-muted: #5a6270;
+  --text-faint: #8a919c;
+  --ember: #b63c16;
+  --ember-hover: #9a3212;
+  --ember-ink: #ffffff;
+  --ember-glow: rgb(182 60 22 / 22%);
+  --phosphor: #0a745b;
+  --phosphor-glow: rgb(10 116 91 / 20%);
+  --saffron: #8b5e00;
+  --rose: #c4233f;
+  --sky: #1f55c7;
+  --fog: #5f6772;
+  --glass: rgb(255 255 255 / 66%);
+  --shadow-1: 0 1px 2px rgb(40 32 20 / 6%), 0 10px 24px -14px rgb(40 32 20 / 25%);
+  --shadow-2: 0 28px 64px -28px rgb(40 32 20 / 40%);
+  --scrim: rgb(20 14 6 / 45%);
+  --grain-opacity: 0.025;
+  --fog-mid: #d8cbb8;
+  --fog-opacity: 0.85;
+  --fog-scrim: 56%;
+  color-scheme: light;
+}
+
+/* Daylight, OS preference before a choice is made */
+@media (prefers-color-scheme: light) {
+  :root:not(.dark) {
+    --ink-0: #efebe3;
+    --ink-1: #f7f4ee;
+    --ink-2: #ffffff;
+    --ink-3: #ece7dd;
+    --line: rgb(40 32 20 / 12%);
+    --line-strong: rgb(40 32 20 / 24%);
+    --text: #15181d;
+    --text-muted: #5a6270;
+    --text-faint: #8a919c;
+    --ember: #b63c16;
+    --ember-hover: #9a3212;
+    --ember-ink: #ffffff;
+    --ember-glow: rgb(182 60 22 / 22%);
+    --phosphor: #0a745b;
+    --phosphor-glow: rgb(10 116 91 / 20%);
+    --saffron: #8b5e00;
+    --rose: #c4233f;
+    --sky: #1f55c7;
+    --fog: #5f6772;
+    --glass: rgb(255 255 255 / 66%);
+    --shadow-1: 0 1px 2px rgb(40 32 20 / 6%), 0 10px 24px -14px rgb(40 32 20 / 25%);
+    --shadow-2: 0 28px 64px -28px rgb(40 32 20 / 40%);
+    --scrim: rgb(20 14 6 / 45%);
+    --grain-opacity: 0.025;
+    --fog-mid: #d8cbb8;
+    --fog-opacity: 0.85;
+    --fog-scrim: 56%;
+    color-scheme: light;
+  }
+}
+
+/* Non-theme tokens */
+:root {
+  /* semantic aliases (components use these) */
+  --bg: var(--ink-0);
+  --surface: var(--ink-1);
+  --surface-raised: var(--ink-2);
+  --surface-hover: var(--ink-3);
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+  --action: var(--ember);
+  --action-hover: var(--ember-hover);
+  --action-text: var(--ember-ink);
+  --ok: var(--phosphor);
+  --warn: var(--saffron);
+  --danger: var(--rose);
+  --info: var(--sky);
+  --unknown: var(--fog);
+  --focus: var(--sky);
+  --danger-tint: color-mix(in srgb, var(--danger) 13%, var(--surface));
+  --unlock-tint: color-mix(in srgb, var(--phosphor) 13%, var(--surface));
+  --white: #ffffff;
+
+  /* fonts */
+  --font-display: 'Unbounded Variable', 'Unbounded', ui-sans-serif, system-ui, sans-serif;
+  --font-body:
+    'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* type scale */
+  --t-hero: clamp(2.6rem, 1.6rem + 4vw, 4.5rem);
+  --t-h1: clamp(1.9rem, 1.4rem + 2vw, 2.75rem);
+  --t-h2: 1.375rem;
+  --t-h3: 1.0625rem;
+  --t-body: 0.9375rem;
+  --t-small: 0.8125rem;
+  --t-label: 0.75rem;
+  --t-metric: clamp(2rem, 1.5rem + 1.6vw, 3rem);
+  --t-unit: 0.45em;
+  --t-mono: 0.8125rem;
+
+  /* motion */
+  --d-instant: 80ms;
+  --d-quick: 160ms;
+  --d-base: 280ms;
+  --d-slow: 520ms;
+  --d-scene: 900ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+
+  /* spacing, radius */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 72px;
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+}

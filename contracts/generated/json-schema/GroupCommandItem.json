@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./GroupCommandItem.json",
+  "type": "object",
+  "properties": {
+    "deviceId": {
+      "$ref": "./DeviceId.json"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "submitted",
+        "skipped"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "no_capability",
+        "read_only"
+      ]
+    },
+    "command": {
+      "$ref": "./CommandRecord.json"
+    }
+  },
+  "required": [
+    "deviceId",
+    "outcome"
+  ],
+  "additionalProperties": false
+}

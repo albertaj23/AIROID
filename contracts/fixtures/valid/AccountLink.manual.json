@@ -1,0 +1,5 @@
+{
+  "expiresAt": "2026-12-28T10:20:00.000Z",
+  "delivery": "manual",
+  "link": "http://192.168.1.20:3000/reset/test-join-token-not-a-secret-000000000000"
+}

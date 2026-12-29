@@ -1,0 +1,8 @@
+{
+  "type": "client:subscribe",
+  "data": {
+    "scope": {
+      "deviceIds": ["dev_01JF8Z3W5Q9V2K7M4N6P8R0001", "dev_01JF8Z3W5Q9V2K7M4N6P8R0002"]
+    }
+  }
+}

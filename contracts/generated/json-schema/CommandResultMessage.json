@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./CommandResultMessage.json",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "const": "command:result"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "ts": {
+      "$ref": "./Timestamp.json"
+    },
+    "seq": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "bootId": {
+      "$ref": "./BootId.json"
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "$ref": "./CommandRecord.json"
+        }
+      },
+      "required": [
+        "command"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "id",
+    "ts",
+    "seq",
+    "bootId",
+    "data"
+  ],
+  "additionalProperties": false
+}

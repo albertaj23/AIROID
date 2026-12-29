@@ -1,0 +1,13 @@
+{
+  "name": "Lamp",
+  "type": "light",
+  "connection": "simulator",
+  "capabilities": [
+    {
+      "name": "power",
+      "type": "boolean",
+      "writable": true
+    }
+  ],
+  "groupIds": ["grp_01JF8Z3W5Q9V2K7M4N6P8R0001", "grp_01JF8Z3W5Q9V2K7M4N6P8R0002"]
+}

@@ -1,0 +1,16 @@
+{
+  "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+  "outcome": "submitted",
+  "command": {
+    "id": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0003",
+    "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+    "request": {
+      "type": "set",
+      "capability": "power",
+      "value": false
+    },
+    "idempotencyKey": "retry_key_0002",
+    "status": "pending",
+    "createdAt": "2026-12-25T10:00:00.000Z"
+  }
+}

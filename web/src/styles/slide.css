@@ -1,0 +1,116 @@
+/* SlideToConfirm (design 21.1). --p is the thumb's share of the travel, --fade the label's. */
+.slide {
+  --p: 0;
+  --fade: 1;
+  --slide-accent: var(--text);
+  --slide-track: var(--surface-2);
+  --slide-fill: color-mix(in srgb, var(--text) 10%, var(--surface-2));
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 14rem;
+  height: 56px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--slide-track);
+  color: var(--slide-accent);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y;
+}
+.slide--unlock {
+  --slide-accent: var(--phosphor);
+  --slide-track: var(--unlock-tint);
+  --slide-fill: color-mix(in srgb, var(--phosphor) 24%, var(--surface));
+}
+.slide--danger {
+  --slide-accent: var(--danger);
+  --slide-track: var(--danger-tint);
+  --slide-fill: color-mix(in srgb, var(--danger) 24%, var(--surface));
+}
+.slide:active {
+  cursor: grabbing;
+}
+.slide[aria-disabled='true'] {
+  cursor: default;
+}
+.slide:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.slide__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(54px + var(--p) * (100% - 54px));
+  border-radius: inherit;
+  background: var(--slide-fill);
+}
+.slide__target {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  border: 2px dashed currentcolor;
+  border-radius: 50%;
+  opacity: 0.55;
+}
+.slide[data-armed] .slide__target {
+  border-style: solid;
+  opacity: 1;
+}
+.slide__label {
+  position: absolute;
+  inset: 0 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: var(--t-small);
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  opacity: var(--fade);
+}
+.slide:not([data-status='idle']) .slide__label {
+  opacity: 1;
+}
+.slide[data-status='error'] .slide__label {
+  color: var(--danger);
+}
+.slide__thumb {
+  position: absolute;
+  top: 3px;
+  left: calc(3px + var(--p) * (100% - 54px));
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 3px solid var(--slide-accent);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.slide__thumb .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+/* In a dialog the slider takes the full width, with Cancel under it. */
+.modal__actions.modal__actions--slide {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-3);
+}
+.modal__actions--slide > button {
+  align-self: flex-end;
+}
+.gallery__slides {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 24rem;
+}

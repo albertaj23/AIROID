@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./CompleteJoinRequest.json",
+  "anyOf": [
+    {
+      "type": "object",
+      "properties": {
+        "token": {
+          "$ref": "./AccountToken.json"
+        },
+        "password": {
+          "$ref": "./NewPassword.json"
+        },
+        "clientType": {
+          "$ref": "./ClientType.json"
+        }
+      },
+      "required": [
+        "token",
+        "password",
+        "clientType"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "token": {
+          "$ref": "./AccountToken.json"
+        },
+        "google": {
+          "type": "object",
+          "properties": {
+            "idToken": {
+              "$ref": "./IdToken.json"
+            }
+          },
+          "required": [
+            "idToken"
+          ],
+          "additionalProperties": false
+        },
+        "clientType": {
+          "$ref": "./ClientType.json"
+        }
+      },
+      "required": [
+        "token",
+        "google",
+        "clientType"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+node_modules
+dist
+build
+coverage
+reports
+data
+pnpm-lock.yaml
+android
+contracts/generated
+docs/SRS.md
+*.md

@@ -1,0 +1,336 @@
+/* Effects primitives (components/ui, AIROID_DESIGN.md 20). Tokens only; transform/opacity motion. */
+
+/* ---- click ripple ---- */
+:where([data-ripple]) {
+  position: relative;
+}
+.ripple-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ripple-fx {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background: var(--ripple-color, color-mix(in srgb, var(--ember) 28%, transparent));
+  transform: scale(0);
+  animation: rippling 600ms var(--ease-out) forwards;
+}
+.btn-primary .ripple-fx {
+  --ripple-color: color-mix(in srgb, var(--ember-ink) 28%, transparent);
+}
+@keyframes rippling {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+/* ---- NavButton ---- */
+.navbtn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--s-2);
+  min-height: 2.75rem;
+  padding: 0 calc(var(--s-4) + var(--s-4)) 0 var(--s-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.navbtn--sm {
+  min-height: 2.25rem;
+  font-size: var(--t-small);
+}
+.navbtn:focus-visible {
+  border-radius: var(--r-pill);
+}
+.navbtn__dot {
+  position: relative;
+  z-index: 0;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ember);
+  transition: transform 300ms var(--ease-out);
+}
+.navbtn__label {
+  position: relative;
+  z-index: 1;
+  transition:
+    transform 300ms var(--ease-out),
+    opacity 300ms var(--ease-out);
+}
+.navbtn__over {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  color: var(--ember-ink);
+  opacity: 0;
+  transform: translateX(3rem);
+  transition:
+    transform 300ms var(--ease-out),
+    opacity 300ms var(--ease-out);
+}
+.navbtn__over .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.navbtn:is(:hover, :focus-visible):not(:disabled) .navbtn__dot {
+  transform: scale(80);
+}
+.navbtn:is(:hover, :focus-visible):not(:disabled) .navbtn__label {
+  opacity: 0;
+  transform: translateX(3rem);
+}
+.navbtn:is(:hover, :focus-visible):not(:disabled) .navbtn__over {
+  opacity: 1;
+  transform: none;
+}
+/* Reduced motion: the colour changes at once and nothing slides. */
+.motion-reduced .navbtn__over {
+  display: none;
+}
+.motion-reduced .navbtn :is(.navbtn__dot, .navbtn__label) {
+  transition: none;
+}
+.motion-reduced .navbtn:is(:hover, :focus-visible):not(:disabled) .navbtn__label {
+  opacity: 1;
+  transform: none;
+  color: var(--ember-ink);
+}
+
+/* ---- Border Beam ---- */
+.beam-host {
+  position: relative;
+}
+.beam {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 2px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(var(--white) 0 0) padding-box,
+    linear-gradient(var(--white) 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(var(--white) 0 0) padding-box,
+    linear-gradient(var(--white) 0 0);
+  mask-composite: exclude;
+}
+.beam::after {
+  content: '';
+  position: absolute;
+  width: var(--beam-size, 120px);
+  aspect-ratio: 1;
+  background: linear-gradient(to left, var(--ember), var(--phosphor), transparent);
+  offset-anchor: 90% 50%;
+  offset-path: rect(0 auto auto 0 round var(--r-md));
+  animation: beam-run var(--beam-duration, 6s) linear infinite;
+}
+@keyframes beam-run {
+  to {
+    offset-distance: 100%;
+  }
+}
+.beam[data-static] {
+  border-color: var(--ember);
+  -webkit-mask: none;
+  mask: none;
+}
+.beam[data-static]::after {
+  content: none;
+}
+
+.beam-follow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* ---- Ripple rings ---- */
+.rings-host {
+  position: relative;
+  isolation: isolate;
+}
+.rings {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: var(--rings-outer);
+  height: var(--rings-outer);
+  translate: -50% -50%;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, var(--white) 45%, transparent);
+  mask-image: radial-gradient(closest-side, var(--white) 45%, transparent);
+}
+.rings__ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--rings-size) + var(--i) * var(--rings-step));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ember) 3%, transparent);
+  opacity: calc(1 - var(--i) * 0.12);
+  animation: rings-breathe 2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.06s);
+}
+.rings__ring:first-child {
+  border-color: color-mix(in srgb, var(--ember) 40%, transparent);
+}
+@keyframes rings-breathe {
+  50% {
+    scale: 0.9;
+  }
+}
+.rings[data-paused] .rings__ring {
+  animation-play-state: paused;
+}
+.rings[data-static] .rings__ring {
+  animation: none;
+}
+
+/* ---- Warp ---- */
+.warp-host {
+  position: relative;
+  isolation: isolate;
+}
+.warp {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.55;
+  transition: opacity 600ms var(--ease-out);
+}
+.warp--page {
+  position: fixed;
+}
+.warp[data-leaving] {
+  opacity: 0;
+}
+/* A soft vignette keeps the content readable. */
+.warp::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, var(--bg), transparent);
+  opacity: 0.75;
+}
+.warp__stage {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  perspective: 100px;
+  transform-style: preserve-3d;
+  clip-path: inset(0);
+}
+.warp__plane {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100cqi;
+  height: 100cqmax;
+  container-type: inline-size;
+  transform-style: preserve-3d;
+  background:
+    linear-gradient(var(--border) 0 1px, transparent 1px var(--warp-cell)) 50% -0.5px /
+      var(--warp-cell) var(--warp-cell),
+    linear-gradient(90deg, var(--border) 0 1px, transparent 1px var(--warp-cell)) 50% 50% /
+      var(--warp-cell) var(--warp-cell);
+}
+.warp__plane--top,
+.warp__plane--bottom {
+  transform-origin: 50% 0%;
+  transform: rotateX(-90deg);
+}
+.warp__plane--bottom {
+  top: 100%;
+}
+.warp__plane--left {
+  width: 100cqh;
+  transform-origin: 0% 0%;
+  transform: rotate(90deg) rotateX(-90deg);
+}
+.warp__plane--right {
+  left: auto;
+  right: 0;
+  width: 100cqh;
+  transform-origin: 100% 0%;
+  transform: rotate(-90deg) rotateX(-90deg);
+}
+.warp__beam {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--warp-cell);
+  aspect-ratio: 1 / var(--ratio);
+  background: linear-gradient(var(--c), transparent);
+  animation: warp-beam var(--warp-duration) linear var(--delay) infinite;
+}
+@keyframes warp-beam {
+  from {
+    transform: translate(-50%, 100cqmax);
+  }
+  to {
+    transform: translate(-50%, -100%);
+  }
+}
+
+/* The OS setting, before the in-app preference reaches <html>. */
+@media (prefers-reduced-motion: reduce) {
+  .rings__ring,
+  .beam::after,
+  .warp__beam {
+    animation: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  .warp,
+  .rings {
+    display: none;
+  }
+}
+
+/* Dev gallery only. */
+.gallery__rings {
+  display: grid;
+  place-items: center;
+  min-height: 16rem;
+  overflow: clip;
+}
+.gallery__warp {
+  min-height: 14rem;
+}

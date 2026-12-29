@@ -1,0 +1,235 @@
+/* Networks: welcome doors, network pages, hub panels (WEB-010). Tokens only. */
+
+/* Names of networks and people come from strangers: they wrap, never widen the page. */
+.netname,
+.netcard__name {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.netcard {
+  display: grid;
+  gap: var(--s-3);
+}
+.netcard > * {
+  margin: 0;
+}
+.netcard__name {
+  font-family: var(--font-display);
+  font-size: var(--t-h2);
+}
+
+/* ---- welcome ---- */
+.welcome .netcard,
+.welcome .form {
+  display: grid;
+  gap: var(--s-3);
+}
+.welcome .form > h2 {
+  margin: 0;
+  font-size: var(--t-h3);
+}
+.doors {
+  display: grid;
+  gap: var(--s-3);
+}
+.app-shell button.door,
+.auth-scene button.door {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  gap: var(--s-1);
+  justify-items: start;
+  text-align: left;
+  height: auto;
+  padding: var(--s-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+.auth-scene button.door:hover,
+.auth-scene button.door:focus-visible {
+  border-color: var(--ember);
+  box-shadow: 0 0 24px -8px var(--ember-glow);
+  transform: translateY(-1px);
+}
+.door__name {
+  font-weight: 650;
+  font-size: 1.05rem;
+}
+.door__line {
+  color: var(--text-muted);
+  font-size: var(--t-small);
+  font-weight: 450;
+}
+.waiting {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-2) var(--s-3);
+  align-items: start;
+  padding: var(--s-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  overflow-wrap: anywhere;
+}
+.waiting p {
+  margin: 0;
+}
+.waiting > button {
+  grid-column: 2;
+  justify-self: start;
+}
+.waiting__pulse {
+  width: 10px;
+  height: 10px;
+  margin-top: 0.45em;
+  border-radius: 50%;
+  background: var(--ember);
+  animation: waiting-pulse 2.4s ease-out infinite;
+}
+@keyframes waiting-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--ember-glow);
+  }
+  70% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+.welcome__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s-4);
+}
+.welcome__foot a,
+.welcome__foot .linklike {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+.auth-scene .welcome__foot button.linklike {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  text-decoration: underline;
+  font-size: inherit;
+}
+.auth-scene .card.welcome h1 {
+  overflow-wrap: anywhere;
+}
+.auth-scene .card.welcome h1:focus {
+  outline: none;
+}
+
+.waiting + .muted {
+  margin-top: var(--s-3);
+}
+
+/* ---- network pages ---- */
+/* The owner's panels on the Users page follow a row of panels. */
+.page-admin .two-col + .two-col {
+  margin-top: var(--s-4);
+}
+.netlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: var(--s-4);
+}
+.netlist > li {
+  margin: 0;
+  min-width: 0;
+}
+.netlist h2 {
+  margin: 0;
+  font-size: var(--t-h3);
+}
+.netgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .netgrid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+.netgrid__main,
+.netgrid__side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  min-width: 0;
+}
+.netgrid .panel {
+  margin: 0;
+}
+.people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.people > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--border);
+}
+.people__who {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.people__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.people select {
+  max-width: 100%;
+}
+.netform {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+  margin-bottom: var(--s-3);
+}
+.netform .field {
+  justify-self: stretch;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 32px;
+}
+.zone__network {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.motion-reduced .waiting__pulse,
+.motion-reduced button.door {
+  animation: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .waiting__pulse,
+  button.door {
+    animation: none;
+    transition: none;
+  }
+}

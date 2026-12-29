@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./AccountTokenRequest.json",
+  "type": "object",
+  "properties": {
+    "token": {
+      "$ref": "./AccountToken.json"
+    }
+  },
+  "required": [
+    "token"
+  ],
+  "additionalProperties": false
+}

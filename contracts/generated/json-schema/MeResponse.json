@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./MeResponse.json",
+  "type": "object",
+  "properties": {
+    "user": {
+      "$ref": "./User.json"
+    },
+    "session": {
+      "$ref": "./SessionInfo.json"
+    },
+    "google": {
+      "$ref": "./GoogleAccountStatus.json"
+    },
+    "access": {
+      "$ref": "./Access.json"
+    }
+  },
+  "required": [
+    "user",
+    "session"
+  ],
+  "additionalProperties": false
+}

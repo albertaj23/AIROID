@@ -1,0 +1,8 @@
+{
+  "name": "Reading Lamp",
+  "type": "light",
+  "metadata": {
+    "room": "study"
+  },
+  "groupIds": []
+}

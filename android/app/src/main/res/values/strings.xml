@@ -1,0 +1,493 @@
+<resources>
+    <string name="app_name">Nexus</string>
+
+    <!-- connection banner (FR-UI-07) -->
+    <string name="banner_online">Connected</string>
+    <string name="banner_connecting">Connecting to the hub…</string>
+    <string name="banner_reconnecting">Connection lost. Reconnecting…</string>
+    <string name="banner_offline">Offline. Waiting for a network…</string>
+    <string name="banner_unauthenticated">Session expired. Please sign in again.</string>
+    <string name="banner_degraded">The hub reports a problem. Some features may not work.</string>
+    <string name="banner_shutting_down">The hub is shutting down…</string>
+
+    <!-- errors -->
+    <string name="error_unreachable">Cannot reach the hub. Check the address and that you are on the same network.</string>
+    <string name="error_unexpected">Unexpected response from the hub (HTTP %1$d).</string>
+    <string name="error_command_conflict">The hub already has a different command under this request. Please try again.</string>
+
+    <!-- server setup -->
+    <string name="setup_title">Connect to your hub</string>
+    <string name="setup_intro">Enter the address shown by the Nexus hub on your Mac.</string>
+    <string name="setup_host">Host or IP address</string>
+    <string name="setup_port">Port</string>
+    <string name="setup_test">Test connection</string>
+    <string name="setup_continue">Save and continue</string>
+    <string name="setup_testing">Contacting %1$s…</string>
+    <string name="setup_ok">Hub reachable (version %1$s).</string>
+    <string name="setup_find_hubs">Find hubs on this network</string>
+    <string name="setup_scanning">Searching for hubs on this network…</string>
+    <string name="setup_scan_none">No hubs found on this network. Enter the address shown by the hub instead.</string>
+    <string name="setup_scan_found">Hubs on this network</string>
+    <string name="setup_scan_unreachable">Found %1$s, but none of its addresses answered. Check the network, then test again.</string>
+    <string name="setup_prefilled">Hub address filled in: %1$s. Test the connection or save.</string>
+    <string name="setup_link_invalid">This link cannot be used: %1$s</string>
+    <string name="setup_switch_title">Switch hub?</string>
+    <string name="setup_switch_message">Switch hub from %1$s to %2$s? You\'ll need to sign in again.</string>
+    <string name="setup_switch_message_signed_in">Switch hub from %1$s to %2$s?</string>
+    <string name="setup_switch_confirm">Switch</string>
+
+    <!-- login -->
+    <string name="login_title">Sign in</string>
+    <string name="login_server">Hub: %1$s</string>
+    <string name="login_change_server">Change hub</string>
+    <string name="login_username">Username</string>
+    <string name="login_password">Password</string>
+    <string name="login_submit">Sign in</string>
+    <string name="login_missing">Enter your username and password.</string>
+
+    <!-- device list -->
+    <string name="devices_title">Devices</string>
+    <string name="devices_all">All</string>
+    <string name="devices_empty">No devices yet. Add a simulated device to get started.</string>
+    <string name="devices_add">Add device</string>
+    <string name="menu_groups">Groups</string>
+    <string name="menu_events">Events</string>
+    <string name="menu_server">Change hub</string>
+    <string name="menu_discovery">Discover devices</string>
+    <string name="menu_logout">Sign out</string>
+    <string name="type_light">Lights</string>
+    <string name="type_switch">Switches</string>
+    <string name="type_plug">Plugs</string>
+    <string name="type_sensor">Sensors</string>
+    <string name="type_thermostat">Thermostats</string>
+    <string name="type_speaker">Speakers</string>
+    <string name="type_generic">Other</string>
+    <string name="status_online">Online</string>
+    <string name="status_offline">Offline</string>
+    <string name="status_unknown">Unknown</string>
+
+    <!-- device detail -->
+    <string name="detail_status">Status: %1$s</string>
+    <string name="detail_pending">Pending…</string>
+    <string name="detail_send">Send</string>
+    <string name="detail_command_status">Command %1$s.</string>
+    <string name="detail_saved">Saved.</string>
+    <string name="detail_gone">This device is no longer available.</string>
+    <string name="detail_unsupported">Unsupported control. Update the app to use it.</string>
+    <string name="detail_unsupported_type">Unsupported control (%1$s). Update the app to use it.</string>
+    <string name="menu_history">History</string>
+    <string name="menu_edit">Edit</string>
+    <string name="menu_remove">Remove</string>
+    <string name="menu_sim_offline">Simulate offline</string>
+    <string name="menu_sim_online">Simulate online</string>
+    <string name="remove_title">Remove %1$s?</string>
+    <string name="remove_message">The device is unregistered from the hub. Its history is kept.</string>
+    <string name="remove_confirm">Remove</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="edit_title">Edit device</string>
+    <string name="edit_name">Name</string>
+    <string name="edit_type">Type</string>
+    <string name="edit_metadata">Metadata (one key=value per line)</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+
+    <!-- add device -->
+    <string name="add_title">Add simulated device</string>
+    <string name="add_profile">Profile</string>
+    <string name="add_name">Name</string>
+    <string name="add_create">Add device</string>
+    <string name="add_profile_item">%1$s (%2$s)</string>
+
+    <!-- groups -->
+    <string name="groups_title">Groups</string>
+    <string name="groups_empty">No groups yet.</string>
+    <string name="groups_create">New group</string>
+    <string name="groups_name">Group name</string>
+    <string name="groups_rename">Rename</string>
+    <string name="groups_members">Members</string>
+    <string name="groups_delete">Delete</string>
+    <string name="groups_delete_title">Delete group %1$s?</string>
+    <string name="groups_delete_message">Devices in the group are kept.</string>
+    <plurals name="groups_count">
+        <item quantity="one">%d device</item>
+        <item quantity="other">%d devices</item>
+    </plurals>
+    <string name="groups_no_group">No group</string>
+    <string name="groups_ungrouped">Ungrouped</string>
+    <string name="groups_ungrouped_hint">Drop a device here to remove it from its group.</string>
+    <string name="groups_new_hint">Drop a device here to start a group.</string>
+    <string name="groups_member_hint">No devices. Long press a device and drop it here.</string>
+    <plurals name="groups_devices">
+        <item quantity="one">%1$d device</item>
+        <item quantity="other">%1$d devices</item>
+    </plurals>
+    <string name="groups_moved_to">Moved %1$s to %2$s</string>
+    <string name="groups_removed_from">Removed %1$s from %2$s</string>
+    <string name="groups_moved_back">Moved %1$s back to %2$s</string>
+    <string name="groups_move_failed">Couldn\'t move %1$s: %2$s</string>
+    <string name="undo">Undo</string>
+    <string name="groups_action_drag">Drag to another group</string>
+    <string name="groups_action_move">Move to %1$s</string>
+    <string name="groups_action_remove">Remove from group</string>
+    <string name="groups_action_new">Move to new group…</string>
+    <string name="group_choice_label">Group</string>
+    <string name="group_in">in %1$s</string>
+    <string name="group_member_item">%1$s (in %2$s)</string>
+    <string name="move_title">Move %1$s from %2$s to %3$s?</string>
+    <string name="move_confirm">Move</string>
+    <string name="groups_all_on">All on</string>
+    <string name="groups_all_off">All off</string>
+    <string name="groups_manage">Manage</string>
+    <plurals name="groups_brightness">
+        <item quantity="one">Brightness for %d light</item>
+        <item quantity="other">Brightness for %d lights</item>
+    </plurals>
+    <string name="groups_brightness_title">Brightness for %1$s</string>
+    <string name="groups_brightness_value">%1$d</string>
+    <string name="groups_brightness_set">Set</string>
+    <string name="groups_result_done">%1$s: done</string>
+    <string name="groups_result_waiting">%1$s: waiting</string>
+    <string name="groups_result_failed">%1$s: failed (%2$s)</string>
+    <string name="groups_result_skipped_no_capability">%1$s: skipped (no %2$s)</string>
+    <string name="groups_result_skipped_read_only">%1$s: skipped (read-only)</string>
+    <string name="groups_result_skipped_other">%1$s: skipped</string>
+
+    <!-- events -->
+    <string name="events_title">Events</string>
+    <string name="events_empty">No events yet.</string>
+    <string name="events_load_more">Load more</string>
+
+    <!-- discovery (FR-DISC-05) -->
+    <string name="discovery_title">Discover devices</string>
+    <string name="discovery_scan">Scan</string>
+    <string name="discovery_empty">No devices found yet. Tap Scan to search.</string>
+    <string name="discovery_item">%1$s · %2$s · %3$s</string>
+    <string name="discovery_approve">Approve</string>
+    <string name="discovery_reject">Reject</string>
+    <string name="discovery_approve_title">Add %1$s?</string>
+    <string name="discovery_approved">%1$s added.</string>
+    <string name="discovery_rejected">Rejected.</string>
+
+    <!-- command history -->
+    <string name="history_title">History</string>
+    <string name="history_empty">No commands yet.</string>
+    <string name="history_set">set %1$s = %2$s</string>
+    <string name="history_toggle">toggle %1$s</string>
+
+    <!-- sync status (ADR-0008) -->
+    <string name="sync_live">Live · synced %1$s</string>
+    <string name="sync_live_never">Live</string>
+    <string name="sync_connecting">Connecting to the hub…</string>
+    <string name="sync_reconnecting">Reconnecting (attempt %1$d) · next try in %2$d s</string>
+    <string name="sync_reconnecting_now">Reconnecting (attempt %1$d) · trying now…</string>
+    <string name="sync_reconnecting_plain">Reconnecting…</string>
+    <string name="sync_offline_network">Offline: this phone has no network.</string>
+    <string name="sync_offline_network_retry">Offline: this phone has no network · next try in %1$d s</string>
+    <string name="sync_offline">Offline. Not connected to the hub.</string>
+    <string name="sync_stale">Data from %1$s may be out of date.</string>
+    <string name="sync_resynced_restart">Resynced: the hub restarted, data reloaded.</string>
+    <string name="sync_resynced_gap">Resynced: missed updates, data reloaded.</string>
+    <string name="sync_signed_out">Signed out by the hub.</string>
+    <string name="sync_resync_now">Resync now</string>
+
+    <!-- sign-in reasons -->
+    <string name="login_signed_out_reason">You were signed out: %1$s. Sign in again.</string>
+    <string name="login_signed_out">Your session ended. Sign in again.</string>
+    <!-- Google sign-in (ADR-0014) -->
+    <string name="google_continue">Continue with Google</string>
+    <string name="google_cancelled">Google sign-in was cancelled.</string>
+    <string name="google_no_account">No Google account is available on this phone. Add one in the phone\'s settings, then try again.</string>
+    <string name="google_failed">Google sign-in did not work on this phone. Try again, or use your password.</string>
+
+    <!-- join and reset links (ADR-0014) -->
+    <string name="login_use_link">Use an invitation or reset link</string>
+    <string name="login_link_hint">Paste the link from the email</string>
+    <string name="login_link_open">Open</string>
+    <string name="link_title">Account link</string>
+    <string name="link_join_title">Join the hub</string>
+    <string name="link_reset_title">Reset your password</string>
+    <string name="link_no_hub">Connect to your hub first, then this link continues.</string>
+    <string name="link_confirm_hub">This link is for the hub at %1$s. Connect to it? Only continue if you know this address.</string>
+    <string name="link_connect">Connect</string>
+    <string name="link_retry">Try again</string>
+    <string name="link_close">Close</string>
+    <string name="link_join_who">Welcome, %1$s\n%2$s\nHub: %3$s</string>
+    <string name="link_reset_who">New password for %1$s\n%2$s\nHub: %3$s</string>
+    <string name="link_expires">This link works until %1$s.</string>
+    <string name="link_signed_in_notice">Joining signs this phone in to the new account.</string>
+    <string name="link_join_submit">Set password and join</string>
+    <string name="link_reset_submit">Set new password</string>
+    <string name="link_join_expired">This invitation has expired or was already used. Ask an admin to send a new one.</string>
+    <string name="link_reset_expired">This reset link has expired or was already used. Ask an admin to send a new one.</string>
+    <string name="link_reset_done">Password changed. Sign in with your new password.</string>
+
+    <!-- first-run setup -->
+    <string name="first_run_title">Create the admin account</string>
+    <string name="first_run_intro">This hub has no account yet. Create the first one; it will be the admin.</string>
+    <string name="first_run_code">Setup code</string>
+    <string name="first_run_code_help">The setup code is printed in the hub\'s terminal on the Mac, after \"First run\". It looks like ABCDE-12345. Type it here.</string>
+    <string name="first_run_submit">Create admin account</string>
+    <string name="first_run_sign_in">Sign in instead</string>
+    <string name="first_run_already">This hub already has an account. Sign in instead.</string>
+    <string name="first_run_change_hub">Change hub</string>
+
+    <!-- shared account form -->
+    <string name="account_confirm_password">Confirm password</string>
+    <string name="account_new_password">New password</string>
+    <string name="account_current_password">Current password</string>
+    <string name="account_passwords_differ">The passwords do not match.</string>
+    <string name="account_fields_missing">Fill in every field.</string>
+    <string name="account_code_missing">Enter the code.</string>
+
+    <!-- account screen -->
+    <string name="menu_account">Account</string>
+    <string name="menu_users">Users</string>
+    <string name="account_title">Account</string>
+    <string name="account_user">%1$s · %2$s</string>
+    <string name="account_change_password">Change password</string>
+    <string name="account_password_changed">Password changed. Your other sessions were signed out.</string>
+    <string name="account_sessions">Signed-in sessions</string>
+    <string name="account_sign_out_others">Sign out all other sessions</string>
+    <string name="account_sign_out_others_confirm">Sign out every other browser and phone signed in as you?</string>
+    <plurals name="account_signed_out_others">
+        <item quantity="one">%1$d other session signed out.</item>
+        <item quantity="other">%1$d other sessions signed out.</item>
+    </plurals>
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_session_android">Android phone</string>
+    <string name="account_session_web">Web browser</string>
+    <string name="account_session_this">%1$s · this phone</string>
+    <string name="account_session_times">Signed in %1$s · last seen %2$s</string>
+    <string name="account_session_revoke_title">Sign out this session?</string>
+    <string name="account_session_revoke_message">%1$s, signed in %2$s, will have to sign in again.</string>
+    <string name="account_session_revoked">Session signed out.</string>
+    <string name="account_this_session_message">This is this phone\'s session. Sign out of this phone?</string>
+    <string name="role_admin">Admin</string>
+    <string name="role_member">Member</string>
+
+    <!-- users (admin) -->
+    <string name="users_title">Users</string>
+    <string name="users_invite">Invite by email</string>
+    <string name="users_invite_send">Invite</string>
+    <string name="users_email">Email</string>
+    <string name="users_status_invited">Invited</string>
+    <string name="users_status_active">Active</string>
+    <string name="users_status_disabled">Disabled</string>
+    <string name="users_delivery_queued">Invitation: sending · expires %1$s</string>
+    <string name="users_delivery_sent">Invitation: emailed · expires %1$s</string>
+    <string name="users_delivery_failed">Invitation: the email could not be sent · expires %1$s</string>
+    <string name="users_delivery_manual">Invitation: share the link yourself · expires %1$s</string>
+    <string name="users_mail_off">The hub has no email set up. You get each invitation and reset link once, to share yourself.</string>
+    <string name="users_resend">Resend invitation</string>
+    <string name="users_revoke">Revoke invitation</string>
+    <string name="users_revoke_confirm">Revoke the invitation for %1$s? The link stops working and the account is removed.</string>
+    <string name="users_disable">Disable</string>
+    <string name="users_disable_confirm">Disable %1$s? Their sessions end at once.</string>
+    <string name="users_enable">Enable</string>
+    <string name="users_send_reset">Send password reset</string>
+    <string name="users_send_reset_confirm">Make a password reset link for %1$s (%2$s)?</string>
+    <string name="users_invited">Invitation sent to %1$s.</string>
+    <string name="users_invite_resent">New invitation sent to %1$s.</string>
+    <string name="users_invite_revoked">Invitation for %1$s revoked.</string>
+    <string name="users_disabled">%1$s disabled.</string>
+    <string name="users_enabled">%1$s enabled.</string>
+    <string name="users_reset_sent">Password reset emailed to %1$s.</string>
+    <string name="share_link_title">Share this link</string>
+    <string name="share_link_intro">Send this link to %1$s yourself. It is shown only once and works once, until %2$s.</string>
+    <string name="share_link_copy">Copy</string>
+    <string name="share_link_share">Share</string>
+    <string name="share_link_copied">Link copied.</string>
+    <string name="users_item_you">%1$s · you</string>
+    <string name="users_role">Role</string>
+    <string name="users_make_admin">Make admin</string>
+    <string name="users_make_member">Make member</string>
+    <string name="users_reset_password">Reset password</string>
+    <string name="users_delete">Delete user</string>
+    <string name="users_role_confirm">Change %1$s to %2$s?</string>
+    <string name="users_delete_confirm">Delete %1$s? Their sessions end at once. This cannot be undone.</string>
+    <string name="users_reset_confirm">Set a new password for %1$s. All of their sessions end.</string>
+    <string name="users_role_changed">%1$s is now %2$s.</string>
+    <string name="users_deleted">%1$s deleted.</string>
+    <string name="users_password_reset">Password reset. %1$s was signed out everywhere.</string>
+    <string name="users_empty">No users to show.</string>
+
+    <string name="done">Done</string>
+
+    <!-- access (ADR-0015) -->
+    <string name="access_none">Ask an admin to give you access to a group.</string>
+    <string name="access_no_devices">No devices to show. Ask an admin to add the device to a group you can use.</string>
+    <string name="groups_member_none">No devices.</string>
+
+    <!-- user groups (admin) -->
+    <string name="menu_user_groups">User groups</string>
+    <string name="user_groups_title">User groups</string>
+    <string name="user_groups_empty">No user groups yet. Members can use nothing until a user group gives them access.</string>
+    <string name="user_groups_new">New user group</string>
+    <string name="user_groups_name">Name</string>
+    <string name="user_groups_description">Description (optional)</string>
+    <string name="user_groups_edit">Rename</string>
+    <string name="user_groups_members">Members</string>
+    <string name="user_groups_grants">Device access</string>
+    <string name="user_groups_delete">Delete</string>
+    <string name="user_groups_delete_title">Delete user group %1$s?</string>
+    <string name="user_groups_delete_message">Its members lose the access it gave. Accounts and device groups are kept.</string>
+    <string name="user_groups_item">%1$s · %2$s</string>
+    <string name="user_groups_no_device_groups">There are no device groups yet. Create one under Groups first.</string>
+    <string name="user_groups_no_users">There are no users to add.</string>
+    <string name="user_groups_saved">Saved.</string>
+    <string name="user_groups_deleted">%1$s deleted.</string>
+    <plurals name="user_groups_member_count">
+        <item quantity="one">%d member</item>
+        <item quantity="other">%d members</item>
+    </plurals>
+    <plurals name="user_groups_grant_count">
+        <item quantity="one">%d device group</item>
+        <item quantity="other">%d device groups</item>
+    </plurals>
+
+    <!-- account: email and Google link -->
+    <string name="users_add_email">Add email</string>
+    <string name="users_add_email_title">Email for %1$s</string>
+    <string name="users_email_saved">Email saved for %1$s.</string>
+    <string name="google_link">Link Google account</string>
+    <string name="google_unlink">Unlink Google</string>
+    <string name="google_unlink_confirm">Stop signing in with Google? Your password keeps working.</string>
+    <string name="google_is_linked">A Google account is linked.</string>
+    <string name="google_is_linked_to">Linked to %1$s.</string>
+    <string name="google_link_password_message">Enter your password, then choose the Google account with this account\'s email.</string>
+    <string name="google_link_continue">Continue</string>
+    <string name="google_link_on_web">Link Google from the web app on the hub computer.</string>
+    <string name="google_linked">Google account linked.</string>
+    <string name="google_unlinked">Google account unlinked.</string>
+
+    <!-- real devices over UDP (ADR-0013) -->
+    <string name="menu_real_device">Add a real device</string>
+    <string name="udp_title">Add a real device</string>
+    <string name="udp_new_key_title">New device key</string>
+    <string name="udp_name">Name</string>
+    <string name="udp_type">Type</string>
+    <string name="udp_via">How the device reaches the hub</string>
+    <string name="udp_direct">Direct</string>
+    <string name="udp_relay">Relay</string>
+    <string name="udp_direct_hint">Direct: the device is on the same network as the hub, or can reach its address.</string>
+    <string name="udp_relay_registering">The relay has not confirmed this hub yet. You can still add the device.</string>
+    <string name="udp_disabled">Real devices are not enabled on this hub. Start it with NEXUS_UDP=1 or configure a relay.</string>
+    <string name="udp_create">Create device</string>
+    <string name="udp_name_missing">Enter a name.</string>
+    <string name="udp_once">These details are shown only once. Put them on the device now. If you lose them, issue a new key.</string>
+    <string name="udp_device_id">Device id</string>
+    <string name="udp_key">Device key</string>
+    <string name="udp_connect">Connection</string>
+    <string name="udp_provisioning">Setup line</string>
+    <string name="udp_qr">QR code with the device setup line</string>
+    <string name="udp_copy_line">Copy setup line</string>
+    <string name="udp_copy_key">Copy key</string>
+    <string name="udp_share">Share</string>
+    <string name="udp_copied">Copied.</string>
+    <string name="udp_open_device">Open device</string>
+    <string name="udp_section">Real device connection</string>
+    <string name="udp_waiting">Waiting for the device to connect…</string>
+    <string name="udp_detail_mode">Mode: %1$s</string>
+    <string name="udp_detail_id">Device id: %1$s</string>
+    <string name="udp_detail_address">Address: %1$s, port %2$d</string>
+    <string name="udp_detail_hub_id">Hub id: %1$s</string>
+    <string name="udp_rotate">Issue a new key</string>
+    <string name="udp_rotate_confirm">Issue a new key for %1$s? The current key stops working until the device has the new one.</string>
+    <string name="udp_revoke">Revoke key</string>
+    <string name="udp_revoke_confirm">Revoke the key of %1$s? It can\'t connect again until you issue a new key.</string>
+    <string name="udp_revoked">Key revoked.</string>
+
+    <!-- sign-up (ADR-0016) -->
+    <string name="signup_open">Create an account</string>
+    <string name="signup_invite_only">New here? An admin of this hub can invite you.</string>
+    <string name="signup_title">Create an account</string>
+    <string name="signup_no_email">No email address is used. If you forget your password, only the hub\'s owner can reset it.</string>
+    <string name="signup_submit">Create account</string>
+    <string name="signup_off">Sign-up is off on this hub. An admin can invite you.</string>
+    <string name="signup_setup_required">This hub has no first account yet. Set it up first.</string>
+    <string name="signup_username_taken">That username is taken. Choose another.</string>
+    <string name="signup_account_limit">This hub cannot take more accounts. Ask its owner.</string>
+    <plurals name="signup_retry_seconds">
+        <item quantity="one">Too many attempts. Try again in %d second.</item>
+        <item quantity="other">Too many attempts. Try again in %d seconds.</item>
+    </plurals>
+    <plurals name="signup_retry_minutes">
+        <item quantity="one">Too many attempts. Try again in %d minute.</item>
+        <item quantity="other">Too many attempts. Try again in %d minutes.</item>
+    </plurals>
+
+    <!-- networks (ADR-0016) -->
+    <string name="menu_network">Network settings</string>
+    <string name="menu_add_network">Join or create a network</string>
+    <string name="menu_hub_codes">Hub codes</string>
+    <string name="network_switcher">Network: %1$s</string>
+    <string name="network_choose">Choose a network</string>
+    <string name="network_item_pending">%1$s (waiting for approval)</string>
+    <string name="network_pending">Waiting for %1$s to approve you to join %2$s. It opens here by itself once approved.</string>
+    <string name="network_pending_admin">an admin</string>
+    <string name="welcome_title">Your networks</string>
+    <string name="welcome_intro">Devices live in networks. Join one with its code, or start your own.</string>
+    <string name="welcome_join">Join a network</string>
+    <string name="welcome_create">Create a network</string>
+    <string name="join_title">Join a network</string>
+    <string name="join_intro">Type the join code you were given. Capitals and the dash don\'t matter.</string>
+    <string name="join_code">Join code</string>
+    <string name="join_check">Check code</string>
+    <string name="join_missing">Type the join code.</string>
+    <string name="join_admins">Admins: %1$s</string>
+    <string name="join_no_admins">No admin can be named.</string>
+    <string name="join_needs_approval">An admin has to approve you before you can see anything.</string>
+    <string name="join_immediate">You can use it as soon as you join.</string>
+    <string name="join_confirm">Join this network</string>
+    <string name="create_network_title">Create a network</string>
+    <string name="create_network_intro">You become its admin and get a code to invite others.</string>
+    <string name="create_network_hub_code">Hub code</string>
+    <string name="create_network_hub_code_help">Ask the hub\'s owner for one. It works once.</string>
+    <string name="create_network_submit">Create network</string>
+    <string name="create_network_done">%1$s is ready. You are its admin.</string>
+    <string name="create_network_continue">Continue</string>
+    <string name="network_title">Network</string>
+    <string name="network_name">Network name</string>
+    <string name="network_you_admin">You are an admin of this network.</string>
+    <string name="network_you_member">You are a member of this network.</string>
+    <string name="network_rename">Rename network</string>
+    <string name="network_approval">Approve new members</string>
+    <string name="network_code_header">Join code</string>
+    <string name="network_code_none">No join code is in use.</string>
+    <string name="network_code_status">A code is in use: %1$s, expires %2$s.</string>
+    <plurals name="network_code_uses">
+        <item quantity="one">%d use left</item>
+        <item quantity="other">%d uses left</item>
+    </plurals>
+    <string name="network_code_make">Make a new code</string>
+    <string name="network_code_revoke">Revoke code</string>
+    <string name="network_code_revoke_confirm">Nobody can join with the current code after this.</string>
+    <string name="network_code_note">Shown only now. It replaces any earlier code and expires %1$s.</string>
+    <string name="network_requests">Waiting for approval</string>
+    <string name="network_waiting">Asked to join</string>
+    <string name="network_members">Members</string>
+    <string name="network_approve">Approve</string>
+    <string name="network_turn_down">Turn down</string>
+    <string name="network_turn_down_confirm">Turn down %1$s? This also cancels the current join code.</string>
+    <string name="network_make_admin">Make admin</string>
+    <string name="network_make_member">Make member</string>
+    <string name="network_remove_member">Remove from network</string>
+    <string name="network_remove_confirm">Remove %1$s from this network? This also cancels the current join code.</string>
+    <string name="network_leave">Leave network</string>
+    <string name="network_leave_confirm">Leave %1$s? You will no longer see its devices.</string>
+    <string name="network_delete">Delete network</string>
+    <string name="network_delete_confirm">This removes the network for everyone. To confirm, type its name: %1$s</string>
+    <string name="code_copy">Copy code</string>
+    <string name="code_copied">Code copied.</string>
+    <string name="code_clip_label">Network code</string>
+    <string name="hub_codes_title">Hub codes</string>
+    <string name="hub_codes_intro">A hub code lets one account create one network. It works once, for 24 hours.</string>
+    <string name="hub_codes_make">Make a hub code</string>
+    <string name="hub_codes_empty">No unused hub codes.</string>
+    <string name="hub_codes_item">Code made %1$s</string>
+    <string name="hub_codes_expires">Unused. Expires %1$s. Tap to revoke.</string>
+    <string name="hub_codes_note">Shown only now. Works once, until %1$s.</string>
+    <string name="hub_codes_revoke">Revoke</string>
+    <string name="hub_codes_revoke_confirm">This code will stop working.</string>
+</resources>

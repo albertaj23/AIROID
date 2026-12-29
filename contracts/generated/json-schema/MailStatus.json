@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./MailStatus.json",
+  "type": "object",
+  "properties": {
+    "transport": {
+      "$ref": "./MailTransport.json"
+    }
+  },
+  "required": [
+    "transport"
+  ],
+  "additionalProperties": false
+}

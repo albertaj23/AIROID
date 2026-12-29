@@ -1,0 +1,10 @@
+{
+  "type": "device:deleted",
+  "id": "msg_7",
+  "ts": "2026-12-23T10:15:37.123Z",
+  "seq": 7,
+  "bootId": "boot_01JF8Z3W5Q9V2K7M4N6P8R0001",
+  "data": {
+    "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0002"
+  }
+}

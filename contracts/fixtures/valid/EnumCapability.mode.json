@@ -1,0 +1,6 @@
+{
+  "name": "mode",
+  "type": "enum",
+  "values": ["eco", "comfort", "boost"],
+  "writable": true
+}

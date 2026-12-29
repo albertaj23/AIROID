@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./SetUserGroupGrantsRequest.json",
+  "type": "object",
+  "properties": {
+    "deviceGroupIds": {
+      "maxItems": 256,
+      "type": "array",
+      "items": {
+        "$ref": "./GroupId.json"
+      }
+    }
+  },
+  "required": [
+    "deviceGroupIds"
+  ],
+  "additionalProperties": false
+}

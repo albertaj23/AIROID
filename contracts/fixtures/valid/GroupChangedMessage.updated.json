@@ -1,0 +1,19 @@
+{
+  "type": "group:changed",
+  "id": "msg_8",
+  "ts": "2026-12-23T10:15:38.123Z",
+  "seq": 8,
+  "bootId": "boot_01JF8Z3W5Q9V2K7M4N6P8R0001",
+  "data": {
+    "groupId": "grp_01JF8Z3W5Q9V2K7M4N6P8R0001",
+    "group": {
+      "id": "grp_01JF8Z3W5Q9V2K7M4N6P8R0001",
+      "name": "Bedroom",
+      "description": "Upstairs bedroom",
+      "deviceIds": ["dev_01JF8Z3W5Q9V2K7M4N6P8R0001"],
+      "createdAt": "2026-12-23T10:15:05.123Z",
+      "updatedAt": "2026-12-23T10:15:06.123Z"
+    },
+    "deleted": false
+  }
+}

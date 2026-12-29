@@ -1,0 +1,721 @@
+/*
+ * Shell styles (UI2-04): Orbit Rail, status capsule, mobile dock, page skeleton, page transitions.
+ * Only tokens from styles/tokens.css. Rules are scoped under .app-shell so they win over the older
+ * element rules in styles.css (which load after this file).
+ */
+
+.app-shell {
+  --rail-gutter: 80px; /* 16 px edge + 64 px collapsed rail */
+  --shell-pad: clamp(16px, 3vw, 40px);
+  min-height: 100vh;
+}
+
+/* ---- glass ---- */
+.shell-glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-1);
+}
+@media (prefers-contrast: more) {
+  .shell-glass {
+    background: var(--surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--border-strong);
+  }
+}
+
+/* ---- frame: the rail overlays content, so only the gutter is reserved ---- */
+.app-shell__body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-left: var(--rail-gutter);
+}
+.app-shell--dock .app-shell__body {
+  padding-left: 0;
+}
+.app-shell .content {
+  flex: 1;
+  width: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: var(--s-5) var(--shell-pad) var(--s-7);
+}
+.app-shell--dock .content {
+  /* dock height 64 + its 12 px offset + the home-indicator inset + breathing room */
+  padding: var(--s-4) var(--shell-pad) calc(64px + 12px + env(safe-area-inset-bottom) + var(--s-6));
+}
+.route-page {
+  min-width: 0;
+}
+
+/* ---- Orbit Rail ---- */
+.rail {
+  position: fixed;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 40;
+  width: 64px;
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: 10px 8px;
+  border-radius: var(--r-lg);
+  transition:
+    width var(--d-base) var(--ease-out),
+    box-shadow var(--d-base) var(--ease-out);
+}
+.rail[data-expanded='true'] {
+  width: 232px;
+  box-shadow: var(--shadow-2);
+}
+@media (max-height: 34rem) {
+  .rail {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+}
+.rail__head {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 4px;
+  margin-bottom: var(--s-1);
+}
+.rail .brand {
+  gap: var(--s-3);
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+.rail__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rail__group {
+  display: block;
+}
+.rail__divider {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 6px 8px;
+  width: auto;
+}
+.rail__text,
+.rail .brand__name {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition:
+    max-width var(--d-base) var(--ease-out),
+    opacity var(--d-quick) var(--ease-out);
+}
+.rail[data-expanded='true'] .rail__text,
+.rail[data-expanded='true'] .brand__name {
+  max-width: 160px;
+  opacity: 1;
+}
+.app-shell .rail__link,
+.app-shell button.rail__pin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--t-body);
+  font-weight: 550;
+  text-decoration: none;
+  justify-content: flex-start;
+  cursor: pointer;
+  transition:
+    background var(--d-quick) var(--ease-out),
+    color var(--d-quick) var(--ease-out);
+}
+.app-shell .rail__link:hover,
+.app-shell button.rail__pin:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.app-shell .rail__link.active {
+  color: var(--text);
+  background: color-mix(in srgb, var(--action) 12%, transparent);
+}
+.app-shell button.rail__pin[aria-pressed='true'] {
+  color: var(--action);
+}
+.rail__link .icon,
+.rail__pin .icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.rail__indicator {
+  position: absolute;
+  left: -8px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: var(--r-pill);
+  background: var(--action);
+  box-shadow: 0 0 12px var(--ember-glow);
+}
+/* tooltips while collapsed (hover and keyboard focus) */
+.rail[data-expanded='false'] .rail__link:hover::after,
+.rail[data-expanded='false'] .rail__link:focus-visible::after,
+.rail[data-expanded='false'] .rail__pin:hover::after,
+.rail[data-expanded='false'] .rail__pin:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: calc(100% + 18px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: var(--s-1) var(--s-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: var(--shadow-1);
+  font-size: var(--t-small);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---- Status capsule ---- */
+.capsule {
+  position: sticky;
+  top: 12px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 44px;
+  padding: 0 6px;
+  margin: 12px auto 0;
+  width: min(calc(100% - 2 * var(--shell-pad)), 60rem);
+  border-radius: var(--r-pill);
+}
+.capsule__sync {
+  flex: none;
+}
+.capsule__sync .sync > .conn {
+  min-height: 32px;
+  border: 0;
+  background: transparent;
+  font-size: var(--t-small);
+  font-weight: 550;
+  padding: 0 var(--s-3);
+}
+.app-shell .capsule__sync .sync > .conn:hover {
+  background: var(--surface-hover);
+}
+.capsule__sync .conn__detail {
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  color: var(--text-muted);
+}
+.app-shell .capsule .sync__panel {
+  top: calc(100% + 14px);
+  left: 0;
+  right: auto;
+  background: color-mix(in srgb, var(--surface-raised) 96%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+}
+@media (prefers-contrast: more) {
+  .app-shell .capsule .sync__panel,
+  .app-shell .prefs__panel {
+    background: var(--surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.app-shell button.capsule__search {
+  flex: 1;
+  min-width: 0;
+  max-width: 22rem;
+  margin: 0 auto;
+  min-height: 32px;
+  justify-content: flex-start;
+  gap: var(--s-2);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text-muted);
+  font-weight: 450;
+  font-size: var(--t-small);
+}
+.app-shell button.capsule__search:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.capsule__search .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.capsule__search kbd {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 0 var(--s-1);
+}
+.capsule__right {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  margin-left: auto;
+}
+.app-shell button.capsule__btn {
+  min-height: 32px;
+  min-width: 32px;
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--t-small);
+}
+.app-shell button.capsule__btn:hover:not(:disabled),
+.app-shell button.capsule__btn[aria-expanded='true'] {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.capsule__btn .icon {
+  width: 18px;
+  height: 18px;
+}
+.app-shell .capsule__user {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 32px;
+  padding: 0 var(--s-3) 0 var(--s-1);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  color: var(--text);
+  font-weight: 600;
+  font-size: var(--t-small);
+  text-decoration: none;
+}
+.app-shell .capsule__user:hover {
+  background: var(--surface-hover);
+}
+.app-shell .capsule__user.active {
+  border-color: var(--border-strong);
+}
+/* ---- account menu ---- */
+.acct {
+  position: relative;
+}
+.app-shell button.capsule__user {
+  cursor: pointer;
+  background: transparent;
+}
+.acct__caret {
+  width: 6px;
+  height: 6px;
+  margin-left: var(--s-1);
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  opacity: 0.7;
+}
+.app-shell .acct__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 14px);
+  z-index: 50;
+  display: grid;
+  min-width: 11rem;
+  padding: var(--s-1);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--surface-raised) 96%, transparent);
+  box-shadow: var(--shadow-2);
+}
+.app-shell .acct__item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-small);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.app-shell .acct__item:hover,
+.app-shell .acct__item:focus-visible {
+  background: var(--surface-hover);
+}
+.app-shell .acct__item .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+}
+.capsule .avatar {
+  width: 26px;
+  height: 26px;
+  font-size: var(--t-label);
+}
+
+/* ---- preferences popover ---- */
+.prefs {
+  position: relative;
+}
+.app-shell .prefs__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 14px);
+  z-index: 50;
+  width: min(21rem, calc(100vw - 1.5rem));
+  padding: var(--s-4);
+  background: color-mix(in srgb, var(--surface-raised) 96%, transparent);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.prefs__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.prefs__label {
+  font-size: var(--t-label);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.prefs__seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.app-shell button.prefs__opt {
+  min-height: 32px;
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--t-small);
+}
+.app-shell button.prefs__opt:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.app-shell button.prefs__opt[aria-checked='true'] {
+  background: var(--action);
+  color: var(--action-text);
+}
+.prefs__row--switch {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: var(--s-3);
+}
+.prefs__hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--text-muted);
+}
+.app-shell button.prefs__switch {
+  position: relative;
+  width: 44px;
+  min-height: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface-hover);
+  transition: background var(--d-quick) var(--ease-out);
+}
+.app-shell button.prefs__switch:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+.app-shell button.prefs__switch[aria-checked='true'] {
+  background: var(--action);
+  border-color: var(--action);
+}
+.prefs__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--text);
+  transition: transform var(--d-quick) var(--ease-out);
+}
+.prefs__switch[aria-checked='true'] .prefs__thumb {
+  transform: translateX(18px);
+  background: var(--action-text);
+}
+
+/* ---- mobile: compact bar + floating dock ---- */
+.capsule--compact {
+  top: 8px;
+  margin-top: 8px;
+  width: calc(100% - 2 * var(--s-3));
+  padding: 0 var(--s-2);
+  gap: var(--s-1);
+}
+.capsule--compact .capsule__brand {
+  flex: none;
+}
+.capsule--compact .brand {
+  font-size: 0.95rem;
+}
+.capsule--compact .brand__mark {
+  width: auto;
+  height: auto;
+}
+.capsule--compact .brand__name,
+.capsule--compact .conn__detail,
+.capsule--compact .capsule__search-text,
+.capsule--compact .capsule__search kbd {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.app-shell .capsule--compact button.capsule__search {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  height: 44px;
+  justify-content: center;
+  padding: 0;
+  margin: 0 0 0 auto;
+  border-color: transparent;
+  background: transparent;
+}
+.capsule--compact .capsule__right {
+  margin-left: 0;
+}
+.app-shell .capsule--compact button.capsule__btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.app-shell .dock {
+  inset: auto 12px calc(12px + env(safe-area-inset-bottom));
+  z-index: 35;
+  border-radius: 22px;
+  padding: 0;
+}
+.app-shell .dock ul {
+  height: 64px;
+  padding: 0 var(--s-1);
+}
+.app-shell .dock .tab {
+  position: relative;
+  min-height: 44px;
+  border-radius: 18px;
+  color: var(--text-muted);
+}
+.app-shell .dock .tab.active,
+.app-shell .dock .tab[aria-expanded='true'] {
+  color: var(--text);
+}
+.dock .tab > * {
+  position: relative;
+}
+.dock__indicator {
+  position: absolute !important;
+  inset: 4px 2px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--action) 16%, transparent);
+  box-shadow: inset 0 -2px 0 var(--action);
+}
+.app-shell .sheet-backdrop {
+  z-index: 33;
+}
+.app-shell .more-sheet {
+  inset: auto 12px calc(88px + env(safe-area-inset-bottom));
+  z-index: 36;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+  animation: sheet-up var(--d-base) var(--ease-out);
+}
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.app-shell--dock .toasts {
+  bottom: calc(92px + env(safe-area-inset-bottom));
+}
+.app-shell--dock .capsule .sync__panel {
+  position: fixed;
+  left: var(--s-3);
+  right: var(--s-3);
+  top: 64px;
+  width: auto;
+}
+
+/* ---- page skeleton (lazy route fallback) ---- */
+.page-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-height: 60vh;
+}
+.page-skeleton__bar {
+  border-radius: var(--r-sm);
+  background: linear-gradient(
+    100deg,
+    var(--surface-hover) 30%,
+    color-mix(in srgb, var(--text) 8%, var(--surface-hover)) 50%,
+    var(--surface-hover) 70%
+  );
+  background-size: 300% 100%;
+  animation: skeleton-sweep 2.4s linear infinite;
+}
+.page-skeleton__title {
+  height: 2.5rem;
+  width: min(18rem, 60%);
+}
+.page-skeleton__sub {
+  height: 1rem;
+  width: min(30rem, 85%);
+  margin-bottom: var(--s-3);
+}
+.page-skeleton__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--s-4);
+}
+.page-skeleton__card {
+  height: 9rem;
+  border-radius: var(--r-md);
+}
+@keyframes skeleton-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* ---- command palette (restyle; behaviour unchanged) ---- */
+.app-shell .palette-backdrop {
+  z-index: 80;
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.app-shell .palette {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2);
+  animation: palette-in var(--d-base) var(--ease-out);
+}
+@keyframes palette-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@media (prefers-contrast: more) {
+  .app-shell .palette {
+    background: var(--surface-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.app-shell .palette__option {
+  border-radius: var(--r-sm);
+}
+.app-shell .palette__option[aria-selected='true'] {
+  background: color-mix(in srgb, var(--action) 14%, transparent);
+  color: var(--text);
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}
+.app-shell .palette__group {
+  font-size: var(--t-label);
+  letter-spacing: 0.06em;
+}
+
+@media (forced-colors: active) {
+  .rail__indicator,
+  .dock__indicator {
+    background: Highlight;
+  }
+}
+
+/* The Iris sits directly on the glass: no tile behind it. */
+.app-shell .brand__mark {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  width: auto;
+  height: auto;
+}
+
+/* ---- network switcher (WEB-010) ---- */
+.netswitch {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+}
+.app-shell .netswitch select {
+  width: 100%;
+  max-width: 12rem;
+  min-height: 32px;
+  padding: 0 var(--s-2) 0 var(--s-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background-color: color-mix(in srgb, var(--text) 5%, transparent);
+  font-size: var(--t-small);
+  text-overflow: ellipsis;
+}
+.app-shell .capsule--compact .netswitch {
+  flex: 1 1 0;
+}
+.app-shell .capsule--compact .netswitch select {
+  min-height: 44px;
+}

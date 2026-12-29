@@ -1,0 +1,205 @@
+/* The Iris and wordmark (docs/design/AIROID_DESIGN.md 6). Classes only: no inline style strings. */
+.iris {
+  --iris-px: 40px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--text);
+}
+.iris--xl {
+  --iris-px: 160px;
+  flex-direction: column;
+  gap: 1rem;
+}
+.iris--lg {
+  --iris-px: 96px;
+  gap: 1rem;
+}
+.iris--md {
+  --iris-px: 40px;
+}
+.iris--sm {
+  --iris-px: 28px;
+}
+
+.iris__mark {
+  position: relative;
+  display: inline-flex;
+}
+.iris__button {
+  all: unset;
+  display: inline-flex;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.iris__button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.iris__svg {
+  width: var(--iris-px);
+  height: var(--iris-px);
+  display: block;
+  overflow: visible;
+  transition: filter 280ms var(--ease-out, ease-out);
+}
+.iris--dim .iris__svg {
+  filter: saturate(0.15);
+}
+.iris--glow .iris__svg {
+  filter: drop-shadow(0 0 8px var(--phosphor-glow));
+}
+
+.iris__turn {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.iris__orbit-scale {
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+.iris__orbit {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+.iris__ring {
+  fill: none;
+  stroke-width: 3;
+  transition: stroke 200ms ease;
+}
+.iris__ring--saffron {
+  stroke: var(--saffron);
+}
+.iris__ring--fog {
+  stroke: var(--unknown, var(--fog));
+}
+.iris__ring--rose {
+  stroke: var(--rose);
+}
+.iris__stop-a {
+  stop-color: var(--ember);
+}
+.iris__stop-b {
+  stop-color: var(--phosphor);
+}
+.iris__wave {
+  fill: none;
+  stroke: var(--phosphor);
+  stroke-width: 1.5;
+}
+.iris__pupil {
+  fill: var(--text);
+}
+.iris__catch {
+  fill: var(--ink-0);
+}
+.iris__lid {
+  fill: var(--ink-2, var(--surface-raised));
+  stroke: var(--text-muted);
+  stroke-width: 1;
+}
+
+.iris__sat {
+  stroke: var(--ink-0, transparent);
+  stroke-width: 0.75;
+}
+.iris__sat--light {
+  fill: var(--saffron);
+}
+.iris__sat--switch {
+  fill: var(--sky);
+}
+.iris__sat--plug {
+  fill: var(--phosphor);
+}
+.iris__sat--sensor {
+  fill: var(--rose);
+}
+.iris__sat--thermostat {
+  fill: var(--ember);
+}
+.iris__sat--speaker {
+  fill: var(--text);
+}
+.iris__sat--generic {
+  fill: var(--fog);
+}
+
+.iris__tip {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, 6px);
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  background: var(--surface-raised, var(--ink-2));
+  border: 1px solid var(--border-strong, var(--line-strong));
+  font: 500 0.75rem/1.2 var(--font-body, inherit);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  z-index: 5;
+}
+.iris__mark:hover .iris__tip,
+.iris__button:focus-visible + .iris__tip {
+  opacity: 1;
+}
+
+/* Wordmark: live text, display face; both I's are lighter like the pupil's light (300 from 40 px, 450 below). */
+.wordmark {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+}
+.wordmark__text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wordmark__art {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+  font-size: calc(var(--iris-px, 40px) * 0.34);
+}
+.wordmark__i {
+  font-weight: 450;
+  margin-inline: 0.02em;
+}
+.wordmark[data-weight='thin'] .wordmark__i {
+  font-weight: 300;
+}
+.iris--xl .wordmark__art {
+  font-size: 1.75rem;
+}
+.iris--lg .wordmark__art {
+  font-size: 1.5rem;
+}
+.iris--md .wordmark__art {
+  font-size: 0.95rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iris__svg,
+  .iris__ring,
+  .iris__tip {
+    transition: none;
+  }
+}
+.motion-reduced .iris__svg,
+.motion-reduced .iris__ring,
+.motion-reduced .iris__tip {
+  transition: none;
+}

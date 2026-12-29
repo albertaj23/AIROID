@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./AccountTokenInfo.json",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "email": {
+      "$ref": "./Email.json"
+    },
+    "expiresAt": {
+      "$ref": "./Timestamp.json"
+    }
+  },
+  "required": [
+    "name",
+    "email",
+    "expiresAt"
+  ],
+  "additionalProperties": false
+}

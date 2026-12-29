@@ -1,0 +1,41 @@
+/* UI6-02: the inline error of an ErrorBoundary. Self-contained: a lazy stylesheet may be the very
+   thing that failed to load. Nothing moves, so reduced motion needs no rule. */
+.load-error {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  border-left: 3px solid var(--danger);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  color: var(--text);
+}
+.load-error__title,
+.load-error__reason {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.load-error__reason {
+  color: var(--text-muted);
+}
+.load-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+.load-error__actions button {
+  min-block-size: 44px;
+}
+.load-error--chart {
+  align-content: center;
+  min-block-size: 11rem;
+  padding: var(--s-3);
+  font-size: var(--t-small);
+}
+.load-error-page {
+  padding: var(--s-4);
+}
+/* The status ring prints its total over the plot; it must not cover the retry button. */
+.chart-ring:has(.load-error) .chart-ring__total {
+  display: none;
+}

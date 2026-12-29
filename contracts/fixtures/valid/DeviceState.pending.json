@@ -1,0 +1,12 @@
+{
+  "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+  "version": 7,
+  "reported": {
+    "power": true,
+    "brightness": 40
+  },
+  "desired": {
+    "brightness": 80
+  },
+  "updatedAt": "2026-12-23T10:15:32.123Z"
+}

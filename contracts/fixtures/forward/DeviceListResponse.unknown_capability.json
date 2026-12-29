@@ -1,0 +1,65 @@
+{
+  "items": [
+    {
+      "id": "dev_01JF8Z3W5Q9V2K7M4N6P8R0003",
+      "name": "Garage Door",
+      "type": "door",
+      "status": "online",
+      "connection": "simulator",
+      "capabilities": [
+        {
+          "name": "power",
+          "label": "Power",
+          "type": "boolean",
+          "writable": true
+        },
+        {
+          "name": "open_close",
+          "label": "Open / close",
+          "type": "action",
+          "writable": true,
+          "actions": ["open", "close", "stop"]
+        }
+      ],
+      "metadata": {},
+      "adapterConfig": {
+        "profile": "switch"
+      },
+      "groupIds": [],
+      "rev": 1,
+      "createdAt": "2026-12-23T10:16:00.123Z",
+      "updatedAt": "2026-12-23T10:16:00.123Z",
+      "state": {
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0003",
+        "version": 1,
+        "reported": {
+          "power": true
+        },
+        "desired": {},
+        "updatedAt": "2026-12-23T10:16:00.123Z"
+      }
+    },
+    {
+      "id": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+      "name": "Bedroom Light",
+      "type": "light",
+      "status": "online",
+      "connection": "simulator",
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true
+        }
+      ],
+      "metadata": {},
+      "adapterConfig": {
+        "profile": "light"
+      },
+      "groupIds": [],
+      "rev": 1,
+      "createdAt": "2026-12-23T10:15:10.123Z",
+      "updatedAt": "2026-12-23T10:15:10.123Z"
+    }
+  ]
+}

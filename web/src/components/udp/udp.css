@@ -1,0 +1,71 @@
+/* Real devices over UDP (ADR-0013): the provisioning form and the one-time credentials. */
+.udp-via {
+  display: grid;
+  gap: var(--s-3);
+  border: 0;
+  margin: var(--s-3) 0;
+  padding: 0;
+}
+.udp-via__choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--s-2);
+  min-block-size: 44px;
+}
+.udp-via__choice > .small {
+  grid-column: 2;
+}
+.udp-add,
+.udp-device {
+  margin-block-start: var(--s-4);
+}
+.udp-keys {
+  display: grid;
+  gap: var(--s-3);
+  max-width: 24rem;
+  margin-block-start: var(--s-3);
+}
+.cred__warning {
+  padding: var(--s-3);
+  border-left: 3px solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+.cred__list {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+}
+.cred__row dt {
+  color: var(--text-muted);
+  font-size: var(--t-small);
+}
+.cred__row dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+}
+.cred__code {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: all;
+}
+.cred__qr {
+  margin: var(--s-4) 0 var(--s-2);
+  text-align: center;
+}
+.cred__qr .qr {
+  max-width: 100%;
+  height: auto;
+}
+.cred__wait {
+  color: var(--text-muted);
+}
+.cred__wait[data-connected] {
+  color: var(--text);
+  font-weight: 600;
+}

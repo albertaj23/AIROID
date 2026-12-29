@@ -1,0 +1,294 @@
+/*
+ * Page pass A (UI2-08a): explorer cards and filters, the device page and its edit
+ * form. Tokens only. Nothing is hidden waiting for JavaScript. Loaded after the component CSS it
+ * sits beside; selectors are new names or carry one extra class to win over legacy rules.
+ */
+
+/* ---- explorer: search, chips, result count ---- */
+.page-head__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+.explorer-filters {
+  display: grid;
+  /* A group's name is a stranger's text: its chip wraps rather than widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  margin: var(--s-4) 0 var(--s-2);
+}
+.explorer-filters__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+.explorer-search {
+  flex: 1 1 14rem;
+  max-width: 24rem;
+}
+.explorer-search input {
+  width: 100%;
+  min-height: 44px;
+  border-radius: var(--r-pill);
+  padding-inline: var(--s-4);
+}
+.explorer-count {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--t-mono);
+}
+button.explorer-clear {
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-pill);
+  font-size: var(--t-small);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.chips__label {
+  min-width: 3.5rem;
+  color: var(--text-faint);
+  font-size: var(--t-label);
+}
+button.chip {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--t-small);
+  font-weight: 500;
+  transition:
+    background var(--d-quick) var(--ease-out),
+    border-color var(--d-quick) var(--ease-out),
+    color var(--d-quick) var(--ease-out);
+}
+button.chip:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+button.chip[aria-pressed='true'] {
+  border-color: var(--action);
+  background: color-mix(in srgb, var(--action) 16%, transparent);
+  color: var(--text);
+}
+.explorer-empty {
+  margin-top: var(--s-4);
+}
+
+/* ---- object cards ---- */
+.device-section h2 {
+  overflow-wrap: anywhere;
+}
+.device-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+.device-cell .device-card.oc {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  height: 100%;
+  padding: var(--s-5) var(--s-4) var(--s-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  box-shadow: var(--shadow-1);
+  text-align: center;
+  transition:
+    border-color var(--d-quick) var(--ease-out),
+    background var(--d-quick) var(--ease-out);
+}
+.device-cell .device-card.oc:hover {
+  transform: none;
+  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--surface-raised) 82%, transparent);
+  box-shadow: var(--shadow-1);
+}
+.oc__object {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  margin-bottom: var(--s-2);
+}
+.oc__name {
+  max-width: 100%;
+  margin: 0;
+  font-size: var(--t-h3);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.device-card.oc p.oc__type {
+  margin: 0;
+  font-size: var(--t-small);
+}
+.oc__vals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-1) var(--s-3);
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--t-mono);
+  font-variant-numeric: tabular-nums;
+}
+.oc__vals li + li::before {
+  content: '·';
+  margin-right: var(--s-3);
+  color: var(--text-faint);
+}
+.oc__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+  width: 100%;
+  margin-top: auto;
+  padding-top: var(--s-3);
+}
+.oc__actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+.oc__actions button.device-cell__focus {
+  position: static;
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  font-size: var(--t-small);
+}
+
+/* ---- device page ---- */
+.dpage {
+  display: grid;
+  gap: var(--s-5);
+  max-width: 1180px;
+}
+.dpage > * {
+  min-width: 0;
+}
+.dhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-5);
+  padding: var(--s-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  backdrop-filter: blur(12px) saturate(130%);
+  box-shadow: var(--shadow-1);
+}
+.dhead__object {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 160px;
+}
+.dhead--compact .dhead__object {
+  min-width: 96px;
+}
+.dhead__text {
+  display: grid;
+  gap: var(--s-2);
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.dhead__text .crumb {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--text-muted);
+}
+.dhead__name {
+  margin: 0;
+  font-size: var(--t-h1);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.dhead__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0;
+}
+.dhead .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+.dgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-5);
+  align-items: start;
+}
+@media (min-width: 64rem) {
+  .dgrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.dgrid__main,
+.dgrid__side {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.dgrid .panel {
+  margin-bottom: 0;
+}
+.panel.danger-zone {
+  border-top: 3px solid var(--danger);
+}
+.danger-zone p {
+  margin: 0 0 var(--s-3);
+}
+.dform {
+  max-width: 40rem;
+  display: grid;
+  gap: var(--s-3);
+  margin-bottom: 0;
+}
+@media (max-width: 47.99rem) {
+  .dhead {
+    padding: var(--s-4);
+    gap: var(--s-4);
+    justify-content: center;
+    text-align: center;
+  }
+  .dhead__meta,
+  .dhead .actions {
+    justify-content: center;
+  }
+}
+
+/* Explorer sections flow side by side and wrap; each grows with its card count, so a category
+   with one device no longer fills a whole row alone (UI2-09 finding, §16). */
+.device-sections {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--s-6) var(--s-4);
+  margin-top: var(--s-5);
+}
+.device-sections > .device-section {
+  margin-top: 0;
+  flex: var(--cards, 1) 1 calc(var(--cards, 1) * 15rem + (var(--cards, 1) - 1) * 0.9rem);
+  min-width: min(100%, 15rem);
+}

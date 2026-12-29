@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- "Find hubs on this network": mDNS needs the Wi-Fi multicast lock, held only during a scan. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+
+    <application
+        android:name=".NexusApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Nexus">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Exported for the nexus://connect pairing link (URL only; the screen never reads a token from it). -->
+        <activity
+            android:name=".ui.setup.ServerSetupActivity"
+            android:exported="true"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="connect"
+                    android:scheme="nexus" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".ui.account.SignupActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.network.WelcomeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.network.JoinActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.network.CreateNetworkActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.network.NetworkActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.network.HubCodesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.login.LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.detail.DeviceDetailActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".ui.add.AddDeviceActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".ui.groups.GroupsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".ui.events.EventsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".ui.discovery.DiscoveryActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".ui.account.FirstRunSetupActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <!--
+          Join and reset links (ADR-0014). Exported for the links only: the screen asks before using
+          a hub other than the configured one. The hub's address is not known at build time, so the
+          http(s) filter is not a verified app link; Android 12+ opens those in the browser unless
+          the user allows it, and sign-in offers "paste the link" for that case.
+        -->
+        <activity
+            android:name=".ui.account.AccountLinkActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="join"
+                    android:scheme="nexus" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="reset"
+                    android:scheme="nexus" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+                <data android:host="*" />
+                <data android:pathPrefix="/join/" />
+                <data android:pathPrefix="/reset/" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".ui.account.AccountActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".ui.admin.UsersActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.account.AccountActivity" />
+        <activity
+            android:name=".ui.admin.UserGroupsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".ui.udp.RealDeviceActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.history.CommandHistoryActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.detail.DeviceDetailActivity" />
+    </application>
+</manifest>

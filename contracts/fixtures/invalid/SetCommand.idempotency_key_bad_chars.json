@@ -1,0 +1,6 @@
+{
+  "type": "set",
+  "capability": "brightness",
+  "value": 10,
+  "idempotencyKey": "has spaces in it!"
+}

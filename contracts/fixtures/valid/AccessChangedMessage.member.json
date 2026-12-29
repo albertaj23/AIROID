@@ -1,0 +1,13 @@
+{
+  "type": "access.changed",
+  "id": "msg_9",
+  "ts": "2026-12-23T10:15:39.123Z",
+  "seq": 9,
+  "bootId": "boot_01JF8Z3W5Q9V2K7M4N6P8R0001",
+  "data": {
+    "access": {
+      "admin": false,
+      "deviceGroupIds": ["grp_01JF8Z3W5Q9V2K7M4N6P8R0001"]
+    }
+  }
+}

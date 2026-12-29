@@ -1,0 +1,372 @@
+/* Groups (docs/design/AIROID_DESIGN.md 18.3, 18.4): single-choice picker, group actions, results,
+   panels. Tokens only; no inline styles (CSP). Motion is CSS-only and switched off for reduced
+   motion. */
+
+/* ---- single-choice picker ---- */
+.group-picker__current {
+  margin: 0 0 var(--s-2);
+}
+
+/* ---- dialog ---- */
+.group-dialog__title strong {
+  color: var(--ember);
+  font-weight: 600;
+}
+
+/* ---- actions ---- */
+.group-actions {
+  display: grid;
+  gap: var(--s-2);
+  margin-block: var(--s-3);
+}
+.group-actions--compact {
+  margin-block: 0;
+  display: inline-flex;
+}
+.group-actions__power {
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+.group-actions__row {
+  display: grid;
+  grid-template-columns: minmax(5rem, 8rem) minmax(8rem, 1fr) auto auto;
+  align-items: center;
+  gap: var(--s-2);
+}
+.group-actions__row select {
+  grid-column: 2 / 4;
+}
+.group-actions__label {
+  font-size: var(--t-label);
+  color: var(--text-muted);
+}
+.group-actions__value {
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  min-width: 3.5rem;
+  text-align: right;
+}
+.group-actions__preview {
+  margin: 0;
+  min-height: 1.4em;
+}
+
+/* ---- results ---- */
+.group-results {
+  display: grid;
+  gap: var(--s-2);
+  margin-block: var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-raised);
+}
+.group-results[data-phase='finished'][data-failed='true'] {
+  border-color: var(--rose);
+}
+.group-results__summary {
+  margin: 0;
+  font-weight: 600;
+}
+.group-results__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-1);
+}
+.group-results__list li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  font-size: var(--t-label);
+}
+.group-results__list li[data-state='succeeded'] .group-results__state {
+  color: var(--phosphor);
+}
+.group-results__list li[data-state='failed'] .group-results__state,
+.group-results__list li[data-state='timed_out'] .group-results__state,
+.group-results__list li[data-state='rejected'] .group-results__state {
+  color: var(--rose);
+}
+.group-results__list li[data-state='waiting'] .group-results__state,
+.group-results__list li[data-state='skipped'] .group-results__state {
+  color: var(--text-muted);
+}
+.group-results__dismiss {
+  justify-self: start;
+}
+
+/* ---- the board (19.1) ---- */
+.zone__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+}
+.board {
+  display: grid;
+  gap: var(--s-4);
+}
+.board__groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.board__groups > .group-row {
+  display: grid;
+  margin: 0;
+  padding: 0;
+}
+.zone {
+  align-content: start;
+  min-width: 0;
+  outline: 2px solid transparent;
+  transition:
+    outline-color var(--d-quick) var(--ease-out),
+    background-color var(--d-quick) var(--ease-out);
+}
+.zone[data-active] {
+  outline-color: var(--border-strong);
+}
+/* The Border Beam (components/ui) marks the target instead of an outline. */
+.zone[data-over] {
+  outline-color: transparent;
+  background-color: color-mix(in srgb, var(--ember) 8%, var(--surface));
+}
+.zone__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: var(--s-3);
+}
+.zone__hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--t-label);
+}
+.zone__leaving {
+  margin: var(--s-1) 0 0;
+  color: var(--ember);
+  font-size: var(--t-label);
+}
+.zone__error {
+  margin: var(--s-2) 0 0;
+}
+.zone--new {
+  border-style: dashed;
+  border-color: var(--border-strong);
+  display: grid;
+  gap: var(--s-3);
+}
+.zone-menu {
+  position: relative;
+}
+.zone-menu > summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  list-style: none;
+  cursor: pointer;
+}
+.zone-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.zone-menu__list,
+.move-menu__list {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+  display: grid;
+  gap: var(--s-1);
+  min-width: 11rem;
+  padding: var(--s-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-2);
+}
+
+/* ---- chips ---- */
+.group-panel__members {
+  margin-block: var(--s-3);
+}
+.chip-list {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  position: relative;
+  margin: 0;
+  cursor: grab;
+}
+.chip[data-menu-open] {
+  z-index: 5;
+}
+.chip__body {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface-raised);
+}
+.chip[data-selected] .chip__body {
+  border-color: var(--ember);
+}
+.chip[data-dragging] .chip__body {
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+}
+.chip[data-dragging] .chip__body > * {
+  opacity: 0.35;
+}
+.chip[data-landing] {
+  visibility: hidden;
+}
+.chip--slot {
+  padding: var(--s-3);
+  border: 1px dashed var(--ember);
+  border-radius: var(--r-sm);
+  color: var(--text-muted);
+  font-size: var(--t-label);
+}
+.chip__select {
+  opacity: 0;
+  flex: none;
+}
+.chip:hover .chip__select,
+.chip:focus-within .chip__select,
+.chip[data-selected] .chip__select,
+.board[data-selecting] .chip__select {
+  opacity: 1;
+}
+.chip__handle {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+}
+.chip__grip {
+  width: 8px;
+  height: 14px;
+  background-image: radial-gradient(circle, var(--text-muted) 1.2px, transparent 1.6px);
+  background-size: 4px 5px;
+}
+.chip__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--t-label);
+}
+.move-menu {
+  position: relative;
+  flex: none;
+}
+.move-menu__button {
+  font-size: var(--t-label);
+}
+.chip__body[data-result='succeeded'] {
+  border-color: var(--phosphor);
+}
+.chip__body[data-result='failed'],
+.chip__body[data-result='timed_out'],
+.chip__body[data-result='rejected'],
+.chip__body[data-error] {
+  border-color: var(--rose);
+  animation: group-shake 240ms var(--ease-out) 1;
+}
+.group-panel__status {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--t-label);
+}
+.group-tag {
+  display: inline-block;
+  margin-left: var(--s-2);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: var(--t-label);
+  color: var(--text-muted);
+}
+@keyframes group-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  30% {
+    transform: translateX(-3px);
+  }
+  70% {
+    transform: translateX(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zone {
+    transition: none;
+  }
+  .chip__body {
+    animation: none !important;
+  }
+}
+@media (hover: none) {
+  .chip__select {
+    opacity: 1;
+  }
+}
+@media (max-width: 40rem) {
+  /* While dragging, the Ungrouped tray stays in reach at the bottom of the screen. */
+  :root[data-dnd-dragging] .group-panel--ungrouped {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    max-height: 40vh;
+    overflow: auto;
+  }
+  .group-actions__row {
+    grid-template-columns: 1fr auto auto;
+  }
+  .group-actions__label {
+    grid-column: 1 / -1;
+  }
+}
+/* A group with something open (menu, "Move to…") paints above its neighbours. */
+.page-groups .board__groups > .group-row:focus-within {
+  position: relative;
+  z-index: 5;
+}
+/* A zone is a narrow column: the label of an action row sits above its control. */
+.zone .group-actions__row {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.zone .group-actions__row--slider {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.zone .group-actions__row select {
+  grid-column: 1 / 3;
+}
+.zone .group-actions__label {
+  grid-column: 1 / -1;
+}
+/* A member cannot move devices (ADR-0015): the same picture, without the grab cursor. */
+.chip__handle.chip__handle--still {
+  cursor: default;
+}

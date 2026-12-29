@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./LinkGoogleRequest.json",
+  "type": "object",
+  "properties": {
+    "idToken": {
+      "$ref": "./IdToken.json"
+    },
+    "currentPassword": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  },
+  "additionalProperties": false
+}

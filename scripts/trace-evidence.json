@@ -1,0 +1,11 @@
+{
+  "NFR-MAINT-01": "G2 dependency-cruiser rules (.dependency-cruiser.cjs): module internals are private, adapters can't import modules, core is a leaf; module responsibilities in docs/ARCHITECTURE.md.",
+  "NFR-MAINT-04": "G4 coverage floors (backend 80%, contracts 90%, web per vite.config.ts) and this trace: every FR has at least one test.",
+  "NFR-MAINT-05": "Separate packages with their own gates (scripts/verify.sh --scope contracts|backend|web|harness|android) built in parallel by separate agents from the frozen contracts (ADR-0002, docs/TASK_LEDGER.md Waves 2-3).",
+  "NFR-PORT-01": "Every gate run (G0-G9) is on macOS; results in docs/STABILITY_LOG.md.",
+  "NFR-PORT-04": "G2 Android lint (no new issues) and the dependency list in android/gradle/libs.versions.toml: AndroidX, OkHttp, Retrofit, Gson only, no Google Play services.",
+  "NFR-SEC-06": "G2 gitleaks over the tree and the pre-commit hook (.githooks/pre-commit) over staged files; fixtures use obviously fake values.",
+  "AC-11": "Manual: NET-001 shared Wi-Fi validation, recorded in the NET-003 network report (Wave 5, needs the owner's phone).",
+  "AC-12": "Manual: NET-002 mobile hotspot validation, recorded in the NET-003 network report (Wave 5, needs the owner's phone).",
+  "AC-14": "scripts/verify.sh --level full passes (G0-G9); every run is logged in docs/STABILITY_LOG.md."
+}

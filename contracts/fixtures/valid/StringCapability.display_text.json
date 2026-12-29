@@ -1,0 +1,6 @@
+{
+  "name": "display_text",
+  "type": "string",
+  "maxLength": 64,
+  "writable": true
+}

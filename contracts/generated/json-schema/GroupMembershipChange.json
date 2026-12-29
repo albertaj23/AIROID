@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./GroupMembershipChange.json",
+  "type": "object",
+  "properties": {
+    "group": {
+      "$ref": "./Group.json"
+    },
+    "moved": {
+      "type": "array",
+      "items": {
+        "$ref": "./MovedDevice.json"
+      }
+    }
+  },
+  "required": [
+    "group",
+    "moved"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,5 @@
+{
+  "mode": "relay",
+  "host": "relay.example.org",
+  "port": 5685
+}

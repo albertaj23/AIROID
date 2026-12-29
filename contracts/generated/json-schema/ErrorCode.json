@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./ErrorCode.json",
+  "type": "string",
+  "enum": [
+    "VALIDATION_FAILED",
+    "UNAUTHENTICATED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "CONFLICT",
+    "GONE",
+    "CAPABILITY_UNSUPPORTED",
+    "CAPABILITY_READ_ONLY",
+    "VALUE_OUT_OF_RANGE",
+    "DEVICE_OFFLINE",
+    "ADAPTER_UNAVAILABLE",
+    "ADAPTER_TIMEOUT",
+    "ADAPTER_ERROR",
+    "RATE_LIMITED",
+    "INTERNAL"
+  ]
+}

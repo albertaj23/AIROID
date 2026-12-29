@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./SetupStatus.json",
+  "type": "object",
+  "properties": {
+    "needsSetup": {
+      "type": "boolean"
+    },
+    "codeRequired": {
+      "type": "boolean"
+    },
+    "google": {
+      "$ref": "./GoogleConfig.json"
+    },
+    "signupOpen": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "needsSetup",
+    "codeRequired"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./BooleanCapability.json",
+  "type": "object",
+  "properties": {
+    "name": {
+      "$ref": "./CapabilityName.json"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "writable": {
+      "type": "boolean"
+    },
+    "type": {
+      "type": "string",
+      "const": "boolean"
+    }
+  },
+  "required": [
+    "name",
+    "writable",
+    "type"
+  ],
+  "additionalProperties": false
+}

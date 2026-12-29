@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./CommandId.json",
+  "type": "string",
+  "pattern": "^cmd_[0-9A-HJKMNP-TV-Z]{26}$"
+}

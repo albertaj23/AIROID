@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./ScanRequest.json",
+  "type": "object",
+  "properties": {
+    "sources": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "./DiscoverySource.json"
+      }
+    }
+  },
+  "additionalProperties": false
+}

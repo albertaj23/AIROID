@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./EventRecord.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "./EventId.json"
+    },
+    "type": {
+      "$ref": "./EventType.json"
+    },
+    "deviceId": {
+      "$ref": "./DeviceId.json"
+    },
+    "payload": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {}
+    },
+    "timestamp": {
+      "$ref": "./Timestamp.json"
+    }
+  },
+  "required": [
+    "id",
+    "type",
+    "payload",
+    "timestamp"
+  ],
+  "additionalProperties": false
+}

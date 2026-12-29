@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./ServerUdpInfo.json",
+  "type": "object",
+  "properties": {
+    "direct": {
+      "$ref": "./UdpEndpoint.json"
+    },
+    "relay": {
+      "$ref": "./UdpRelayEndpoint.json"
+    },
+    "relayStatus": {
+      "type": "string",
+      "enum": [
+        "registering",
+        "active"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

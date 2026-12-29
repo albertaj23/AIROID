@@ -1,0 +1,5 @@
+{
+  "type": "set",
+  "capability": "brightness",
+  "value": 80
+}

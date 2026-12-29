@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./UserGroup.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "./UserGroupId.json"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 256
+    },
+    "userIds": {
+      "type": "array",
+      "items": {
+        "$ref": "./UserId.json"
+      }
+    },
+    "deviceGroupIds": {
+      "type": "array",
+      "items": {
+        "$ref": "./GroupId.json"
+      }
+    },
+    "networkId": {
+      "$ref": "./NetworkId.json"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "userIds",
+    "deviceGroupIds"
+  ],
+  "additionalProperties": false
+}

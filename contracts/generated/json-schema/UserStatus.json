@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./UserStatus.json",
+  "type": "string",
+  "enum": [
+    "invited",
+    "active",
+    "disabled"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./AccountLink.json",
+  "type": "object",
+  "properties": {
+    "expiresAt": {
+      "$ref": "./Timestamp.json"
+    },
+    "delivery": {
+      "$ref": "./MailDelivery.json"
+    },
+    "link": {
+      "type": "string",
+      "format": "uri"
+    }
+  },
+  "required": [
+    "expiresAt",
+    "delivery"
+  ],
+  "additionalProperties": false
+}

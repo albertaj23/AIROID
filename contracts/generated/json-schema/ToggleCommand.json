@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./ToggleCommand.json",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "const": "toggle"
+    },
+    "capability": {
+      "$ref": "./CapabilityName.json"
+    },
+    "idempotencyKey": {
+      "$ref": "./IdempotencyKey.json"
+    }
+  },
+  "required": [
+    "type",
+    "capability"
+  ],
+  "additionalProperties": false
+}

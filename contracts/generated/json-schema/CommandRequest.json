@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./CommandRequest.json",
+  "oneOf": [
+    {
+      "$ref": "./SetCommand.json"
+    },
+    {
+      "$ref": "./ToggleCommand.json"
+    }
+  ]
+}

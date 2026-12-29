@@ -1,0 +1,18 @@
+// QA-003: adds the harness's own Java cross-client test to :core's integrationTest source set, so
+// the test can use the Android client without living in android/. Passed with --init-script by
+// harness/e2e/cross/networks-cross.spec.ts only.
+def extra = new File(initscript.sourceFile.parentFile, 'java')
+
+gradle.beforeProject { project ->
+    if (project.path != ':core') return
+    project.afterEvaluate {
+        project.sourceSets.getByName('integrationTest').java.srcDir(extra)
+        project.tasks.named('integrationTest') { t ->
+            // Credentials and the code come from the environment, never a command line.
+            ['NEXUS_IT_MEMBER', 'NEXUS_IT_MEMBER_PASSWORD', 'NEXUS_IT_JOIN_CODE', 'NEXUS_IT_LAMP',
+             'NEXUS_IT_OTHER_LAMP'].each { name ->
+                t.environment(name, System.getenv(name) ?: '')
+            }
+        }
+    }
+}

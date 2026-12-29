@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./ErrorResponse.json",
+  "type": "object",
+  "properties": {
+    "error": {
+      "$ref": "./ErrorBody.json"
+    }
+  },
+  "required": [
+    "error"
+  ],
+  "additionalProperties": false
+}

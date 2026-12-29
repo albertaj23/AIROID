@@ -1,0 +1,5 @@
+<resources>
+    <color name="status_online">#FF81C784</color>
+    <color name="status_offline">#FFEF9A9A</color>
+    <color name="status_unknown">#FFBDBDBD</color>
+</resources>

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./EventType.json",
+  "type": "string",
+  "enum": [
+    "device.registered",
+    "device.updated",
+    "device.removed",
+    "device.state_changed",
+    "device.status_changed",
+    "device.moved",
+    "command.succeeded",
+    "command.failed",
+    "connection.failure",
+    "discovery.approved",
+    "server.started"
+  ]
+}

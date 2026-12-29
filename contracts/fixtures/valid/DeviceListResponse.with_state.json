@@ -1,0 +1,95 @@
+{
+  "items": [
+    {
+      "id": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+      "name": "Bedroom Light",
+      "type": "light",
+      "status": "online",
+      "connection": "simulator",
+      "capabilities": [
+        {
+          "name": "power",
+          "label": "Power",
+          "type": "boolean",
+          "writable": true
+        },
+        {
+          "name": "brightness",
+          "label": "Brightness",
+          "type": "integer",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "writable": true
+        }
+      ],
+      "metadata": {
+        "room": "bedroom",
+        "floor": 1
+      },
+      "adapterConfig": {
+        "profile": "light",
+        "latencyMs": 50
+      },
+      "groupIds": ["grp_01JF8Z3W5Q9V2K7M4N6P8R0001"],
+      "rev": 2,
+      "createdAt": "2026-12-23T10:15:10.123Z",
+      "updatedAt": "2026-12-23T10:15:20.123Z",
+      "state": {
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "version": 7,
+        "reported": {
+          "power": true,
+          "brightness": 40
+        },
+        "desired": {},
+        "updatedAt": "2026-12-23T10:15:31.123Z"
+      }
+    },
+    {
+      "id": "dev_01JF8Z3W5Q9V2K7M4N6P8R0002",
+      "name": "Hall Sensor",
+      "type": "sensor",
+      "status": "offline",
+      "connection": "simulator",
+      "capabilities": [
+        {
+          "name": "temperature_c",
+          "type": "number",
+          "min": -40,
+          "max": 85,
+          "step": 0.1,
+          "unit": "°C",
+          "writable": false
+        },
+        {
+          "name": "humidity_pct",
+          "type": "integer",
+          "min": 0,
+          "max": 100,
+          "unit": "%",
+          "writable": false
+        }
+      ],
+      "metadata": {},
+      "adapterConfig": {
+        "profile": "sensor"
+      },
+      "groupIds": [],
+      "rev": 1,
+      "createdAt": "2026-12-23T10:15:11.123Z",
+      "updatedAt": "2026-12-23T10:15:11.123Z",
+      "state": {
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0002",
+        "version": 3,
+        "reported": {
+          "temperature_c": 21.5,
+          "humidity_pct": 48
+        },
+        "desired": {},
+        "updatedAt": "2026-12-23T10:15:33.123Z"
+      }
+    }
+  ]
+}

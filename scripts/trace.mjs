@@ -1,0 +1,137 @@
+#!/usr/bin/env node
+// G11 — Requirement trace (EXECUTION_PLAN §7, TST-004).
+//
+// Collects requirement IDs from test titles and names in every suite:
+//   TypeScript (contracts, backend, web, harness, Playwright e2e): `it('[FR-CMD-03] …')`
+//   Java (android :core/:app unit and integration tests): `@DisplayName("[FR-RT-05] …")`, comments
+// and checks that every MVP requirement in docs/SRS.md (FR-*, NFR-*) and every acceptance
+// criterion (AC-1…AC-15, SRS §10) has at least one test. Items that are verified by something
+// other than a test (a gate, a manual network run) are listed in scripts/trace-evidence.json with
+// the evidence; each such entry must still name where the proof is.
+//
+// Usage: node scripts/trace.mjs [--write]   (--write regenerates docs/TRACEABILITY.md)
+// Exit code: 0 when everything is covered, 1 otherwise.
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
+const write = process.argv.includes('--write');
+
+// ---- requirements ----
+const srs = fs.readFileSync(path.join(root, 'docs/SRS.md'), 'utf8');
+const reqIds = [...new Set(srs.match(/\b(?:FR|NFR)-[A-Z]+-\d{2}\b/g) ?? [])].sort(byId);
+const acSection = srs.slice(srs.indexOf('## 10. MVP Acceptance Criteria'));
+const acTitles = new Map();
+for (const m of acSection.matchAll(/^(\d{1,2})\. (.+)$/gm)) {
+  const n = Number(m[1]);
+  if (n >= 1 && n <= 15 && !acTitles.has(n)) acTitles.set(n, m[2].trim());
+}
+const acIds = [...acTitles.keys()].map((n) => `AC-${n}`);
+const titleOf = new Map();
+for (const id of reqIds) {
+  const m = srs.match(new RegExp(`\\*\\*${id}:\\*\\*\\s*(.+)`));
+  titleOf.set(id, m ? m[1].trim() : '');
+}
+for (const [n, t] of acTitles) titleOf.set(`AC-${n}`, t);
+
+// ---- tests ----
+const testRoots = [
+  'contracts/tests',
+  'backend/tests',
+  'web/tests',
+  'harness/tests',
+  'harness/e2e',
+  'harness/src/smoke.ts',
+  'harness/src/offline-scan.ts',
+  'android/core/src/test',
+  'android/core/src/integrationTest',
+  'android/app/src/test',
+];
+const files = testRoots.flatMap((r) => walk(path.join(root, r)));
+// Bracketed IDs in titles; AC-n is written [AC-7] or [AC7].
+const idRe = /\[((?:FR|NFR)-[A-Z]+-\d{2}|AC-?\d{1,2})\]/g;
+const hits = new Map(); // id -> Set<file>
+for (const f of files) {
+  const text = fs.readFileSync(f, 'utf8');
+  // only titles: a bracketed ID inside a string literal on a test/describe/DisplayName line,
+  // or anywhere in the smoke step labels (harness/src/smoke.ts)
+  for (const line of text.split('\n')) {
+    if (!/(\bit|\btest|\bdescribe|DisplayName|step|name)\b|it\.each|test\.each/.test(line))
+      continue;
+    for (const m of line.matchAll(idRe)) {
+      const id = m[1].startsWith('AC') ? `AC-${m[1].replace(/^AC-?/, '')}` : m[1];
+      if (!hits.has(id)) hits.set(id, new Set());
+      hits.get(id).add(path.relative(root, f));
+    }
+  }
+}
+
+// ---- non-test evidence ----
+const evidenceFile = path.join(root, 'scripts/trace-evidence.json');
+const evidence = fs.existsSync(evidenceFile)
+  ? JSON.parse(fs.readFileSync(evidenceFile, 'utf8'))
+  : {};
+
+const all = [...reqIds, ...acIds];
+const rows = all.map((id) => {
+  const tests = [...(hits.get(id) ?? [])].sort();
+  const ev = evidence[id];
+  const status = tests.length > 0 ? 'test' : ev ? 'evidence' : 'MISSING';
+  return { id, title: titleOf.get(id) ?? '', status, tests, evidence: ev };
+});
+const missing = rows.filter((r) => r.status === 'MISSING');
+const unknown = [...hits.keys()].filter((id) => !all.includes(id)).sort(byId);
+
+// ---- output ----
+const byStatus = (s) => rows.filter((r) => r.status === s).length;
+console.log(
+  `trace: ${rows.length} items — ${byStatus('test')} by tests, ${byStatus('evidence')} by other evidence, ${missing.length} missing (${files.length} test files scanned)`,
+);
+for (const r of missing) console.log(`  MISSING ${r.id}  ${r.title}`);
+if (unknown.length)
+  console.log(`  note: IDs in tests that the SRS doesn't define: ${unknown.join(', ')}`);
+
+fs.mkdirSync(path.join(root, 'reports'), { recursive: true });
+fs.writeFileSync(path.join(root, 'reports/trace.json'), JSON.stringify({ rows, unknown }, null, 2));
+if (write) fs.writeFileSync(path.join(root, 'docs/TRACEABILITY.md'), markdown(rows));
+process.exit(missing.length === 0 ? 0 : 1);
+
+// ---- helpers ----
+function walk(p) {
+  if (!fs.existsSync(p)) return [];
+  const st = fs.statSync(p);
+  if (st.isFile()) return /\.(ts|tsx|java|kt)$/.test(p) ? [p] : [];
+  return fs
+    .readdirSync(p)
+    .filter((n) => n !== 'node_modules' && n !== 'build' && !n.startsWith('.'))
+    .flatMap((n) => walk(path.join(p, n)));
+}
+function byId(a, b) {
+  const k = (s) => s.replace(/\d+$/, (d) => d.padStart(3, '0'));
+  return k(a) < k(b) ? -1 : k(a) > k(b) ? 1 : 0;
+}
+function markdown(rows) {
+  const out = [
+    '# Requirement traceability (G11)',
+    '',
+    'Generated by `node scripts/trace.mjs --write`. Do not edit by hand.',
+    'Every MVP requirement from [SRS.md](SRS.md) and every acceptance criterion (SRS §10) maps to at',
+    'least one automated test, or to the evidence named in `scripts/trace-evidence.json`.',
+    '',
+    `Totals: ${rows.length} items, ${rows.filter((r) => r.status === 'test').length} covered by tests, ${rows.filter((r) => r.status === 'evidence').length} by other evidence, ${rows.filter((r) => r.status === 'MISSING').length} missing.`,
+    '',
+    '| ID | Requirement | Covered by |',
+    '|---|---|---|',
+  ];
+  for (const r of rows) {
+    const cov =
+      r.status === 'test'
+        ? r.tests.map((t) => `\`${t}\``).join('<br>')
+        : r.status === 'evidence'
+          ? `Evidence: ${r.evidence}`
+          : '**MISSING**';
+    out.push(`| ${r.id} | ${r.title.replace(/\|/g, '\\|')} | ${cov} |`);
+  }
+  return out.join('\n') + '\n';
+}

@@ -1,0 +1,131 @@
+/* Code entry and the code that was just made (WEB-010). Tokens only. */
+.code > label {
+  font-size: var(--t-small);
+  color: var(--text-muted);
+}
+.code__box {
+  position: relative;
+  display: block;
+}
+.code__cells {
+  display: flex;
+  align-items: stretch;
+  gap: var(--s-1);
+}
+.code__half {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.code__dash {
+  align-self: center;
+  width: 8px;
+  height: 2px;
+  background: var(--text-faint);
+  flex: none;
+}
+.code__cell {
+  flex: 1;
+  min-width: 0;
+  height: 2.9rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.code__cell[data-filled] {
+  border-color: var(--ember);
+  box-shadow: 0 0 10px -2px var(--ember-glow);
+}
+.code__cell[data-selected] {
+  background: color-mix(in srgb, var(--focus) 32%, var(--surface));
+}
+.code__cell[data-caret] {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+/* Over the cells, with its own text and caret not drawn: the cells show them. */
+.auth-scene .login input.code__input,
+input.code__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  letter-spacing: 0.4em;
+  outline: none;
+}
+/* The focused cell is the focus ring; the input's own ring and glow would frame the row. */
+.auth-scene .login input.code__input:focus,
+.auth-scene .login input.code__input:focus-visible,
+input.code__input:focus,
+input.code__input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  border: 0;
+}
+.code:has(.code__input[aria-invalid='true']) .code__cell {
+  border-color: var(--danger);
+  box-shadow: none;
+}
+input.code__input::selection {
+  background: transparent;
+  color: transparent;
+}
+/* Autofill paints its own background and text over the cells otherwise. */
+input.code__input:autofill {
+  -webkit-text-fill-color: transparent;
+  transition: background-color 100000s;
+}
+.issued {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: center;
+  text-align: center;
+}
+.issued__code {
+  font-family: var(--font-mono);
+  font-size: clamp(1.4rem, 1rem + 2vw, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: var(--s-3) var(--s-4);
+  border: 1px dashed var(--ember);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  user-select: all;
+  white-space: nowrap;
+}
+.issued p {
+  margin: 0;
+}
+.motion-reduced .code__cell {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .code__cell {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .code__cell[data-filled] {
+    border-color: CanvasText;
+  }
+  .code__cell[data-selected] {
+    background: Highlight;
+    color: HighlightText;
+  }
+}

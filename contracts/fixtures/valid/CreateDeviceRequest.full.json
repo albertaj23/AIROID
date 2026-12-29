@@ -1,0 +1,48 @@
+{
+  "name": "Bedroom Light",
+  "type": "light",
+  "connection": "simulator",
+  "capabilities": [
+    {
+      "name": "power",
+      "label": "Power",
+      "type": "boolean",
+      "writable": true
+    },
+    {
+      "name": "brightness",
+      "label": "Brightness",
+      "type": "integer",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "writable": true
+    },
+    {
+      "name": "mode",
+      "type": "enum",
+      "values": ["eco", "comfort", "boost"],
+      "writable": true
+    },
+    {
+      "name": "display_text",
+      "type": "string",
+      "maxLength": 64,
+      "writable": true
+    }
+  ],
+  "metadata": {
+    "room": "bedroom"
+  },
+  "adapterConfig": {
+    "profile": "light"
+  },
+  "groupIds": ["grp_01JF8Z3W5Q9V2K7M4N6P8R0001"],
+  "initialState": {
+    "power": false,
+    "brightness": 0,
+    "mode": "eco",
+    "display_text": "hi"
+  }
+}

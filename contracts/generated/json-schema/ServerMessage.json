@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./ServerMessage.json",
+  "oneOf": [
+    {
+      "$ref": "./ServerHello.json"
+    },
+    {
+      "$ref": "./ServerStatusMessage.json"
+    },
+    {
+      "$ref": "./DeviceUpdatedMessage.json"
+    },
+    {
+      "$ref": "./DeviceStatusMessage.json"
+    },
+    {
+      "$ref": "./DeviceCreatedMessage.json"
+    },
+    {
+      "$ref": "./DeviceChangedMessage.json"
+    },
+    {
+      "$ref": "./DeviceDeletedMessage.json"
+    },
+    {
+      "$ref": "./GroupChangedMessage.json"
+    },
+    {
+      "$ref": "./CommandResultMessage.json"
+    },
+    {
+      "$ref": "./AccessChangedMessage.json"
+    },
+    {
+      "$ref": "./PongMessage.json"
+    }
+  ]
+}
