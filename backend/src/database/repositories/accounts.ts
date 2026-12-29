@@ -45,6 +45,7 @@ const toUser = (r: UserRow): UserRecord =>
     role: r.role,
     status: r.status,
     email: r.email ?? undefined,
+    pendingEmail: r.pendingEmail ?? undefined,
     passwordHash: r.passwordHash,
     createdAt: r.createdAt,
   });
@@ -77,7 +78,6 @@ export function createUserRepository(db: NexusDb): UserRepository {
       eq(users.role, 'member'),
       eq(users.status, 'active'),
       notExists(db.select().from(networkMembers).where(eq(networkMembers.userId, users.id))),
-      notExists(db.select().from(googleIdentities).where(eq(googleIdentities.userId, users.id))),
     );
   return {
     listUnused: (now) =>
@@ -119,6 +119,12 @@ export function createUserRepository(db: NexusDb): UserRepository {
     setPasswordHash: (id, passwordHash) =>
       db.update(users).set({ passwordHash }).where(eq(users.id, id)).run().changes > 0,
     findByEmail: byEmail,
+    extendUnused: (id, unusedExpiresAt) => {
+      db.update(users)
+        .set({ unusedExpiresAt })
+        .where(and(eq(users.id, id), isNotNull(users.unusedExpiresAt)))
+        .run();
+    },
     setStatus: (id, status) => {
       db.update(users).set({ status }).where(eq(users.id, id)).run();
       return byId(id);
@@ -126,6 +132,13 @@ export function createUserRepository(db: NexusDb): UserRepository {
     setEmail: (id, email) => {
       claimEmail(email, id);
       db.update(users).set({ email }).where(eq(users.id, id)).run();
+      return byId(id);
+    },
+    setPendingEmail: (id, email) => {
+      db.update(users)
+        .set({ pendingEmail: email ?? null })
+        .where(eq(users.id, id))
+        .run();
       return byId(id);
     },
     setRole: (id, role) => {
@@ -194,7 +207,7 @@ export function createSessionRepository(db: NexusDb): SessionRepository {
 }
 
 const toToken = (r: typeof accountTokens.$inferSelect): AccountTokenRecord =>
-  compact({ ...r, usedAt: r.usedAt ?? undefined });
+  compact({ ...r, usedAt: r.usedAt ?? undefined, email: r.email ?? undefined });
 
 export function createAccountTokenRepository(db: NexusDb): AccountTokenRepository {
   const one = (r: typeof accountTokens.$inferSelect | undefined) => (r ? toToken(r) : undefined);
@@ -204,7 +217,7 @@ export function createAccountTokenRepository(db: NexusDb): AccountTokenRepositor
     replace: (t) => {
       db.delete(accountTokens).where(owned(t.userId, t.kind)).run();
       db.insert(accountTokens)
-        .values({ ...t, usedAt: t.usedAt ?? null })
+        .values({ ...t, usedAt: t.usedAt ?? null, email: t.email ?? null })
         .run();
     },
     find: (hash) =>
@@ -234,11 +247,12 @@ export function createGoogleIdentityRepository(db: NexusDb): GoogleIdentityRepos
   return {
     findBySub: bySub,
     findByUser: byUser,
-    link: (identity) => {
+    link: (identity, opts) => {
       if (bySub(identity.sub) || byUser(identity.userId))
         throw new NexusError('CONFLICT', 'This Google account or this user is already linked');
       db.insert(googleIdentities).values(identity).run();
-      db.update(users).set({ unusedExpiresAt: null }).where(eq(users.id, identity.userId)).run();
+      if (!opts?.keepUnused)
+        db.update(users).set({ unusedExpiresAt: null }).where(eq(users.id, identity.userId)).run();
     },
     unlink: (userId) =>
       db.delete(googleIdentities).where(eq(googleIdentities.userId, userId)).run().changes > 0,

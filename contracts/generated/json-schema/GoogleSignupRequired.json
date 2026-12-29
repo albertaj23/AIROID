@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./GoogleSignupRequired.json",
+  "type": "object",
+  "properties": {
+    "signup": {
+      "$ref": "./GoogleSignupOffer.json"
+    }
+  },
+  "required": [
+    "signup"
+  ],
+  "additionalProperties": false
+}

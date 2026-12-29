@@ -69,12 +69,14 @@ export async function startLoadHub(opts: {
   seed: number;
   env?: Record<string, string>;
   healthTimeoutMs?: number;
+  /** The name in the hub's URL. The online hub answers health to `localhost`, not to an address. */
+  urlHost?: string;
 }): Promise<LoadHub> {
   if (!fs.existsSync(HUB_ENTRY))
     throw new Error(`backend not built: ${HUB_ENTRY} missing (run pnpm build)`);
   const port = await freePort();
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexus-load-'));
-  const url = `http://127.0.0.1:${port}`;
+  const url = `http://${opts.urlHost ?? '127.0.0.1'}:${port}`;
   const env: Record<string, string> = {
     NEXUS_PORT: String(port),
     NEXUS_HOST: '127.0.0.1',

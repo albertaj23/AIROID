@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { isIP } from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -27,8 +28,25 @@ export interface NexusConfig {
   signup: boolean;
   /** NEXUS_MAX_ACCOUNTS: sign-up is refused from this many accounts on. */
   maxAccounts: number;
+  /** Sign-up needs an email address (WAVE8_PLAN §5.2). Off here; hosted mode turns it on. */
+  emailRequired: boolean;
+  /** An ID token posted by a client must carry the hub's nonce. Off here; hosted mode turns it on. */
+  googleNonceRequired: boolean;
   /** Real devices (ADR-0013). Absent unless the UDP listener or a relay is configured. */
   udp?: UdpConfig;
+  /** NEXUS_HOSTED (ADR-0018): the hub is on the internet, behind the host's HTTPS proxy. */
+  hosted?: HostedConfig;
+}
+
+export interface HostedConfig {
+  /** NEXUS_PUBLIC_URL as an origin, without a trailing slash. */
+  publicUrl: string;
+  /** What a `Host` header must say (a default port left out). */
+  publicHost: string;
+  /** What an `Origin` header must say. */
+  origin: string;
+  /** NEXUS_SETUP_CODE without spaces and hyphens, lower-cased. Secret: never log this object. */
+  setupCode?: string;
 }
 
 export interface UdpConfig {
@@ -142,20 +160,94 @@ function signupOpen(env: NodeJS.ProcessEnv): boolean {
   throw new Error(`NEXUS_SIGNUP must be "open" or "off", got "${raw}"`);
 }
 
+/** The contract's `OneTimeCode` is what a client can send: exactly this many characters. */
+const SETUP_CODE_LENGTH = 10;
+
+/** A setup code without spaces, hyphens or capitals: how two are compared. */
+export const foldSetupCode = (code: string): string => code.replace(/[\s-]/g, '').toLowerCase();
+
+function hostedFlag(env: NodeJS.ProcessEnv): boolean {
+  const raw = env.NEXUS_HOSTED?.trim() ?? '';
+  if (raw === '' || raw === '0' || raw === 'false') return false;
+  if (raw === '1' || raw === 'true') return true;
+  throw new Error('NEXUS_HOSTED must be 1 or 0');
+}
+
+/** Error messages never repeat a value: an address can carry a password, a code is a secret. */
+function hostedConfig(env: NodeJS.ProcessEnv): HostedConfig {
+  const raw = env.NEXUS_PUBLIC_URL?.trim() ?? '';
+  const wrong = () =>
+    new Error(
+      'The online hub needs NEXUS_PUBLIC_URL: the address people open, starting with https://, ' +
+        'with no path, user name or query (for example https://my-hub.up.railway.app)',
+    );
+  if (!/^https:\/\/[^/\\?#@\s]+\/?$/i.test(raw)) throw wrong();
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw wrong();
+  }
+  const name = url.hostname;
+  if (
+    isIP(name.replace(/^\[|\]$/g, '')) !== 0 ||
+    name === 'localhost' ||
+    name.endsWith('.localhost') ||
+    name.endsWith('.local') ||
+    name.endsWith('.')
+  )
+    throw new Error('NEXUS_PUBLIC_URL must be a public name, not an address or a local name');
+
+  const typed = env.NEXUS_SETUP_CODE ?? '';
+  const setupCode = foldSetupCode(typed);
+  // Longer than the contract allows would start a hub that no one could ever set up.
+  if (setupCode !== '' && !new RegExp(`^[0-9a-z]{${SETUP_CODE_LENGTH}}$`).test(setupCode))
+    throw new Error(
+      `NEXUS_SETUP_CODE must be ${SETUP_CODE_LENGTH} letters and digits (spaces and hyphens ` +
+        'are ignored); make one with: openssl rand -hex 5',
+    );
+  return {
+    publicUrl: url.origin,
+    publicHost: url.host,
+    origin: url.origin,
+    ...(setupCode ? { setupCode } : {}),
+  };
+}
+
+/** Settings that make no sense, or are unsafe, on a public hub. */
+function refuseForHosted(env: NodeJS.ProcessEnv, lan: boolean, udp: UdpConfig | undefined): void {
+  if (lan) throw new Error('NEXUS_LAN=1 is for a hub at home; remove it when NEXUS_HOSTED=1');
+  if (udp?.direct)
+    throw new Error(
+      'The online hub cannot listen for devices over UDP: remove NEXUS_UDP and NEXUS_UDP_PORT ' +
+        '(a relay is fine)',
+    );
+  if (env.NEXUS_MAIL_TRANSPORT?.trim() === 'file' && env.NEXUS_ENV !== 'test')
+    throw new Error('NEXUS_MAIL_TRANSPORT=file sends no mail; use brevo, smtp or none online');
+}
+
 /** Reads configuration from the environment. Local-only by default (NFR-SEC-07). */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): NexusConfig {
   const lan = env.NEXUS_LAN === '1' || env.NEXUS_LAN === 'true';
-  const port = Number(env.NEXUS_PORT ?? 3000);
+  const online = hostedFlag(env);
+  // Railway and its like say where to listen in PORT.
+  const portKey = online && env.PORT ? 'PORT' : 'NEXUS_PORT';
+  const port = Number(env[portKey] ?? 3000);
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
-    throw new Error(`NEXUS_PORT must be an integer 0-65535, got "${env.NEXUS_PORT}"`);
+    throw new Error(`${portKey} must be an integer 0-65535, got "${env[portKey]}"`);
   }
   const udp = udpConfig(env);
+  if (online) refuseForHosted(env, lan, udp);
+  const hosted = online ? hostedConfig(env) : undefined;
   return {
     ...(udp ? { udp } : {}),
-    host: bindHost(env, lan),
+    ...(hosted ? { hosted } : {}),
+    host: hosted ? '0.0.0.0' : bindHost(env, lan),
     port,
     lan,
     signup: signupOpen(env),
+    emailRequired: online,
+    googleNonceRequired: online,
     maxAccounts: intEnv(env, 'NEXUS_MAX_ACCOUNTS', 50, 1, 10_000),
     // One data directory however the hub is started (pnpm start, pnpm dev in backend/, the CLI).
     dataDir: env.NEXUS_DATA_DIR ? path.resolve(env.NEXUS_DATA_DIR) : path.join(REPO_ROOT, 'data'),

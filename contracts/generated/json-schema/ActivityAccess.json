@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./ActivityAccess.json",
+  "type": "string",
+  "enum": [
+    "members",
+    "chosen",
+    "admins"
+  ]
+}

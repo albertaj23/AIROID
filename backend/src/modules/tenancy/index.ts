@@ -35,12 +35,12 @@ import type {
   UpdateNetworkMemberRequest,
   UpdateNetworkRequest,
 } from '@nexus/contracts';
-import { NexusError } from '../../core/errors.js';
+import { NexusError, notAvailable } from '../../core/errors.js';
 import { createAttemptLimiter } from '../../core/limiter.js';
 import type { AccessCodeRecord, NetworkMemberRecord } from '../../core/repositories.js';
 import type { MasterKey } from '../../core/secretKey.js';
 import type { ModuleDeps, NexusModule } from '../../server/deps.js';
-import { route } from '../../server/http.js';
+import { clientIp, route } from '../../server/http.js';
 import { createAccess, sessionOf } from '../access/index.js';
 import { createAccessCodes, type IssuedCode } from './codes.js';
 import { createNetwork } from './home.js';
@@ -64,17 +64,30 @@ export function createTenancyModule(deps: ModuleDeps, collab: { master: MasterKe
   /**
    * Called before a code is looked at, with nothing awaited until it has been, so parallel requests
    * cannot overshoot. A locked account is refused without using up its address's tries: one
-   * person's mistakes don't lock out the others behind the same address. `req.ip` is the socket's
-   * address (trustProxy is off), so X-Forwarded-For changes nothing.
+   * person's mistakes don't lock out the others behind the same address. `clientIp` says which
+   * address: X-Forwarded-For changes nothing.
    */
   const takeTry = (req: FastifyRequest, reply: FastifyReply) => {
-    const wait = wrongCodes.retryAfterMs(sessionOf(req).user.id) || tries.retryAfterMs(req.ip);
+    const address = clientIp(req);
+    const wait = wrongCodes.retryAfterMs(sessionOf(req).user.id) || tries.retryAfterMs(address);
     if (wait > 0) {
       const seconds = Math.ceil(wait / 1000);
       reply.header('retry-after', seconds);
       throw new NexusError('RATE_LIMITED', `Too many requests; retry in ${seconds} s`);
     }
-    tries.record(req.ip);
+    tries.record(address);
+  };
+  /** Online, making or joining a network needs an address someone has proved is theirs. */
+  const requireProvenAccount = (req: FastifyRequest) => {
+    const session = sessionOf(req);
+    const { id } = session.user;
+    if (!deps.config.hosted || access.isHubAdmin(session)) return;
+    if (repos.users.get(id)?.email || repos.googleIdentities.findByUser(id)) return;
+    throw new NexusError(
+      'CONFLICT',
+      'Confirm your email address, or link Google, before you create or join a network',
+      { reason: 'email_unverified' },
+    );
   };
   const invalidCode = () => new NexusError('FORBIDDEN', INVALID_CODE);
   const wrongCode = (userId: string) => {
@@ -186,7 +199,10 @@ export function createTenancyModule(deps: ModuleDeps, collab: { master: MasterKe
         return {
           items: repos.networks.list().flatMap((n) => {
             const m = mine.get(n.id);
-            return m ? [{ ...n, role: m.role, status: m.status }] : [];
+            // ADR-0020: until the switch works, every active member may see activity.
+            return m
+              ? [{ ...n, role: m.role, status: m.status, canSeeActivity: m.status === 'active' }]
+              : [];
           }),
         };
       });
@@ -198,6 +214,7 @@ export function createTenancyModule(deps: ModuleDeps, collab: { master: MasterKe
         const owner = access.isHubAdmin(session);
         if (!owner) {
           // Before the code, so this answer says nothing about it.
+          requireProvenAccount(req);
           requireRoomForNetwork(me);
           if (hubCode === undefined) throw invalidCode();
           takeTry(req, reply);
@@ -234,6 +251,7 @@ export function createTenancyModule(deps: ModuleDeps, collab: { master: MasterKe
       route(scope, 'joinNetwork', async (req, reply): Promise<NetworkMembership> => {
         const { code } = req.body as JoinCodeRequest;
         const me = sessionOf(req).user.id;
+        requireProvenAccount(req);
         takeTry(req, reply);
         const joined = repos.transaction(() => {
           requireActive(me);
@@ -332,6 +350,8 @@ export function createTenancyModule(deps: ModuleDeps, collab: { master: MasterKe
           const { id } = params(req);
           access.requireManageNetwork(sessionOf(req), id);
           const body = req.body as UpdateNetworkRequest;
+          // Refused, not ignored: an admin must not believe activity is restricted when it is not.
+          if (body.activityAccess !== undefined) throw notAvailable();
           const network = repos.networks.update(
             id,
             {
@@ -390,6 +410,7 @@ export function createTenancyModule(deps: ModuleDeps, collab: { master: MasterKe
           const { id, userId } = params(req);
           access.requireManageNetwork(sessionOf(req), id);
           const body = req.body as UpdateNetworkMemberRequest;
+          if (body.canSeeActivity !== undefined) throw notAvailable();
           const member = repos.transaction(() => {
             const current = repos.networks.member(id, userId);
             if (!current) throw memberNotFound(userId);
@@ -429,6 +450,18 @@ export function createTenancyModule(deps: ModuleDeps, collab: { master: MasterKe
         changed([userId]);
         return reply.code(204).send();
       });
+
+      // Home bridges (2.4.0): not built yet (DEV-001). The object is still checked first.
+      for (const op of ['listBridges', 'createBridge', 'revokeBridge'] as const)
+        route(
+          scope,
+          op,
+          async (req) => {
+            access.requireManageNetwork(sessionOf(req), params(req).id);
+            throw notAvailable();
+          },
+          { access },
+        );
 
       route(scope, 'listHubNetworks', async (): Promise<HubNetworkList> => ({
         items: repos.networks.list().map(hubView),

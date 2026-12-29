@@ -190,3 +190,41 @@ html.motion-reduced *::after {
     display: none;
   }
 }
+
+/* The unconfirmed-email note (WEB-011): quiet, never in the way. */
+.email-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  margin: 0 0 var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.email-note p {
+  margin: 0;
+}
+.email-note__text {
+  flex: 1 1 14rem;
+  overflow-wrap: anywhere;
+}
+.email-note__said:empty {
+  position: absolute;
+}
+.email-note__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.email-note button.linklike {
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  text-decoration: underline;
+}
+.app-shell__body > .email-note {
+  margin: var(--s-3) var(--s-4) 0;
+}

@@ -158,6 +158,13 @@ describe('login answers reveal nothing (FR-AUTH-01, NFR-SEC-01)', () => {
     for (let i = 0; i < 16; i++) {
       unknown.push(await time({ username: `ghost-${i}`, password: `pw-${i}`, clientType: 'web' }));
       wrong.push(await time({ username: USERNAME, password: `pw-${i}`, clientType: 'web' }));
+      // A success now and then (not timed), so the per-account delay never starts (BE-017).
+      if (i % 4 === 3)
+        await attempt(freshIp(), {
+          username: USERNAME,
+          password: hub.password,
+          clientType: 'web',
+        });
     }
     // A request that never reaches argon2 (validation failure) is the "no hash" baseline.
     const baseline: number[] = [];

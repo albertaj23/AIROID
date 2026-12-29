@@ -16,9 +16,15 @@ const CELEBRATE_DELAY_MS = 400 + SUCCESS_HOLD_MS;
 /**
  * First-run setup (ADR-0008): shown instead of sign-in while the hub has no account. From the
  * hub's own Mac no code is needed; from any other device the hub asks for the one-time code it
- * printed in its terminal. On success the new admin is signed in.
+ * printed in its terminal (online: the one its owner set, ADR-0018). On success the new admin is signed in.
  */
-export function SetupPage({ codeRequired }: { codeRequired: boolean }) {
+export function SetupPage({
+  codeRequired,
+  hosted = false,
+}: {
+  codeRequired: boolean;
+  hosted?: boolean;
+}) {
   const { auth } = useServices();
   const codeHelpId = useId();
   const [username, setUsername] = useState('');
@@ -86,8 +92,9 @@ export function SetupPage({ codeRequired }: { codeRequired: boolean }) {
               />
             </label>
             <small id={codeHelpId} className="field__hint muted small">
-              The setup code is printed in the hub’s terminal (the window where the hub is running).
-              It looks like ABCDE-12345.
+              {hosted
+                ? 'The setup code is the NEXUS_SETUP_CODE that was set where this hub is hosted.'
+                : 'The setup code is printed in the hub’s terminal (the window where the hub is running). It looks like ABCDE-12345.'}
             </small>
           </>
         )}

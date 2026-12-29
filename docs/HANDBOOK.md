@@ -143,7 +143,7 @@ Whoever runs the computer can read the whole database, whatever these rules say.
 
 ### Letting people sign themselves up
 
-Sign-up is **on by default**: anyone who can reach the hub can make an account (username, password of 10 characters or more, no email). The new account sees nothing until it uses a code. Set `NEXUS_SIGNUP=off` to allow only invited accounts. Accounts that never use a code are removed after 7 days.
+Sign-up is **on by default**: anyone who can reach the hub can make an account (username, password of 10 characters or more, no email). The new account sees nothing until it uses a code. Set `NEXUS_SIGNUP=off` to allow only invited accounts. Accounts that never use a code are removed after 7 days (on the online hub, after 48 hours if the address is not confirmed).
 
 There is no "forgot password" for accounts without an email address. The hub owner can set a new password (**Users** → **Set password**, or **Reset password** in the Android app), add an email address and send a reset link, or run `pnpm nexus user:reset-password --username <name>`.
 
@@ -341,7 +341,60 @@ It prints one line per gate (G0–G11) and `verify: PASS` or which gate failed w
 | New account sees nothing | it has not used a code yet, or is waiting for approval. In "Home", add it to a user group |
 | "This code is not valid or has expired" | mistyped, older than its limit, used up, revoked or replaced: ask for a new one |
 | `429` on sign-in | 10 attempts per minute per address; wait a minute |
+| `429` on sign-up, "Send again" or changing an email | 15 a day per address; try the next day, or from another network |
+| `429` on "Forgot password?" | 10 an hour and 20 a day per address. One account gets at most 3 reset mails an hour and 5 a day |
+| The dashboard stays "reconnecting" with many tabs open | one account has at most 10 live connections (3 before it is in a network): close some tabs |
+| Invitations stop arriving after about 10 a day | invitations and notices have a tenth of the daily mail cap; raise `NEXUS_MAIL_DAILY_MAX` if your mail service allows it |
 | Commit refused by the hook | it ran `verify:fast`; the failing gate's log path is printed |
 | Start over completely | stop the hub, `rm -rf data`, start again → first-run setup |
 
 More: [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
+
+---
+
+## 9. Online
+
+The hub can also run on the internet, as a container on Railway. The Mac hub does not change: it still runs on `127.0.0.1` with the settings above.
+
+- The image is built from the `Dockerfile` in the repository root. CI builds it and runs a smoke test on every push to `main`.
+- The step-by-step guide for a first deployment, the variables, Google and Brevo, backups, restore and updating is in **[DEPLOY.md](DEPLOY.md)**.
+- Not yet run on the real service: see the status table at the top of DEPLOY.md.
+
+### Hosted settings
+
+`NEXUS_HOSTED=1` turns on the online rules (ADR-0018). Never set it on the Mac.
+
+| Variable | Hosted |
+|---|---|
+| `NEXUS_PUBLIC_URL` | required: `https://`, a public name, no path, user name or query |
+| `PORT` | where to listen, on `0.0.0.0`; else `NEXUS_PORT`, else `3000` |
+| `NEXUS_SETUP_CODE` | exactly 10 letters and digits (spaces, hyphens and capitals ignored); needed to create the first owner, from anywhere; never printed |
+| `NEXUS_SECRET_KEY` | 32 bytes, base64url or standard base64 |
+| `NEXUS_LAN`, `NEXUS_UDP`, `NEXUS_UDP_PORT` | must be unset (a relay is allowed) |
+| `NEXUS_MAIL_TRANSPORT` | `brevo`, `smtp` or `none` (a warning); `file` is refused |
+
+With it the hub answers only to the public host (health also to `healthcheck.railway.app` and `localhost`), uses `Secure` cookies, sends HSTS, counts address limits by the proxy's `X-Real-IP`, asks for an email address at sign-up, and lets only confirmed or Google accounts (and the owner) create or join a network. It advertises nothing and names no address but the public one.
+
+### The daily copy
+
+The online hub copies its database next to it as `nexus.db.daily-YYYY-MM-DD` (mode `0600`): when it starts, if the newest copy is over a day old, and then once a day. The newest three are kept. A failure is logged (`daily database copy failed`) and the hub keeps running. The copy does not include the secret key: keep that in a password manager.
+
+### Restoring a copy
+
+1. Stop the hub. Nothing may write to the database while you work.
+2. In the data folder, move `nexus.db`, `nexus.db-wal` and `nexus.db-shm` aside (do not delete them yet).
+3. Copy the chosen `nexus.db.daily-…` to `nexus.db`. Keep the same secret key (`NEXUS_SECRET_KEY` or `secret.key`).
+4. Start the hub and sign in. Changes made after the copy are gone, and people who signed in since must sign in again.
+
+A test does steps 3 and 4 in a new data folder. It has not been done on the real service, where reaching the files on the volume needs Railway's own tools.
+
+### Moving the Mac's database online
+
+The online hub starts empty. To take the Mac's data instead:
+
+1. Stop **both** hubs. A copy of a running database can miss recent changes (they sit in `nexus.db-wal`).
+2. Take `nexus.db` **and** `secret.key` from the Mac's data folder, together. Without the key the device keys and access codes in the database cannot be read. If `nexus.db-wal` is still there, the hub did not stop cleanly: start and stop it once more.
+3. Put both in the volume's folder (`/data`), remove any `nexus.db-wal` and `nexus.db-shm` there, and unset `NEXUS_SECRET_KEY` so that `secret.key` is used (or set the variable to the file's contents).
+4. Start the online hub and sign in with the Mac's accounts. Devices and the Android app must be pointed at the new address.
+
+How to get files onto a Railway volume has not been tried.

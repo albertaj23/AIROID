@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./GoogleSignupOffer.json",
+  "type": "object",
+  "properties": {
+    "ticket": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 4096
+    },
+    "email": {
+      "$ref": "./Email.json"
+    },
+    "suggestedUsername": {
+      "$ref": "./Username.json"
+    },
+    "expiresAt": {
+      "$ref": "./Timestamp.json"
+    }
+  },
+  "required": [
+    "email",
+    "suggestedUsername",
+    "expiresAt"
+  ],
+  "additionalProperties": false
+}

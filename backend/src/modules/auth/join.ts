@@ -4,11 +4,11 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
-  API_PREFIX,
   type AccountTokenInfo,
   type AccountTokenRequest,
   type CompleteJoinRequest,
   type CompletePasswordResetRequest,
+  type GoogleSignInResponse,
   type GoogleTokenRequest,
   type LinkGoogleRequest,
   type LinkGoogleResponse,
@@ -18,10 +18,13 @@ import { NexusError } from '../../core/errors.js';
 import type { SessionRecord, UserRecord } from '../../core/repositories.js';
 import type { ModuleDeps } from '../../server/deps.js';
 import { hostNameOf, route } from '../../server/http.js';
-import { hashPassword, passwordProblem, verifyPassword } from './crypto.js';
+import { hashPassword, verifyPassword } from './crypto.js';
 import type { Lifecycle } from './lifecycle.js';
+import type { NonceStore } from './nonces.js';
+import { passwordProblem, setPassword, type PasswordOwner } from './passwords.js';
 import {
   InvalidIdToken,
+  GOOGLE_COOKIE_PATH as COOKIE_PATH,
   STATE_COOKIE,
   STATE_TTL_MS,
   createStateSigner,
@@ -32,20 +35,24 @@ import {
   type OAuthState,
 } from './oidc.js';
 import { isSessionActive } from './session.js';
+import type { GoogleSignup } from './signup.js';
 
 export const NOT_INVITED = 'Ask an admin to invite this email';
-const COOKIE_PATH = `${API_PREFIX}/auth/google`;
 
 export interface JoinContext {
   deps: ModuleDeps;
   lifecycle: Lifecycle;
   google: { settings: GoogleSettings; client: GoogleClient } | undefined;
-  /** The port the hub listens on (the redirect URI is http://localhost:<port>/…). */
+  /** The port the hub listens on (at home the redirect URI is http://localhost:<port>/…). */
   port: () => number;
   issueSession(reply: FastifyReply, user: UserRecord, clientType: 'web' | 'android'): LoginResponse;
   revokeSessions(sessions: SessionRecord[]): number;
   requireCtx(req: FastifyRequest): { user: { id: string }; session: SessionRecord };
   rateLimit: { max: number; timeWindow: number };
+  nonces: NonceStore;
+  signup: GoogleSignup;
+  /** A reset clears the sign-in delay of the name (WAVE8_PLAN §4.3). */
+  forgetFailedSignIns(username: string): void;
 }
 
 /** Why a redirect sign-in failed, as the web app's `google_error` query value. */
@@ -67,26 +74,31 @@ export function createJoin(ctx: JoinContext) {
     return ctx.google;
   };
 
-  /** Verifies an ID token; a bad one answers with `status`. */
+  /**
+   * Verifies an ID token that a client posted, and its nonce; a bad one answers with `status`.
+   */
   const profileOf = async (
     idToken: string,
     status: 'UNAUTHENTICATED' | 'FORBIDDEN',
+    nonce?: string,
   ): Promise<GoogleProfile> => {
+    const refused = () => new NexusError(status, 'The Google sign-in could not be verified');
     try {
-      return await requireGoogle().client.verify(idToken);
+      const profile = await requireGoogle().client.verify(idToken);
+      if (!ctx.nonces.accept(profile, nonce)) throw refused();
+      return profile;
     } catch (err) {
-      if (err instanceof InvalidIdToken)
-        throw new NexusError(status, 'The Google sign-in could not be verified');
+      if (err instanceof InvalidIdToken) throw refused();
       throw err;
     }
   };
 
-  const checkPassword = (password: string) => {
-    const problem = passwordProblem(password);
+  const checkPassword = (password: string, owner: PasswordOwner) => {
+    const problem = passwordProblem(password, owner);
     if (problem) throw new NexusError('VALIDATION_FAILED', problem, { field: 'password' });
   };
 
-  /** Sign in with a linked identity. There is no sign-up by Google. */
+  /** Sign in with a linked identity. */
   const linkedUser = (profile: GoogleProfile): UserRecord => {
     const identity = repos.googleIdentities.findBySub(profile.sub);
     const user = identity && repos.users.get(identity.userId);
@@ -159,7 +171,10 @@ export function createJoin(ctx: JoinContext) {
   // ---------------------------------------------------------------- web redirect flow
 
   const webEnabled = () => !!ctx.google?.settings.clientSecret;
-  const redirectUri = () => `http://localhost:${ctx.port()}${COOKIE_PATH}/callback`;
+  const { hosted } = ctx.deps.config;
+  const redirectUri = () =>
+    `${hosted?.publicUrl ?? `http://localhost:${ctx.port()}`}${COOKIE_PATH}/callback`;
+  const secure = hosted ? { secure: true } : {};
 
   /** Sets the state cookie and returns Google's authorization URL. */
   const begin = (reply: FastifyReply, extra: Pick<OAuthState, 'joinToken' | 'link'>) => {
@@ -175,6 +190,7 @@ export function createJoin(ctx: JoinContext) {
       sameSite: 'lax',
       path: COOKIE_PATH,
       maxAge: STATE_TTL_MS / 1000,
+      ...secure,
     });
     return requireGoogle().client.authorizationUrl({ ...state, redirectUri: redirectUri() });
   };
@@ -196,6 +212,17 @@ export function createJoin(ctx: JoinContext) {
         throw new FlowError('signed_out');
       link(user, profile);
       return redirect(reply, '/?google=linked');
+    }
+    if (!saved.joinToken && !repos.googleIdentities.findBySub(profile.sub)) {
+      try {
+        ctx.signup.offer(reply, profile, 'web');
+      } catch (err) {
+        if (!(err instanceof NexusError)) throw err;
+        const reason = err.details?.reason;
+        if (reason === 'email_unusable') throw new FlowError('failed');
+        throw new FlowError(reason === 'email_in_use' ? 'email_in_use' : 'signup_closed');
+      }
+      return redirect(reply, '/signup/google');
     }
     const user = saved.joinToken
       ? activate(saved.joinToken, { google: profile })
@@ -243,13 +270,13 @@ export function createJoin(ctx: JoinContext) {
         'completeJoin',
         async (req, reply) => {
           const body = req.body as CompleteJoinRequest;
-          lifecycle.openLink(body.token, 'invite'); // fail before the expensive part
+          const invite = lifecycle.openLink(body.token, 'invite'); // fail before the expensive part
           let user: UserRecord;
           if ('google' in body) {
             const profile = await profileOf(body.google.idToken, 'FORBIDDEN');
             user = activate(body.token, { google: profile });
           } else {
-            checkPassword(body.password);
+            checkPassword(body.password, invite.user);
             const passwordHash = await hashPassword(body.password);
             user = activate(body.token, { passwordHash });
           }
@@ -263,17 +290,18 @@ export function createJoin(ctx: JoinContext) {
         'completePasswordReset',
         async (req, reply) => {
           const body = req.body as CompletePasswordResetRequest;
-          lifecycle.openLink(body.token, 'reset');
-          checkPassword(body.password);
+          checkPassword(body.password, lifecycle.openLink(body.token, 'reset').user);
           const passwordHash = await hashPassword(body.password);
           const user = repos.transaction(() => {
             const reset = lifecycle.openLink(body.token, 'reset');
             reset.use();
-            repos.users.setPasswordHash(reset.user.id, passwordHash);
+            setPassword(repos, reset.user.id, passwordHash);
             return reset.user;
           });
           ctx.revokeSessions(repos.sessions.listForUser(user.id));
+          ctx.forgetFailedSignIns(user.username);
           lifecycle.record('password.reset', user);
+          lifecycle.passwordChanged(user.id);
           return reply.code(204).send();
         },
         limited,
@@ -281,10 +309,23 @@ export function createJoin(ctx: JoinContext) {
 
       route(
         scope,
+        'createGoogleNonce',
+        async () => {
+          requireGoogle();
+          return ctx.nonces.issue();
+        },
+        limited,
+      );
+
+      route(
+        scope,
         'googleSignIn',
-        async (req, reply) => {
+        async (req, reply): Promise<GoogleSignInResponse> => {
           const body = req.body as GoogleTokenRequest;
-          const user = linkedUser(await profileOf(body.idToken, 'UNAUTHENTICATED'));
+          const profile = await profileOf(body.idToken, 'UNAUTHENTICATED', body.nonce);
+          if (body.offerSignup && !repos.googleIdentities.findBySub(profile.sub))
+            return { signup: ctx.signup.offer(reply, profile, body.clientType) };
+          const user = linkedUser(profile);
           return ctx.issueSession(reply, user, body.clientType);
         },
         limited,
@@ -297,7 +338,8 @@ export function createJoin(ctx: JoinContext) {
           if (!webEnabled()) return failed(reply, 'not_configured');
           const { join } = req.query as { join?: string };
           const host = hostNameOf(req.headers.host);
-          if (host !== 'localhost') {
+          // Online the request is on the public host already (the Host rule).
+          if (!hosted && host !== 'localhost') {
             // Google only redirects to localhost, and the state cookie has to be on that host.
             if (host !== '127.0.0.1' && host !== '::1') return failed(reply, 'localhost_only');
             const query = join ? `?join=${encodeURIComponent(join)}` : '';
@@ -320,8 +362,12 @@ export function createJoin(ctx: JoinContext) {
         'completeGoogleSignIn',
         async (req, reply) => {
           const q = req.query as { code?: string; state?: string; error?: string };
-          const saved = signer.open(req.cookies[STATE_COOKIE], clock.now().getTime());
-          reply.clearCookie(STATE_COOKIE, { path: COOKIE_PATH });
+          const sealed = req.cookies[STATE_COOKIE];
+          const saved = signer.open(sealed, clock.now().getTime());
+          reply.clearCookie(STATE_COOKIE, { path: COOKIE_PATH, ...secure });
+          // Really ours, only too old (and not an attempt to link, which has no sign-up).
+          const old = saved ? undefined : signer.read(sealed);
+          if (old && !old.link && q.state === old.state) return failed(reply, 'expired');
           if (!saved || !webEnabled() || q.state !== saved.state) return failed(reply, 'state');
           const page = saved.link ? '/' : '/login';
           if (q.error || !q.code) return failed(reply, 'cancelled', page);
@@ -351,10 +397,12 @@ export function createJoin(ctx: JoinContext) {
             link(repos.users.get(user.id)!, profile);
             return { linked: true };
           }
-          if (!webEnabled() || hostNameOf(req.headers.host) !== 'localhost')
+          if (!webEnabled() || (!hosted && hostNameOf(req.headers.host) !== 'localhost'))
             throw new NexusError(
               'CONFLICT',
-              `Open the hub at http://localhost:${ctx.port()} to link a Google account`,
+              hosted
+                ? 'Google sign-in on the web is not set up on this hub'
+                : `Open the hub at http://localhost:${ctx.port()} to link a Google account`,
             );
           const authorizationUrl = begin(reply, {
             link: { userId: user.id, sessionId: session.id },

@@ -10,6 +10,9 @@
     },
     "approveJoins": {
       "type": "boolean"
+    },
+    "activityAccess": {
+      "$ref": "./ActivityAccess.json"
     }
   },
   "additionalProperties": false

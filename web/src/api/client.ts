@@ -2,6 +2,18 @@ import {
   API_PREFIX,
   ROUTES,
   type AccountEventPage,
+  type AcceptedResponse,
+  type BridgeList,
+  type CreateBridgeRequest,
+  type DeleteAccountRequest,
+  type ForgotPasswordRequest,
+  type GoogleNonce,
+  type GoogleSignInResponse,
+  type GoogleSignupInfoRequest,
+  type GoogleSignupOffer,
+  type GoogleSignupRequest,
+  type IssuedBridge,
+  type SetEmailRequest,
   type AccountLink,
   type AccountTokenInfo,
   type AccountTokenRequest,
@@ -277,7 +289,21 @@ export function createApiClient(opts: ApiClientOptions = {}) {
     completePasswordReset: (body: CompletePasswordResetRequest) =>
       call<void>('completePasswordReset', { body }),
     googleStartUrl,
-    googleSignIn: (body: GoogleTokenRequest) => call<LoginResponse>('googleSignIn', { body }),
+    /** A `signup` answer only comes when the request sends `offerSignup`. */
+    googleSignIn: (body: GoogleTokenRequest) =>
+      call<GoogleSignInResponse>('googleSignIn', { body }),
+    createGoogleNonce: () => call<GoogleNonce>('createGoogleNonce'),
+    getGoogleSignup: (body: GoogleSignupInfoRequest = {}) =>
+      call<GoogleSignupOffer>('getGoogleSignup', { body }),
+    completeGoogleSignup: (body: GoogleSignupRequest) =>
+      call<LoginResponse>('completeGoogleSignup', { body }),
+    // ---- recovery, own email, deleting the account (2.4.0) ----
+    forgotPassword: (body: ForgotPasswordRequest) =>
+      call<AcceptedResponse>('forgotPassword', { body }),
+    setEmail: (body: SetEmailRequest) => call<AcceptedResponse>('setEmail', { body }),
+    resendEmailVerification: () => call<AcceptedResponse>('resendEmailVerification'),
+    verifyEmail: (body: AccountTokenRequest) => call<void>('verifyEmail', { body }),
+    deleteAccount: (body: DeleteAccountRequest = {}) => call<void>('deleteAccount', { body }),
     linkGoogle: (body: LinkGoogleRequest = {}) => call<LinkGoogleResponse>('linkGoogle', { body }),
     unlinkGoogle: () => call<void>('unlinkGoogle'),
     // ---- networks (contract 2.2.0) ----
@@ -308,6 +334,12 @@ export function createApiClient(opts: ApiClientOptions = {}) {
     listHubNetworks: (s?: Sig) => call<HubNetworkList>('listHubNetworks', { ...s }),
     addHubNetworkAdmin: (id: string, body: AddNetworkAdminRequest) =>
       call<HubNetwork>('addHubNetworkAdmin', { params: { id }, body }),
+    // ---- home bridges (2.4.0). `token` is shown once: never store it. ----
+    listBridges: (id: string, s?: Sig) => call<BridgeList>('listBridges', { params: { id }, ...s }),
+    createBridge: (id: string, body: CreateBridgeRequest) =>
+      call<IssuedBridge>('createBridge', { params: { id }, body }),
+    revokeBridge: (id: string, bridgeId: string) =>
+      call<void>('revokeBridge', { params: { id, bridgeId } }),
     // ---- devices ----
     listUserGroups: (s?: Sig) => call<UserGroupList>('listUserGroups', { ...s }),
     createUserGroup: (body: CreateUserGroupRequest) => call<UserGroup>('createUserGroup', { body }),

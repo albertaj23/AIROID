@@ -97,3 +97,4 @@ One row per `verify.sh` run at merge or full level (EXECUTION_PLAN §7.1). ✓ p
 | 20261226T044211Z | 132b428 | merge | web | PASS | 97s | G0✓ G1✓ G2✓ G3✓ G4✓ G5✓ G6✓ G7✓ |
 | 20261226T045354Z | 77c9cbd+dirty | full | all | PASS | 442s | G0✓ G1✓ G2✓ G3✓ G4✓ G5✓ G6✓ G7✓ G8✓ G9✓ G10✓ G11✓ G12– |
 | 20261226T192711Z | 49f671f | full | all | PASS | 589s | G0✓ G1✓ G2✓ G3✓ G4✓ G4py– G5✓ G6✓ G7✓ G8✓ G9✓ G10✓ G11✓ G12– |
+| 20261229T090130Z | f12d50f | full | all | PASS | 838s | G0✓ G1✓ G2✓ G3✓ G4✓ G4py– G5✓ G6✓ G7✓ G8✓ G9✓ G10✓ G11✓ G12– |

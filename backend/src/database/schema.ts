@@ -41,6 +41,11 @@ export const users = sqliteTable('users', {
   createdAt: text('created_at').notNull(),
   /** 0008, used from BE-016: set at sign-up, cleared once the account is used. NULL: never cleaned up. */
   unusedExpiresAt: text('unused_expires_at'),
+  /**
+   * 0009 (ADR-0019): an address waiting for its verification link. Deliberately not unique: typing
+   * someone else's address must not block them. Moves to `email` when the link is opened.
+   */
+  pendingEmail: text('pending_email'),
 });
 
 // ---------- networks (0008, ADR-0016) ----------
@@ -48,6 +53,10 @@ export const networks = sqliteTable('networks', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   approveJoins: integer('approve_joins', { mode: 'boolean' }).notNull().default(false),
+  /** 0009 (ADR-0020): who may see activity. */
+  activityAccess: text('activity_access', { enum: ['members', 'chosen', 'admins'] })
+    .notNull()
+    .default('members'),
   createdAt: text('created_at').notNull(),
   updatedAt: text('updated_at').notNull(),
 });
@@ -64,6 +73,8 @@ export const networkMembers = sqliteTable(
     role: text('role', { enum: ['admin', 'member'] }).notNull(),
     status: text('status', { enum: ['active', 'pending'] }).notNull(),
     joinedAt: text('joined_at').notNull(),
+    /** 0009 (ADR-0020): the "People I choose" switch. */
+    canSeeActivity: integer('can_see_activity', { mode: 'boolean' }).notNull().default(false),
   },
   (t) => [
     primaryKey({ columns: [t.networkId, t.userId] }),
@@ -127,11 +138,13 @@ export const accountTokens = sqliteTable(
     userId: text('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    kind: text('kind', { enum: ['invite', 'reset'] }).notNull(),
+    kind: text('kind', { enum: ['invite', 'reset', 'verify'] }).notNull(),
     createdAt: text('created_at').notNull(),
     expiresAt: text('expires_at').notNull(),
     usedAt: text('used_at'),
     delivery: text('delivery', { enum: ['queued', 'sent', 'failed', 'manual'] }).notNull(),
+    /** 0009: the address a `verify` link confirms. */
+    email: text('email'),
   },
   (t) => [index('account_tokens_user_idx').on(t.userId, t.kind)],
 );
@@ -248,6 +261,8 @@ export const deviceEvents = sqliteTable(
     timestamp: text('timestamp').notNull(),
     /** NULL: a hub event, for the hub owner. */
     networkId: historyOf(),
+    /** 0009: who did it. No FK: history outlives accounts. */
+    actorId: text('actor_id'),
   },
   (t) => [
     index('device_events_network_idx').on(t.networkId, t.id),
@@ -277,6 +292,8 @@ export const commands = sqliteTable(
     idempotencyKey: text('idempotency_key'),
     /** So the history of a removed device still belongs to its network. */
     networkId: historyOf(),
+    /** 0009: who sent it. No FK: history outlives accounts. */
+    actorId: text('actor_id'),
   },
   (t) => [
     index('commands_device_created_idx').on(t.deviceId, t.createdAt),
@@ -363,4 +380,22 @@ export const userGroupGrants = sqliteTable(
       .references(() => deviceGroups.id, { onDelete: 'cascade' }),
   },
   (t) => [primaryKey({ columns: [t.userGroupId, t.groupId] })],
+);
+
+/** 0009: home bridges (plan Wave 8 §7). Only the hash of a bridge's token is stored. */
+export const bridges = sqliteTable(
+  'bridges',
+  {
+    id: text('id').primaryKey(),
+    networkId: text('network_id')
+      .notNull()
+      .references(() => networks.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    tokenHash: text('token_hash').notNull().unique(),
+    createdBy: text('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: text('created_at').notNull(),
+    lastSeenAt: text('last_seen_at'),
+    revokedAt: text('revoked_at'),
+  },
+  (t) => [index('bridges_network_idx').on(t.networkId)],
 );

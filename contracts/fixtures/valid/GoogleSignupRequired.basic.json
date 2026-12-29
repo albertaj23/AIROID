@@ -1,0 +1,8 @@
+{
+  "signup": {
+    "ticket": "example-ticket-not-a-real-one-0123456789",
+    "email": "meera@example.com",
+    "suggestedUsername": "meera",
+    "expiresAt": "2026-12-29T10:15:30.123Z"
+  }
+}

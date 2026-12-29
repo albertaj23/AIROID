@@ -23,6 +23,7 @@ Conventions: ids are prefixed ULIDs (text); timestamps are ISO-8601 UTC text; JS
 | 0006 | `0006_user_groups.sql` | `user_groups`, `user_group_members`, `user_group_grants`; an "Everyone" group holding the existing members and device groups (ADR-0015) |
 | 0007 | `0007_drop_invite_codes.sql` | drops `invites` |
 | 0008 | `0008_networks.sql` | Networks (contract 2.2.0): see [Networks](#networks-migration-0008) |
+| 0009 | `0009_online.sql` | The online hub (contract 2.4.0): see [Online hub](#online-hub-migration-0009) |
 
 - Pending migrations run automatically every time the database is opened: at hub start and in every `pnpm nexus` command. `pnpm nexus db:migrate` applies them without starting the hub.
 - Applied migrations are recorded in drizzle's `__drizzle_migrations` table (hash and timestamp per migration).
@@ -53,6 +54,22 @@ The migration only adds columns, creates tables, indexes and triggers, and fills
 Group and user-group names are unique per network. Triggers also refuse a group member or a grant that crosses networks.
 
 On upgrade everything moves into Home. Active and invited hub admins become its admins and every other account a member, so each account sees what it saw before. A new database gets an empty Home. Its "Everyone" user group (made by 0006) has both `auto_` flags off until the first account is made, which turns them on (plan decision D4). On a hub that already had accounts they stay off.
+
+## Online hub (migration 0009)
+
+An existing database is copied first: to `nexus.db.before-0009` from 0008, or to `nexus.db.before-0008` from anything older (one copy, from before both). Restoring works as for 0008. The migration only adds columns and one table; existing rows get the defaults.
+
+| Column added | Notes |
+|---|---|
+| `users.pending_email` | an address waiting for its verification link; deliberately not unique (ADR-0019) |
+| `account_tokens.email` | the address a `verify` link confirms; `kind` may now be `verify` |
+| `networks.activity_access` | NOT NULL, default `members` (`members`, `chosen`, `admins`; ADR-0020) |
+| `network_members.can_see_activity` | NOT NULL, default 0: the "People I choose" switch |
+| `commands.actor_id`, `device_events.actor_id` | who did it; no foreign key, so history outlives accounts. NULL for older rows |
+
+| New table | Columns | Notes |
+|---|---|---|
+| `bridges` | `id`, `network_id`, `name`, `token_hash`, `created_by`, `created_at`, `last_seen_at`, `revoked_at` | home bridges. PK `id`; `token_hash` unique (only the hash of a token is stored); cascades from `networks`; `created_by` is set to NULL if the account is deleted; `bridges_network_idx` (`network_id`) |
 
 ## Retention
 
@@ -108,6 +125,7 @@ Command history (FR-CMD-05). No FK to devices so history survives removal.
 | `completed_at` | text | — |
 | `idempotency_key` | text | — (CCR-REV-001, migration 0001) |
 | `network_id` | text | → `networks.id`, on delete cascade (0008) |
+| `actor_id` | text | who sent it; no foreign key (0009) |
 
 Indexes: `commands_device_created_idx` (`device_id`,`created_at`), `commands_status_idx` (`execution_status`), partial unique `commands_device_idem_uq` (`device_id`,`idempotency_key`) `WHERE idempotency_key IS NOT NULL`
 
@@ -139,6 +157,7 @@ Event log (FR-LOG). No FK to devices so history survives removal.
 | `payload` | text | DEFAULT '{}' NOT NULL |
 | `timestamp` | text | NOT NULL |
 | `network_id` | text | → `networks.id`, on delete cascade; NULL is a hub event (0008) |
+| `actor_id` | text | who did it; no foreign key (0009) |
 
 Indexes: `device_events_device_ts_idx` (`device_id`,`timestamp`), `device_events_ts_idx` (`timestamp`), `device_events_network_idx` (`network_id`,`id`)
 
@@ -235,6 +254,7 @@ Accounts. `role` is the hub role (ADR-0008); roles inside a network are in `netw
 | `role` | text | DEFAULT 'admin' NOT NULL (`admin`, `member`) |
 | `status` | text | DEFAULT 'active' NOT NULL (`invited`, `active`, `disabled`); an invited account has an empty password hash |
 | `email` | text | stored lower-case |
+| `pending_email` | text | waiting for verification; not unique (0009) |
 | `created_at` | text | NOT NULL |
 | `unused_expires_at` | text | set by sign-up, see [Networks](#networks-migration-0008) |
 
@@ -256,7 +276,7 @@ Accounts (ADR-0014).
 
 | Table | Columns | Keys and indexes |
 |---|---|---|
-| `account_tokens` | `token_hash`, `user_id`, `kind` (`invite`, `reset`), `created_at`, `expires_at`, `used_at`, `delivery` | PK `token_hash` (only the SHA-256 of a link token is stored); cascades from `users`; `account_tokens_user_idx` (`user_id`,`kind`) |
+| `account_tokens` | `token_hash`, `user_id`, `kind` (`invite`, `reset`, `verify`), `created_at`, `expires_at`, `used_at`, `delivery`, `email` (0009) | PK `token_hash` (only the SHA-256 of a link token is stored); cascades from `users`; `account_tokens_user_idx` (`user_id`,`kind`) |
 | `google_identities` | `sub`, `user_id`, `email`, `linked_at` | PK `sub`; `user_id` unique; cascades from `users` |
 | `account_events` | `id`, `type`, `user_id`, `username`, `actor_id`, `timestamp`, `network_id` | no foreign key on the accounts, so history outlives them; `account_events_ts_idx` (`timestamp`) |
 

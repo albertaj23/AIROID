@@ -12,7 +12,9 @@ import { AuthFrame } from '../components/AuthFrame';
 import { SIGN_IN_COPY } from '../components/auth/copy';
 import { useSceneReport, useSuccessHold } from '../components/auth/sceneContext';
 import { useCaretGaze, usePasswordPrivacy } from '../components/brand/IrisContext';
-import { canStartGoogle, googleErrorText } from '../lib/google';
+import { googleErrorText } from '../lib/google';
+import { GoogleButton } from '../components/GoogleButton';
+import { PrivacyLink } from '../components/PrivacyLink';
 
 // First run happens once per hub.
 const SetupPage = lazyWithRetry(
@@ -52,16 +54,21 @@ export function LoginPage() {
     enabled: state.status === 'unauthenticated' && !state.setup,
     retry: false,
   });
-  const { google, signupOpen } = state.setup ?? setup.data ?? {};
+  const hub = state.setup ?? setup.data;
+  const signupOpen = hub?.signupOpen;
   useSceneReport(busy, error);
 
   // Which form is up, kept while its success plays out.
-  const [form, setForm] = useState<'sign-in' | 'setup' | 'setup-with-code' | null>(null);
+  const [form, setForm] = useState<'sign-in' | 'setup' | 'setup-with-code' | 'setup-online' | null>(
+    null,
+  );
   if (state.status === 'unauthenticated') {
     const next = !state.setup?.needsSetup
       ? 'sign-in'
       : state.setup.codeRequired
-        ? 'setup-with-code'
+        ? state.setup.hosted
+          ? 'setup-online'
+          : 'setup-with-code'
         : 'setup';
     if (next !== form) setForm(next);
   }
@@ -81,11 +88,11 @@ export function LoginPage() {
     );
   }
   // First run (ADR-0008): no account exists yet, so there is nobody to sign in as.
-  if (form === 'setup' || form === 'setup-with-code')
+  if (form !== null && form !== 'sign-in')
     return (
       <ErrorBoundary variant="route">
         <Suspense fallback={null}>
-          <SetupPage codeRequired={form === 'setup-with-code'} />
+          <SetupPage codeRequired={form !== 'setup'} hosted={form === 'setup-online'} />
         </Suspense>
       </ErrorBoundary>
     );
@@ -138,18 +145,14 @@ export function LoginPage() {
             {...privacy}
           />
         </label>
+        <p className="auth-forgot small">
+          <Link to="/forgot">Forgot password?</Link>
+        </p>
         <FormError message={error ?? (googleError ? googleErrorText(googleError) : null)} />
         <button type="submit" className="btn-primary" disabled={busy}>
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
-        {google?.web && canStartGoogle() && (
-          <>
-            <p className="auth-or muted small">or</p>
-            <a className="btn auth-google" href={api.googleStartUrl()}>
-              Continue with Google
-            </a>
-          </>
-        )}
+        <GoogleButton setup={hub} />
         {signupOpen ? (
           <p className="muted small">
             New here? <Link to="/signup">Create an account</Link>
@@ -157,6 +160,7 @@ export function LoginPage() {
         ) : (
           <p className="muted small">New here? Your admin sends you an invitation by email.</p>
         )}
+        <PrivacyLink />
       </form>
     </AuthFrame>
   );

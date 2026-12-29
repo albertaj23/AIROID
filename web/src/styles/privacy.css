@@ -1,0 +1,29 @@
+/* /privacy: a readable column on its own surface, above the Field. */
+.privacy {
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--s-5) var(--s-3);
+}
+.privacy__sheet {
+  width: min(42rem, 100%);
+  height: max-content;
+  padding: var(--s-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-2);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.privacy h1 {
+  margin-top: 0;
+  font-size: var(--t-h2);
+}
+.privacy h2 {
+  margin: var(--s-5) 0 var(--s-2);
+  font-size: var(--t-h3);
+}
+.privacy li + li {
+  margin-top: var(--s-2);
+}

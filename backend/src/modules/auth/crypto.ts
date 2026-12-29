@@ -6,30 +6,47 @@
  */
 import { createHash, randomBytes } from 'node:crypto';
 import { hash, verify } from '@node-rs/argon2';
+import { NexusError } from '../../core/errors.js';
 
 export const MIN_PASSWORD_LENGTH = 10;
 export const MAX_PASSWORD_LENGTH = 256;
 
-export function hashPassword(password: string): Promise<string> {
-  return hash(password);
-}
+/**
+ * Each argon2 operation holds about 19 MiB, so only a few run at once (WAVE8_PLAN §4.3). Others
+ * wait in line; when the line is full the caller gets 429.
+ */
+export const MAX_HASHES_AT_ONCE = 4;
+export const MAX_HASHES_WAITING = 64;
+let running = 0;
+const waiting: (() => void)[] = [];
 
-/** False for a wrong password or a malformed hash; never throws for those. */
-export async function verifyPassword(passwordHash: string, password: string): Promise<boolean> {
+async function inTurn<T>(work: () => Promise<T>): Promise<T> {
+  if (running < MAX_HASHES_AT_ONCE) running++;
+  else if (waiting.length < MAX_HASHES_WAITING)
+    await new Promise<void>((resolve) => waiting.push(resolve)); // the place is handed over
+  else throw new NexusError('RATE_LIMITED', 'The hub is busy; try again in a moment');
   try {
-    return await verify(passwordHash, password);
-  } catch {
-    return false;
+    return await work();
+  } finally {
+    const next = waiting.shift();
+    if (next) next();
+    else running--;
   }
 }
 
-/** Null when the password is acceptable, otherwise the reason. */
-export function passwordProblem(password: string): string | null {
-  if (password.length < MIN_PASSWORD_LENGTH)
-    return `Password must be at least ${MIN_PASSWORD_LENGTH} characters`;
-  if (password.length > MAX_PASSWORD_LENGTH)
-    return `Password must be at most ${MAX_PASSWORD_LENGTH} characters`;
-  return null;
+export function hashPassword(password: string): Promise<string> {
+  return inTurn(() => hash(password));
+}
+
+/** False for a wrong password or a malformed hash; never throws for those. */
+export function verifyPassword(passwordHash: string, password: string): Promise<boolean> {
+  return inTurn(async () => {
+    try {
+      return await verify(passwordHash, password);
+    } catch {
+      return false;
+    }
+  });
 }
 
 /** 32 random bytes, base64url (43 characters). */

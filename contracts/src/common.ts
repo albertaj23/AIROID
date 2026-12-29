@@ -18,6 +18,7 @@ export const ID_PREFIX = {
   userGroup: 'ugr',
   network: 'net',
   accessCode: 'acc',
+  bridge: 'brg',
 } as const;
 export type IdKind = keyof typeof ID_PREFIX;
 
@@ -41,6 +42,11 @@ export const BootId = named('BootId', idSchema('boot'));
 export const UserGroupId = named('UserGroupId', idSchema('userGroup'));
 export const NetworkId = named('NetworkId', idSchema('network'));
 export const AccessCodeId = named('AccessCodeId', idSchema('accessCode'));
+export const BridgeId = named('BridgeId', idSchema('bridge'));
+
+/** Who did something (2.4.0). Named `Actor` in the schema; recorded from the upgrade on. */
+export const Actor = named('Actor', z.object({ id: UserId, username: z.string() }));
+export type Actor = z.infer<typeof Actor>;
 
 /** ISO-8601 UTC timestamp with milliseconds, e.g. 2026-12-23T10:15:30.123Z. */
 export const Timestamp = named('Timestamp', z.iso.datetime({ offset: false, precision: 3 }));

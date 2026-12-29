@@ -797,6 +797,73 @@ export function runRepositoryContract(name: string, factory: () => RepoHarness):
       const join = (userId: string, networkId = OTHER, status: 'active' | 'pending' = 'active') =>
         r.networks.putMember({ networkId, userId, role: 'member', status, at: AT });
 
+      it('[ADR-0019][ADR-0020] 0009 fields: activity switches, pending email, verify link, actor', () => {
+        other();
+        person(1);
+        person(2);
+        expect(r.networks.get(OTHER)!.activityAccess).toBe('members');
+        expect(r.networks.update(OTHER, { activityAccess: 'chosen' }, AT)).toMatchObject({
+          activityAccess: 'chosen',
+        });
+        expect(join('usr_1').canSeeActivity).toBe(false);
+        const set = r.networks.putMember({
+          networkId: OTHER,
+          userId: 'usr_1',
+          role: 'member',
+          status: 'active',
+          at: AT,
+          canSeeActivity: true,
+        });
+        expect(set.canSeeActivity).toBe(true);
+        expect(join('usr_1').canSeeActivity).toBe(true);
+
+        // Two accounts may wait for one address; neither owns it.
+        r.users.setPendingEmail('usr_1', 'a@example.test');
+        r.users.setPendingEmail('usr_2', 'a@example.test');
+        expect(r.users.get('usr_2')!.pendingEmail).toBe('a@example.test');
+        expect(r.users.findByEmail('a@example.test')).toBeUndefined();
+        r.users.setPendingEmail('usr_2', undefined);
+        expect(r.users.get('usr_2')).not.toHaveProperty('pendingEmail');
+
+        const link = {
+          tokenHash: 'v1',
+          userId: 'usr_1',
+          kind: 'verify' as const,
+          createdAt: AT,
+          expiresAt: T(9),
+          delivery: 'queued' as const,
+          email: 'a@example.test',
+        };
+        r.accountTokens.replace(link);
+        expect(r.accountTokens.find('v1')).toEqual(link);
+
+        const d = r.devices.create(newDevice());
+        const actor = { id: 'usr_1', username: 'u1' };
+        const command: CommandRecord = {
+          id: ids.next('command'),
+          deviceId: d.id,
+          actor,
+          request: { type: 'toggle', capability: 'power' },
+          status: 'pending',
+          createdAt: AT,
+        };
+        r.commands.create(command);
+        r.events.append({
+          id: ids.next('event'),
+          type: 'command.succeeded',
+          deviceId: d.id,
+          actor,
+          payload: {},
+          timestamp: AT,
+        });
+        expect(r.commands.get(command.id)!.actor).toEqual(actor);
+        expect(r.events.list({ limit: 1 }).items[0]!.actor).toEqual(actor);
+        // History outlives the account; there is no name left to show.
+        r.users.delete('usr_1');
+        expect(r.commands.get(command.id)).not.toHaveProperty('actor');
+        expect(r.events.list({ limit: 1 }).items[0]).not.toHaveProperty('actor');
+      });
+
       it('[ADR-0015] Home exists, and rows made without a network are in it', () => {
         expect(r.networks.get(HOME_NETWORK_ID)).toMatchObject({
           name: 'Home',
@@ -859,6 +926,7 @@ export function runRepositoryContract(name: string, factory: () => RepoHarness):
           role: 'admin',
           status: 'active',
           joinedAt: AT,
+          canSeeActivity: false,
         });
         expect(r.networks.membershipsOf('usr_1').map((m) => m.networkId)).toEqual([OTHER]);
         expect(r.networks.removeMember(OTHER, 'usr_1')).toBe(true);

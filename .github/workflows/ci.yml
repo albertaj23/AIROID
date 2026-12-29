@@ -1,0 +1,109 @@
+# CI for the hub, the packages and the Android app. Runs on push to main and on every pull request.
+# Load, chaos and browser tests stay on the owner's Mac (shared CI machines make timing unreliable).
+# Only actions/* are used, pinned to commit SHAs. There are no deploy steps and no secrets.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    name: Node packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install pnpm (version as in relay/Dockerfile)
+        run: npm install -g pnpm@12.30.1
+      - name: Install from the lockfile
+        run: pnpm install --frozen-lockfile
+      - name: Build in dependency order
+        run: |
+          pnpm --filter @nexus/contracts build
+          pnpm --filter @nexus/udp-protocol build
+          pnpm --filter @nexus/web build
+          pnpm --filter @nexus/backend build
+          pnpm -r --workspace-concurrency=1 build
+      - name: Format check
+        run: pnpm format:check
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Architecture rules
+        run: pnpm exec depcruise --config .dependency-cruiser.cjs contracts/src backend/src web/src harness/src packages/udp-protocol/src relay/src devices/node/src
+      - name: Contract lock
+        run: scripts/contract-lock.sh --check
+      - name: Unit tests (every TypeScript package)
+        run: pnpm -r --if-present test
+      - name: Integration tests (backend)
+        run: pnpm --filter @nexus/backend exec vitest run tests/integration
+      - name: Smoke test of the production build
+        run: pnpm --filter @nexus/harness smoke
+
+  android:
+    name: Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Core and app unit tests, lint
+        working-directory: android
+        run: ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # gitleaks is MIT licensed. The release archive is downloaded at a pinned version and checked
+      # against its published SHA-256, so no third-party action runs.
+      - name: Install gitleaks (pinned, checksum checked)
+        env:
+          GITLEAKS_VERSION: '8.30.1'
+          GITLEAKS_SHA256: '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum --check --strict
+          tar -xzf gitleaks.tar.gz gitleaks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Scan the working tree
+        run: gitleaks dir --redact --no-banner --exit-code 1 .
+
+  image:
+    name: Docker image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the image
+        run: docker build --tag nexus-hub:ci .
+      - name: Smoke test the image (plain mode)
+        run: bash scripts/smoke-image.sh nexus-hub:ci plain

@@ -71,6 +71,31 @@ describe('nexus CLI (FR-AUTH-01, NFR-SEC-05)', () => {
     expect(userHash(dir, 'other')).toBeUndefined();
   });
 
+  it('[NFR-SEC-02] both user commands apply the password rule; a reset mails a notice', async () => {
+    const dir = tmpDir();
+    const run = (command: string, password: string, env: NodeJS.ProcessEnv = {}) => {
+      const x = io(dir, { env: { NEXUS_ADMIN_PASSWORD: password, ...env } });
+      return runCli([command, '--username', 'admin'], x.cli).then((code) => ({ code, x }));
+    };
+    const own = await run('user:create', `admin-${newPassword()}`);
+    expect([own.code, own.x.err()]).toEqual([1, expect.stringMatching(/username/)]);
+    expect((await run('user:create', newPassword())).code).toBe(0);
+    const h = openDatabase(databaseFile(dir));
+    const repos = createSqliteRepositories(h);
+    repos.users.setEmail(repos.users.findByUsername('admin')!.id, 'wanda@example.com');
+    h.close();
+    const mine = await run('user:reset-password', `wanda-${newPassword()}`);
+    expect([mine.code, mine.x.err()]).toEqual([1, expect.stringMatching(/email/)]);
+    const next = newPassword();
+    const done = await run('user:reset-password', next, { NEXUS_MAIL_TRANSPORT: 'file' });
+    expect([done.code, done.x.err()]).toEqual([0, '']);
+    const [file, more] = fs.readdirSync(path.join(dir, 'outbox'));
+    expect(more).toBeUndefined();
+    const mail = fs.readFileSync(path.join(dir, 'outbox', file!), 'utf8');
+    expect(mail).toContain('Subject: Your AIROID password was changed');
+    expect(mail).not.toContain(next);
+  });
+
   it('[FR-AUTH-01] user:reset-password replaces the hash (env password source)', async () => {
     const dir = tmpDir();
     const first = newPassword();

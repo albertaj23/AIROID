@@ -81,6 +81,8 @@ export interface SecurityHub {
   host: string;
   port: number;
   password: string;
+  /** The hub's data folder (the `file` mail transport writes to its `outbox`). */
+  dataDir: string;
   web: WebRoot;
   /** Logs in (android: the token; web: the cookie value). */
   login(clientType: 'web' | 'android'): Promise<string>;
@@ -126,6 +128,7 @@ export async function startSecurityHub(env: Record<string, string> = {}): Promis
     host: u.host,
     port: Number(u.port),
     password,
+    dataDir,
     web,
     login: async (clientType) => {
       const res = await fetch(`${url}${API_PREFIX}/auth/login`, {

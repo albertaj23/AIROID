@@ -72,6 +72,16 @@ The coordinator owns this file. Workers never edit it; they write `docs/ledger-n
 | WEB-010 | Sign-up, welcome, code entry, networks pages, switcher | 7 | web | L | BE-016, UI8-02 | merged | feature/WEB-010 | w7-WEB-010-green |
 | AND-009 | Android: sign-up, networks, codes | 7 | android | L | BE-016 | merged | feature/AND-009 | w7-AND-009-green |
 | QA-003 | Cross-client e2e, threat model, full gate | 7 | testing | M | all of the above | merged | feature/QA-003 | w7-QA-003-green |
+| FND-002 | ADR-0018..0020, contract 2.4.0, migration 0009 | 8 | backend | M | wave-7-green | merged | feature/FND-002 | w8-FND-002-green |
+| BE-017 | Password rules, verified email, recovery, delete account | 8 | backend | L | FND-002 | merged | feature/BE-017 | w8-BE-017-green |
+| BE-018 | Sign-up with Google and username choice | 8 | backend | M | BE-017 | merged | feature/BE-018 | w8-BE-018-green |
+| BE-020 | Hosted mode | 8 | backend | M | BE-018 | merged | feature/BE-020 | w8-BE-020-green |
+| WEB-011 | Account pages: recovery, Google sign-up, email, privacy | 8 | web | L | FND-002 | merged | feature/WEB-011 | w8-WEB-011-green |
+| OPS-001 | Docker image, CI, Railway guide | 8 | ops | M | wave-7-green | merged | feature/OPS-001 | w8-OPS-001-green |
+| QA-004 | Security check of the hosted build | 8 | testing | M | all of the above | merged | feature/QA-004 | w8-QA-004-green |
+| SEC-W8 | Fix QA-004 findings F-1 to F-7 | 8 | backend | M | QA-004 | merged | feature/SEC-W8 | w8-SEC-W8-green |
+| BE-019, WEB-012, AND-010, AND-011 | Phase 2 (needs its own approval) | 8 | — | — | go-live | todo | — | — |
+| DOC-001b, QA-005; optional BE-021, DEV-001 | Phase 3 (needs its own approval) | 8 | — | — | phase 2 | todo | — | — |
 | NET-001 | Shared Wi-Fi validation | 5 | coordinator + owner | M | M5 | todo | — | — |
 | NET-002 | Mobile hotspot validation | 5 | coordinator + owner | M | M5 | todo | — | — |
 | NET-003 | Network validation report | 5 | coordinator | S | NET-001, NET-002 | todo | — | — |
@@ -742,6 +752,38 @@ Plan: `docs/plans/WAVE7_PLAN.md`. The section numbers below are that file's. Its
 **QA-003 End to end and security review** — §5.7, §6, §8
 - Allowed: `harness/**`, `scripts/trace-evidence.json`, `docs/**`
 - Defects found go back to the owning card; this card does not change product code.
+
+
+### Wave 8 — A real online service (owner request 2026-12-29; ADR-0018, ADR-0019, ADR-0020)
+
+Plan: `docs/plans/WAVE8_PLAN.md`. Phase 1 only; the later cards are added when their phase is approved.
+
+**Phase 1 is built (2026-12-29).** The full gate passed on `f12d50f`; G4py and G12 were skipped. The run before it, on `14ef52e`, failed G4 and G10: the load test opened 20 sockets from one account, over the new limit, and one test ran out of time. Both were test changes. Left before going live: the push, and the checks that need the real Railway, Google and Brevo.
+
+**FND-002 Foundation** — §1, §7
+- Allowed: `contracts/**`, `backend/**`, `harness/**`, `web/tests/mocks/**`, `web/src/api/client.ts`, `web/tests/unit/apiClient.test.ts`, `android/core/src/test/**`, `docs/decisions/**`, `docs/{API_SPECIFICATION,CONTRACT_SUMMARY,DATABASE_SCHEMA}.md`, `web/src/components/accounts/AccountActivity.tsx` (CCR-FND-002-1)
+
+**BE-017 Passwords, email, recovery** — §4.3, §5.1 to §5.3, §5.5
+- Allowed: `backend/**`, `harness/**`, `web/tests/mocks/**`, `.env.example`, `.dependency-cruiser.cjs`, `docs/{API_GUIDE,DATABASE_SCHEMA}.md`
+
+**BE-018 Sign-up with Google** — §5.4
+- Allowed: `backend/**`, `harness/**`, `web/tests/mocks/**`, `.env.example`, `docs/API_GUIDE.md`
+
+**BE-020 Hosted mode** — §4.1, §4.2, §4.3
+- Allowed: `backend/**`, `harness/**`, `.env.example`, `docs/{API_GUIDE,HANDBOOK,DEPLOY}.md`, `scripts/smoke-image.sh`, `Dockerfile`
+- Also here: the daily database copy, newest three kept (§4.6)
+
+**WEB-011 Account pages** — §5.3 to §5.5
+- Allowed: `web/src/**`, `web/tests/**`, `harness/e2e/web/**`, `docs/FRONTEND_ARCHITECTURE.md`
+
+**OPS-001 Docker, CI, Railway** — §4.4, §4.6
+- Allowed: `Dockerfile`, `.dockerignore`, `.github/**`, `scripts/smoke-image.sh`, `docs/{DEPLOY,HANDBOOK}.md`
+
+**QA-004 Security check before going live** — §4, §5, §8
+- Allowed: `harness/**`, `backend/tests/**`, `docs/security/**`
+
+**SEC-W8 Fix the QA-004 findings** — `docs/security/WAVE8_THREAT_MODEL.md`
+- Allowed: `backend/**`, `harness/**`, `docs/security/**`, `docs/{API_GUIDE,HANDBOOK,DEPLOY}.md`, `web/tests/mocks/**`
 
 ### Wave 5 — Network validation (needs the owner's phone)
 

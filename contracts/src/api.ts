@@ -13,8 +13,17 @@ import {
   AccountEventsQuery,
   AccountLink,
   AccountTokenInfo,
+  AcceptedResponse,
   AccountTokenRequest,
   CompleteJoinRequest,
+  DeleteAccountRequest,
+  ForgotPasswordRequest,
+  GoogleNonce,
+  GoogleSignInResponse,
+  GoogleSignupInfoRequest,
+  GoogleSignupOffer,
+  GoogleSignupRequest,
+  SetEmailRequest,
   CompletePasswordResetRequest,
   GoogleCallbackQuery,
   GoogleStartQuery,
@@ -38,6 +47,7 @@ import {
   UserIdParams,
   UserList,
 } from './auth.js';
+import { BridgeList, BridgeParams, CreateBridgeRequest, IssuedBridge } from './bridge.js';
 import {
   CommandHistoryQuery,
   CommandIdParams,
@@ -488,11 +498,11 @@ export const ROUTES: RouteDef[] = [
     operationId: 'googleSignIn',
     method: 'POST',
     path: '/auth/google/token',
-    summary: 'Sign in with a Google ID token (linked accounts only)',
+    summary: 'Sign in with a Google ID token (linked accounts; may offer sign-up)',
     tag: 'auth',
     auth: false,
     body: GoogleTokenRequest,
-    responses: { 200: LoginResponse },
+    responses: { 200: GoogleSignInResponse },
     requirements: ['FR-AUTH-01', 'NFR-SEC-01'],
   },
   {
@@ -515,6 +525,94 @@ export const ROUTES: RouteDef[] = [
     auth: true,
     responses: { 204: null },
     requirements: ['FR-AUTH-01'],
+  },
+  // ---- recovery, own email, deleting the account (2.4.0, ADR-0019) ----
+  {
+    operationId: 'forgotPassword',
+    method: 'POST',
+    path: '/auth/forgot',
+    summary: 'Ask for a password reset link (same answer for any input)',
+    tag: 'auth',
+    auth: false,
+    body: ForgotPasswordRequest,
+    responses: { 202: AcceptedResponse },
+    requirements: ['FR-AUTH-01', 'NFR-SEC-01'],
+  },
+  {
+    operationId: 'setEmail',
+    method: 'POST',
+    path: '/auth/email',
+    summary: 'Set or change your own email; counts once verified',
+    tag: 'auth',
+    auth: true,
+    body: SetEmailRequest,
+    responses: { 202: AcceptedResponse },
+    requirements: ['FR-AUTH-01', 'NFR-SEC-01'],
+  },
+  {
+    operationId: 'resendEmailVerification',
+    method: 'POST',
+    path: '/auth/email/resend',
+    summary: 'Send the verification link again',
+    tag: 'auth',
+    auth: true,
+    responses: { 202: AcceptedResponse },
+    requirements: ['FR-AUTH-01', 'NFR-SEC-01'],
+  },
+  {
+    operationId: 'verifyEmail',
+    method: 'POST',
+    path: '/auth/email/verify',
+    summary: 'Confirm an email address with the link',
+    tag: 'auth',
+    auth: false,
+    body: AccountTokenRequest,
+    responses: { 204: null },
+    requirements: ['FR-AUTH-01', 'NFR-SEC-01'],
+  },
+  {
+    operationId: 'deleteAccount',
+    method: 'DELETE',
+    path: '/auth/me',
+    summary: 'Delete your own account',
+    tag: 'auth',
+    auth: true,
+    body: DeleteAccountRequest,
+    responses: { 204: null },
+    requirements: ['FR-AUTH-01', 'NFR-SEC-01'],
+  },
+  // ---- sign-up with Google (2.4.0, ADR-0019) ----
+  {
+    operationId: 'createGoogleNonce',
+    method: 'POST',
+    path: '/auth/google/nonce',
+    summary: 'A nonce for the next Google ID token',
+    tag: 'auth',
+    auth: false,
+    responses: { 200: GoogleNonce },
+    requirements: ['FR-AUTH-01', 'NFR-SEC-01'],
+  },
+  {
+    operationId: 'getGoogleSignup',
+    method: 'POST',
+    path: '/auth/google/signup/info',
+    summary: 'Read the sign-up ticket',
+    tag: 'auth',
+    auth: false,
+    body: GoogleSignupInfoRequest,
+    responses: { 200: GoogleSignupOffer },
+    requirements: ['FR-AUTH-01', 'NFR-SEC-01'],
+  },
+  {
+    operationId: 'completeGoogleSignup',
+    method: 'POST',
+    path: '/auth/google/signup',
+    summary: 'Create the account with a username and sign in',
+    tag: 'auth',
+    auth: false,
+    body: GoogleSignupRequest,
+    responses: { 200: LoginResponse },
+    requirements: ['FR-AUTH-01', 'NFR-SEC-01'],
   },
   // ---- user groups and device-group access (admin, ADR-0015) ----
   {
@@ -791,6 +889,44 @@ export const ROUTES: RouteDef[] = [
     auth: true,
     admin: true,
     params: HubCodeIdParams,
+    responses: { 204: null },
+    requirements: ['NFR-SEC-01'],
+  },
+  // ---- home bridges (2.4.0) ----
+  {
+    operationId: 'listBridges',
+    method: 'GET',
+    path: '/networks/:id/bridges',
+    summary: 'Home bridges of a network',
+    tag: 'networks',
+    auth: true,
+    manage: 'network',
+    params: NetworkIdParams,
+    responses: { 200: BridgeList },
+    requirements: ['NFR-SEC-01'],
+  },
+  {
+    operationId: 'createBridge',
+    method: 'POST',
+    path: '/networks/:id/bridges',
+    summary: 'Add a home bridge; its token is shown once',
+    tag: 'networks',
+    auth: true,
+    manage: 'network',
+    params: NetworkIdParams,
+    body: CreateBridgeRequest,
+    responses: { 201: IssuedBridge },
+    requirements: ['NFR-SEC-01', 'NFR-SEC-02'],
+  },
+  {
+    operationId: 'revokeBridge',
+    method: 'DELETE',
+    path: '/networks/:id/bridges/:bridgeId',
+    summary: 'Remove a home bridge; its token stops working',
+    tag: 'networks',
+    auth: true,
+    manage: 'network',
+    params: BridgeParams,
     responses: { 204: null },
     requirements: ['NFR-SEC-01'],
   },
@@ -1136,6 +1272,14 @@ export const RATE_LIMITED_OPERATIONS: readonly string[] = [
   'completeGoogleSignIn',
   'googleSignIn',
   'linkGoogle',
+  'forgotPassword',
+  'setEmail',
+  'resendEmailVerification',
+  'verifyEmail',
+  'deleteAccount',
+  'createGoogleNonce',
+  'getGoogleSignup',
+  'completeGoogleSignup',
 ];
 
 /** Error responses every route may return (added to OpenAPI automatically). */
@@ -1233,5 +1377,28 @@ export function errorStatusesFor(route: RouteDef): number[] {
     s.add(409);
     s.add(422);
   }
+  // 2.4.0 (ADR-0019, ADR-0020). 409 also covers "This is not available on this hub yet".
+  if (
+    [
+      'forgotPassword',
+      'setEmail',
+      'resendEmailVerification',
+      'verifyEmail',
+      'deleteAccount',
+      'createGoogleNonce',
+      'getGoogleSignup',
+      'completeGoogleSignup',
+      'updateNetwork',
+      'listBridges',
+      'createBridge',
+      'revokeBridge',
+    ].includes(op)
+  )
+    s.add(409);
+  // Wrong password, sign-up off, or a Google token for someone else.
+  if (['setEmail', 'deleteAccount', 'completeGoogleSignup'].includes(op)) s.add(403);
+  // Used or expired link or ticket.
+  if (['verifyEmail', 'getGoogleSignup', 'completeGoogleSignup'].includes(op)) s.add(410);
+  if (['deleteAccount', 'completeGoogleSignup'].includes(op)) s.add(502);
   return [...s].sort();
 }

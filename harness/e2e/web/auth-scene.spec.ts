@@ -248,6 +248,9 @@ test.describe('Auth scene and fog (UI8-02)', () => {
     await expect(page.getByLabel('Password')).toBeFocused();
     await page.keyboard.type(PASSWORD);
     await page.keyboard.press('Tab');
+    // WEB-011: the recovery link stands beside the password field, so it comes next.
+    await expect(page.getByRole('link', { name: 'Forgot password?' })).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeFocused();
     const answered = page
       .waitForResponse((r) => r.url().endsWith('/api/v1/auth/login'))

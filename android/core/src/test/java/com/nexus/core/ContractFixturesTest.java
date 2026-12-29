@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -145,7 +146,23 @@ class ContractFixturesTest {
             TYPES.put(c, ServerMessage.class);
         }
         for (String c : List.of("ClientMessage", "ClientSubscribe", "ClientPing")) TYPES.put(c, ClientMessage.class);
+        // Contract 2.4.0 schemas the app does not use yet: AND-010 gives them DTOs.
+        for (String c : List.of("Actor", "AcceptedResponse", "ForgotPasswordRequest", "SetEmailRequest", "DeleteAccountRequest",
+                "GoogleNonce", "GoogleSignupOffer", "GoogleSignupRequired", "GoogleSignupInfoRequest", "GoogleSignupRequest",
+                "Bridge", "BridgeList", "CreateBridgeRequest", "IssuedBridge")) {
+            TYPES.put(c, MAP);
+        }
     }
+
+    /**
+     * 2.4.0 fixtures of older schemas with fields the DTOs do not have yet (AND-010, AND-011). Until
+     * then the app must read them and ignore what it does not know, as a 2.3.0 app does.
+     */
+    private static final Set<String> AHEAD_OF_APP = Set.of(
+            "SetupStatus.hosted.json", "SignupRequest.email.json", "User.pending_email.json",
+            "GoogleTokenRequest.signup.json", "Network.viewers.json", "MyNetwork.viewers.json",
+            "NetworkMember.viewer.json", "UpdateNetworkRequest.viewers.json",
+            "UpdateNetworkMemberRequest.viewer.json", "EventRecord.viewer.json", "CommandRecord.viewer.json");
 
     static Stream<Path> validFixtures() throws IOException, URISyntaxException {
         URL dir = ContractFixturesTest.class.getClassLoader().getResource("valid");
@@ -177,7 +194,15 @@ class ContractFixturesTest {
         Type type = TYPES.get(schemaId(file));
         Object dto = Json.gson().fromJson(json, type);
         JsonElement back = Json.gson().toJsonTree(dto);
-        assertThat(jsonEquals(original, back)).as("%s\n original: %s\n back:     %s", file.getFileName(), original, back).isTrue();
+        if (AHEAD_OF_APP.contains(file.getFileName().toString())) {
+            // Everything the DTO keeps is unchanged; only unknown members may be missing.
+            var sent = original.getAsJsonObject();
+            var kept = back.getAsJsonObject();
+            assertThat(kept.keySet()).isSubsetOf(sent.keySet());
+            for (String k : kept.keySet()) assertThat(jsonEquals(sent.get(k), kept.get(k))).as("%s.%s", file.getFileName(), k).isTrue();
+        } else {
+            assertThat(jsonEquals(original, back)).as("%s\n original: %s\n back:     %s", file.getFileName(), original, back).isTrue();
+        }
 
         if (dto instanceof ServerMessage msg) {
             Class<?> payload = ServerMessage.payloadClass(msg.type);

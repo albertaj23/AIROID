@@ -11,6 +11,9 @@
     },
     "clientType": {
       "$ref": "./ClientType.json"
+    },
+    "email": {
+      "$ref": "./Email.json"
     }
   },
   "required": [

@@ -27,6 +27,7 @@ describe('database migrations (SRS §7)', () => {
       'access_codes',
       'account_events',
       'account_tokens',
+      'bridges',
       'commands',
       'device_capabilities',
       'device_events',

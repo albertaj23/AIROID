@@ -1,4 +1,8 @@
-/** Web Google sign-in helpers (ADR-0014): a top-level redirect, only from a loopback origin. */
+/**
+ * Web Google sign-in helpers (ADR-0014): a top-level redirect, from a loopback origin, or from
+ * any address of a hosted hub (ADR-0019).
+ */
+import type { SetupStatus } from '@nexus/contracts';
 
 /** Where the page is served from. An object so tests can stand in another host or catch a redirect. */
 export const pageOrigin = {
@@ -15,6 +19,11 @@ export function canStartGoogle(): boolean {
 /** Linking needs the signed-in session cookie, which only http://localhost keeps across the trip. */
 export function canLinkGoogle(): boolean {
   return pageOrigin.hostname() === 'localhost';
+}
+
+/** Whether "Continue with Google" leads anywhere from this address. */
+export function offersGoogle(setup: SetupStatus | undefined): boolean {
+  return setup?.google?.web === true && (setup.hosted === true || canStartGoogle());
 }
 
 export function localhostUrl(): string {
@@ -36,6 +45,10 @@ const ERRORS: Record<string, string> = {
   already_linked: 'That Google account is already linked to another account.',
   signed_out: 'Your session ended before Google could be linked. Sign in and try again.',
   failed: 'Google sign-in did not work. Please try again.',
+  email_in_use:
+    'That email already has an account here. Sign in, then link Google on your account page.',
+  signup_closed: 'This hub is not taking new sign-ups. Ask its admin for an invitation.',
+  expired: 'That took too long. Press “Continue with Google” to start again.',
 };
 
 /** The text for a `google_error` query value. Unknown values never show the raw value. */

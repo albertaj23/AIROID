@@ -24,12 +24,14 @@ export const MIGRATIONS_DIR = path.resolve(
   'migrations',
 );
 
-/** Migrations that move data: an existing database is copied before the first of them runs. */
-const BACKUP_BEFORE = ['0008_networks'];
+/** Upgrades worth a copy, in journal order. */
+const BACKUP_BEFORE = ['0008_networks', '0009_online'];
 
 /**
- * Copies the database to `nexus.db.before-0008` (mode 0600) when a data-moving migration is about
- * to run on an existing one. An earlier copy is never overwritten.
+ * Copies an existing database (mode 0600) before a listed migration runs on it. One copy per
+ * upgrade, named after the first listed migration that is due: `nexus.db.before-0009` from 0008,
+ * `nexus.db.before-0008` from anything older (that copy is from before both). An earlier copy is
+ * never overwritten.
  */
 function backupIfUpgrading(sqlite: Database.Database, file: string): string | undefined {
   const applied = sqlite
@@ -54,6 +56,17 @@ function backupIfUpgrading(sqlite: Database.Database, file: string): string | un
   return target;
 }
 
+/** A database from before the hub set its umask may be readable by others (F-7). */
+function makePrivate(file: string): void {
+  if (process.platform === 'win32') return;
+  for (const name of [file, `${file}-wal`, `${file}-shm`])
+    try {
+      if (fs.statSync(name).mode & 0o077) fs.chmodSync(name, 0o600);
+    } catch {
+      /* not there, or not ours to change */
+    }
+}
+
 /**
  * Opens (creating if needed) the SQLite database and applies pending migrations.
  * Production and tests use this same path (EXECUTION_PLAN §7.2).
@@ -68,6 +81,7 @@ export function openDatabase(file: string): DatabaseHandle {
   const db = drizzle(sqlite, { schema });
   const backup = file === ':memory:' ? undefined : backupIfUpgrading(sqlite, file);
   migrate(db, { migrationsFolder: MIGRATIONS_DIR });
+  if (file !== ':memory:') makePrivate(file);
   return { db, sqlite, file, ...(backup ? { backup } : {}), close: () => sqlite.close() };
 }
 

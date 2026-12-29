@@ -22,6 +22,7 @@ const view = (r: Row): Network => ({
   id: r.id,
   name: r.name,
   approveJoins: r.approveJoins,
+  activityAccess: r.activityAccess,
   createdAt: r.createdAt,
   updatedAt: r.updatedAt,
 });
@@ -66,6 +67,7 @@ export function createNetworkRepository(db: NexusDb, tx: Tx): NetworkRepository 
           .set({
             ...(patch.name !== undefined ? { name: patch.name } : {}),
             ...(patch.approveJoins !== undefined ? { approveJoins: patch.approveJoins } : {}),
+            ...(patch.activityAccess !== undefined ? { activityAccess: patch.activityAccess } : {}),
             updatedAt: at,
           })
           .where(eq(networks.id, id))
@@ -111,7 +113,13 @@ export function createNetworkRepository(db: NexusDb, tx: Tx): NetworkRepository 
         const prev = member(input.networkId, input.userId);
         if (prev)
           db.update(networkMembers)
-            .set({ role: input.role, status: input.status })
+            .set({
+              role: input.role,
+              status: input.status,
+              ...(input.canSeeActivity !== undefined
+                ? { canSeeActivity: input.canSeeActivity }
+                : {}),
+            })
             .where(memberOf(input.networkId, input.userId))
             .run();
         else
@@ -122,6 +130,7 @@ export function createNetworkRepository(db: NexusDb, tx: Tx): NetworkRepository 
               role: input.role,
               status: input.status,
               joinedAt: input.at,
+              canSeeActivity: input.canSeeActivity ?? false,
             })
             .run();
         // Joined or asked to: from now on the account is never cleaned up as unused.

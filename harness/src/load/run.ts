@@ -31,6 +31,7 @@ import {
   DeviceListResponse,
   SESSION_COOKIE,
   SimulatorProfileList,
+  User,
   type SimulatorProfile,
 } from '@nexus/contracts';
 import { HubClient, HubError, type Credentials } from '../client.js';
@@ -68,7 +69,10 @@ import {
 import { lagSummary, seededRng, summarize } from './stats.js';
 
 const PROFILE_ORDER = ['light', 'plug', 'thermostat', 'sensor', 'speaker'];
-/** Sessions per style; logins are limited to 10/min per IP, so sockets share them. */
+/**
+ * Sessions per style; logins are limited to 10/min per IP, so sockets share them. Each is another
+ * account, with one web and one android session: an account may hold 10 live connections (F-2).
+ */
 const SESSIONS_PER_STYLE = 4;
 /** Event-loop delay sampling resolution (ms), same as hub-probe.ts. */
 const LAG_RESOLUTION_MS = 10;
@@ -109,11 +113,14 @@ async function main(cfg: LoadConfig): Promise<number> {
   const web: HubClient[] = [];
   const android: HubClient[] = [];
   for (let i = 0; i < SESSIONS_PER_STYLE; i++) {
+    const who = i === 0 ? creds : { ...creds, username: `${creds.username}-${i + 1}` };
+    // Admins of the same network, so that every client sees every device.
+    if (i > 0) await (android[0] as HubClient).post('/users', { ...who, role: 'admin' }, User);
     const w = new HubClient(h.url);
-    await w.login(creds, 'web');
+    await w.login(who, 'web');
     web.push(w);
     const a = new HubClient(h.url);
-    await a.login(creds, 'android');
+    await a.login(who, 'android');
     android.push(a);
   }
   const admin = android[0] as HubClient;

@@ -107,7 +107,7 @@ describe('sign-up', () => {
   it('[NFR-SEC-03] takes only a username, password and client type, with the usual rules', async () => {
     h = await startCodesHub();
     for (const body of [
-      { username: 'a', email: 'a@example.com' },
+      { username: 'a', email: 'not-an-address' },
       { username: 'a', role: 'admin' },
       { username: 'a b' },
       { username: 'x'.repeat(65) },
@@ -116,6 +116,14 @@ describe('sign-up', () => {
     ])
       expect((await signup(body)).status, JSON.stringify(body)).toBe(400);
     expect(h.hub.nexus.deps.repos.users.count()).toBe(1);
+  });
+
+  it('[ADR-0019] an email given at sign-up is not yet stored, so it blocks nobody', async () => {
+    h = await startCodesHub();
+    const res = await signup({ username: 'mailed', email: 'a@example.com' });
+    expect(res.status).toBe(200);
+    expect(h.hub.nexus.deps.repos.users.findByEmail('a@example.com')).toBeUndefined();
+    expect(h.hub.nexus.deps.repos.users.findByUsername('mailed')!.email).toBeUndefined();
   });
 
   it('[NFR-SEC-01] 409 before the hub has its first account', async () => {

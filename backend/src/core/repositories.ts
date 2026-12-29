@@ -18,6 +18,7 @@
  *    registration order.
  */
 import type {
+  ActivityAccess,
   AdapterConfig,
   AdapterType,
   Capability,
@@ -65,6 +66,8 @@ export interface NetworkMemberRecord {
   role: NetworkRole;
   status: NetworkMemberStatus;
   joinedAt: string;
+  /** The "People I choose" switch (ADR-0020). */
+  canSeeActivity: boolean;
 }
 export interface NetworkRepository {
   /** CONFLICT if the id exists. Network names need not be unique. */
@@ -74,7 +77,7 @@ export interface NetworkRepository {
   list(): Network[];
   update(
     id: string,
-    patch: { name?: string; approveJoins?: boolean },
+    patch: { name?: string; approveJoins?: boolean; activityAccess?: ActivityAccess },
     at: string,
   ): Network | undefined;
   /**
@@ -97,6 +100,8 @@ export interface NetworkRepository {
     role: NetworkRole;
     status: NetworkMemberStatus;
     at: string;
+    /** Left out: unchanged, false for a new member. */
+    canSeeActivity?: boolean;
   }): NetworkMemberRecord;
   /** Also takes them out of that network's user groups. False if they were not a member. */
   removeMember(networkId: string, userId: string): boolean;
@@ -220,6 +225,10 @@ export interface CommandCompletion {
   resultVersion?: number;
   completedAt: string;
 }
+/**
+ * A command's or event's `actor` is stored as the account id alone. It is returned with the
+ * account's current username, and left out once the account is gone (the id is kept).
+ */
 export interface CommandRepository {
   create(record: CommandRecord): void;
   /** Undefined if unknown. Completing an already-completed command overwrites nothing and returns it unchanged. */
@@ -340,6 +349,8 @@ export interface UserRepository {
   }): UserRecord;
   findByEmail(email: string): UserRecord | undefined;
   setStatus(id: string, status: UserStatus): UserRecord | undefined;
+  /** Not unique: another account may hold or wait for the same address. Undefined clears it. */
+  setPendingEmail(id: string, email: string | undefined): UserRecord | undefined;
   /** Throws CONFLICT if another account has it. */
   setEmail(id: string, email: string): UserRecord | undefined;
   get(id: string): UserRecord | undefined;
@@ -347,6 +358,8 @@ export interface UserRepository {
   /** Oldest first. */
   list(): UserRecord[];
   setPasswordHash(id: string, passwordHash: string): boolean;
+  /** Moves `unusedExpiresAt`; does nothing for an account that has none. */
+  extendUnused(id: string, expiresAt: string): void;
   setRole(id: string, role: Role): UserRecord | undefined;
   /** Also removes the user's sessions, links, tokens and Google identity. False if unknown. */
   delete(id: string): boolean;
@@ -379,7 +392,7 @@ export interface SessionRepository {
 }
 
 // ---------- account links, Google identities, account events (ADR-0014) ----------
-export type AccountTokenKind = 'invite' | 'reset';
+export type AccountTokenKind = 'invite' | 'reset' | 'verify';
 export interface AccountTokenRecord {
   tokenHash: string;
   userId: string;
@@ -388,6 +401,8 @@ export interface AccountTokenRecord {
   expiresAt: string;
   usedAt?: string;
   delivery: MailDelivery;
+  /** The address a `verify` link confirms. */
+  email?: string;
 }
 export interface AccountTokenRepository {
   /** Removes the user's earlier tokens of the same kind, so only the newest link works. */
@@ -398,7 +413,7 @@ export interface AccountTokenRepository {
   /** False if unknown or already used. */
   markUsed(tokenHash: string, at: string): boolean;
   setDelivery(tokenHash: string, delivery: MailDelivery): void;
-  /** Both kinds unless one is given. */
+  /** Every kind unless one is given. */
   deleteForUser(userId: string, kind?: AccountTokenKind): void;
 }
 export interface GoogleIdentityRecord {
@@ -410,8 +425,11 @@ export interface GoogleIdentityRecord {
 export interface GoogleIdentityRepository {
   findBySub(sub: string): GoogleIdentityRecord | undefined;
   findByUser(userId: string): GoogleIdentityRecord | undefined;
-  /** Throws CONFLICT if the sub or the account is already linked. */
-  link(identity: GoogleIdentityRecord): void;
+  /**
+   * Throws CONFLICT if the sub or the account is already linked. Ends `unusedExpiresAt`, except
+   * for the account that sign-up with Google just made (`keepUnused`).
+   */
+  link(identity: GoogleIdentityRecord, opts?: { keepUnused?: boolean }): void;
   unlink(userId: string): boolean;
 }
 export interface AccountEventRepository {

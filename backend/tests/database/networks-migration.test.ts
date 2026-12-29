@@ -258,7 +258,13 @@ describe('migration 0008: networks (N9)', () => {
     const after = counts(h.sqlite);
     console.warn(`0008 upgrade rows before ${JSON.stringify(before)}`);
     console.warn(`0008 upgrade rows after  ${JSON.stringify(after)}`);
-    expect(after).toEqual({ ...before, access_codes: 0, networks: 1, network_members: 9 });
+    expect(after).toEqual({
+      ...before,
+      access_codes: 0,
+      bridges: 0,
+      networks: 1,
+      network_members: 9,
+    });
     expect(h.sqlite.pragma('foreign_key_check')).toEqual([]);
     for (const t of [
       'devices',

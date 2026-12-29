@@ -6,9 +6,9 @@ import {
   generateToken,
   hashPassword,
   hashToken,
-  passwordProblem,
   verifyPassword,
 } from '../../../src/modules/auth/crypto.js';
+import { passwordProblem } from '../../../src/modules/auth/passwords.js';
 import { originMatchesHost } from '../../../src/modules/auth/origin.js';
 import {
   SESSION_TTL_MS,
@@ -40,7 +40,7 @@ describe('password hashing (NFR-SEC-02)', () => {
   });
   it('[NFR-SEC-02] enforces the password length policy', () => {
     expect(passwordProblem('x'.repeat(MIN_PASSWORD_LENGTH - 1))).toMatch(/at least 10/);
-    expect(passwordProblem('x'.repeat(MIN_PASSWORD_LENGTH))).toBeNull();
+    expect(passwordProblem('kv7#qTz!mW'.slice(0, MIN_PASSWORD_LENGTH))).toBeNull();
     expect(passwordProblem('x'.repeat(257))).toMatch(/at most 256/);
   });
 });

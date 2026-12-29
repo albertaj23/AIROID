@@ -18,6 +18,9 @@
     "email": {
       "$ref": "./Email.json"
     },
+    "pendingEmail": {
+      "$ref": "./Email.json"
+    },
     "invitation": {
       "$ref": "./AccountLink.json"
     },

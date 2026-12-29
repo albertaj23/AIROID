@@ -1,6 +1,8 @@
 # ADR-0006 — Network binding and transport security for the MVP
 **Status:** Accepted (H1, 2026-12-23)
 
+> **Superseded in part by [ADR-0018](ADR-0018-hosting-and-tls.md) (Wave 8).** For the online hub, plain HTTP and "reverse proxies are unsupported" no longer apply: it is reached over HTTPS through the host's proxy. The Mac hub behaves as written here.
+
 ## Decision
 - Default bind `127.0.0.1:3000`. `NEXUS_LAN=1` binds `0.0.0.0`, logs every LAN URL, and turns on mDNS `_nexus._tcp`.
 - The MVP uses plain HTTP/WS on the LAN. The Android `network_security_config` permits cleartext, because hub IPs are arbitrary private addresses.

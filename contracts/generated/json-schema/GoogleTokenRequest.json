@@ -8,6 +8,15 @@
     },
     "clientType": {
       "$ref": "./ClientType.json"
+    },
+    "nonce": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 256
+    },
+    "offerSignup": {
+      "type": "boolean",
+      "const": true
     }
   },
   "required": [

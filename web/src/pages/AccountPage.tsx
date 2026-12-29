@@ -2,6 +2,8 @@ import type { SessionSummary } from '@nexus/contracts';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { useAuth, useServices } from '../app/hooks';
+import { DeleteAccount } from '../components/accounts/DeleteAccount';
+import { EmailRow } from '../components/accounts/EmailRow';
 import { GooglePanel } from '../components/accounts/GooglePanel';
 import { queryKeys } from '../app/services';
 import { PASSWORDS_DIFFER, PasswordFields } from '../components/PasswordFields';
@@ -232,12 +234,7 @@ export function AccountPage() {
             <dt>Username</dt>
             <dd>{user.username}</dd>
           </div>
-          {user.email && (
-            <div>
-              <dt>Email</dt>
-              <dd>{user.email}</dd>
-            </div>
-          )}
+          <EmailRow user={user} />
           <div>
             <dt>Role</dt>
             <dd>{ROLE_TEXT[user.role]}</dd>
@@ -249,13 +246,16 @@ export function AccountPage() {
           <ChangePasswordForm />
           <GooglePanel />
         </div>
-        <Sessions
-          footer={
-            <button type="button" className="btn-danger" onClick={() => void auth.logout()}>
-              Sign out of this browser
-            </button>
-          }
-        />
+        <div className="stack">
+          <Sessions
+            footer={
+              <button type="button" className="btn-danger" onClick={() => void auth.logout()}>
+                Sign out of this browser
+              </button>
+            }
+          />
+          <DeleteAccount />
+        </div>
       </div>
     </section>
   );

@@ -1,10 +1,13 @@
 /**
  * ADR-0014 and ADR-0016 black-box: the SMTP password, the Google client secret, the join/reset link
  * tokens and the hub and join codes never reach the production hub's log or its API responses, also
- * while mail is failing.
+ * while mail is failing. ADR-0019 adds verification and self-service reset links, email addresses
+ * and the passwords sent while verifying, resetting and deleting an account.
  */
 import '../../src/net-guard.setup.js';
 import { randomBytes } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import WebSocket from 'ws';
 import {
@@ -44,10 +47,12 @@ const secrets: Secret[] = [
 let hubs: SecurityHub[] = [];
 let smtp: SecurityHub;
 let manual: SecurityHub;
+let mailed: SecurityHub;
 beforeAll(async () => {
   smtp = await startSecurityHub(env);
   manual = await startSecurityHub({ ...env, NEXUS_MAIL_TRANSPORT: 'none' });
-  hubs = [smtp, manual];
+  mailed = await startSecurityHub({ ...env, NEXUS_MAIL_TRANSPORT: 'file' });
+  hubs = [smtp, manual, mailed];
 }, 240_000);
 afterAll(async () => {
   const violations = hubs.flatMap((h) => h.hub.netViolations());
@@ -212,5 +217,91 @@ describe('account secrets (NFR-SEC-02)', () => {
     expect(findSecrets('responses', later.join('\n'), codes)).toEqual([]);
     expect(findSecrets('socket', frames.join('\n'), codes)).toEqual([]);
     expect(frames.length).toBeGreaterThan(1);
+  });
+
+  it('[NFR-SEC-02] verify and reset tokens, addresses and passwords stay out of logs, events and errors', async () => {
+    const email = `p-${randomBytes(6).toString('hex')}@example.com`;
+    const password = randomBytes(12).toString('base64url');
+    const next = randomBytes(12).toString('base64url');
+    const wrong = randomBytes(12).toString('base64url');
+    const outbox = path.join(mailed.dataDir, 'outbox');
+    const seen = new Set<string>();
+    /** The token of the next mail that carries a link of this kind. */
+    const token = async (kind: 'verify' | 'reset') => {
+      let found: string | undefined;
+      await expect
+        .poll(
+          () => {
+            for (const n of fs.existsSync(outbox) ? fs.readdirSync(outbox) : []) {
+              if (seen.has(n)) continue;
+              const raw = fs.readFileSync(path.join(outbox, n), 'utf8').replace(/=\r?\n/g, '');
+              const m = new RegExp(`/${kind}/([A-Za-z0-9_-]{43})`).exec(raw);
+              if (!m) continue;
+              seen.add(n);
+              found = m[1];
+            }
+            return found;
+          },
+          { timeout: 10_000 },
+        )
+        .toBeTruthy();
+      return found!;
+    };
+    const errors: string[] = [];
+    const api = async (
+      method: string,
+      route: string,
+      status: number,
+      body?: unknown,
+      bearer?: string,
+    ) => {
+      const r = await call(mailed, method, `${API_PREFIX}${route}`, bearer, body);
+      expect(r.status, `${method} ${route} ${r.text}`).toBe(status);
+      if (status >= 400) errors.push(r.seen);
+      return r;
+    };
+
+    const signup = await api('POST', '/auth/signup', 200, {
+      username: 'pooja',
+      password,
+      email,
+      clientType: 'android',
+    });
+    const me = LoginResponse.parse(JSON.parse(signup.text)).token!;
+    const verifyToken = await token('verify');
+    await call(mailed, 'GET', `/verify/${verifyToken}`);
+    await api('POST', '/auth/email', 403, { email, currentPassword: wrong }, me);
+    await api('POST', '/auth/email', 400, { email, currentPassword: password, extra: 1 }, me);
+    await api('POST', '/auth/email/verify', 204, { token: verifyToken });
+    await api('POST', '/auth/email/verify', 410, { token: verifyToken });
+    await api('POST', '/auth/forgot', 202, { identifier: email });
+    const resetToken = await token('reset');
+    await call(mailed, 'GET', `/reset/${resetToken}`);
+    await api('POST', '/auth/reset', 400, { token: resetToken, password: `pooja-${next}` });
+    await api('POST', '/auth/reset', 204, { token: resetToken, password: next });
+    await api('POST', '/auth/reset', 410, { token: resetToken, password: next });
+    const again = await api('POST', '/auth/login', 200, {
+      username: 'pooja',
+      password: next,
+      clientType: 'android',
+    });
+    const session = LoginResponse.parse(JSON.parse(again.text)).token!;
+    await api('DELETE', '/auth/me', 403, { currentPassword: wrong }, session);
+    await api('DELETE', '/auth/me', 204, { currentPassword: next }, session);
+    const owner = await mailed.login('android');
+    const events = await call(mailed, 'GET', `${API_PREFIX}/account-events`, owner);
+    await mailed.flushLogs();
+    expect(mailed.hub.logs()).toContain('/verify/[redacted]');
+    const used: Secret[] = [
+      ...tokenSecrets('verify token', verifyToken),
+      ...tokenSecrets('reset token', resetToken),
+      { label: 'password', value: password },
+      { label: 'new password', value: next },
+      { label: 'wrong password', value: wrong },
+      { label: 'address', value: email },
+    ];
+    expect(findSecrets('log', mailed.hub.logs(), used)).toEqual([]);
+    expect(findSecrets('events', events.text, used)).toEqual([]);
+    expect(findSecrets('errors', errors.join('\n'), used)).toEqual([]);
   });
 });

@@ -517,8 +517,8 @@ describe('protocol errors and limits', () => {
         at: '2026-12-23T10:00:00.000Z',
       });
       sent++;
-      // Let the healthy client's socket drain between bursts.
-      if (sent % 4 === 0) await new Promise((r) => setImmediate(r));
+      // Let the healthy client's socket drain between bursts, which stay under the buffer limit.
+      if (sent % 2 === 0) await new Promise((r) => setImmediate(r));
     }
     expect(hub.ws.stats().connections).toBe(1);
     slow.ws.resume();

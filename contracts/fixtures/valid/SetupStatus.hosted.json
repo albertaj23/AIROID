@@ -1,0 +1,8 @@
+{
+  "needsSetup": false,
+  "codeRequired": false,
+  "signupOpen": true,
+  "recovery": true,
+  "emailRequired": true,
+  "hosted": true
+}

@@ -220,14 +220,14 @@
   margin: calc(var(--s-2) * -1) 0 var(--s-3);
 }
 .auth-scene__card:empty {
-  min-height: 21.75rem;
+  min-height: 26.05rem;
 }
 /* Waiting for the session or a page chunk: as tall as the sign-in card, so nothing jumps. */
 .auth-scene__wait,
 .auth-scene__card > .skeleton-page {
   display: grid;
   align-content: center;
-  min-height: 21.75rem;
+  min-height: 26.05rem;
   padding: var(--s-6) var(--s-5);
   text-align: center;
 }
@@ -329,4 +329,44 @@
   .sketch__floor {
     stroke: CanvasText;
   }
+}
+
+/* Accounts (WEB-011). */
+.auth-scene .login .auth-forgot {
+  margin: calc(var(--s-2) * -1) 0 var(--s-2);
+  text-align: right;
+}
+.auth-scene .login .auth-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin: var(--s-4) 0 0;
+  text-align: center;
+}
+.auth-scene .login .auth-privacy,
+.auth-scene .login > p.auth-privacy:last-child {
+  margin: var(--s-3) 0 0;
+  text-align: center;
+}
+.auth-scene .login .auth-privacy a {
+  color: var(--text-muted);
+}
+.auth-scene .login .auth-google-email {
+  overflow-wrap: anywhere;
+}
+.auth-scene .login .auth-extra {
+  margin-bottom: var(--s-3);
+}
+.auth-scene .login .auth-extra summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+.auth-scene .login > .btn-primary {
+  width: 100%;
+}
+/* A closing line keeps its distance from the button above it. */
+.auth-scene .login :is(.auth-google, .btn-primary, form) + p:not(.auth-or) {
+  margin-top: var(--s-4);
+  text-align: center;
 }

@@ -32,3 +32,15 @@ export const WELCOME_COPY: SceneCopy = {
   headline: 'Which door?',
   line: 'Join a network someone made, or start your own.',
 };
+export const FORGOT_COPY: SceneCopy = {
+  headline: 'Locked out?',
+  line: 'A link by email lets you back in.',
+};
+export const GOOGLE_COPY: SceneCopy = {
+  headline: 'Nearly in.',
+  line: 'Pick the name you will go by here.',
+};
+export const VERIFY_COPY: SceneCopy = {
+  headline: 'One last step.',
+  line: 'Confirm the address and you are set.',
+};

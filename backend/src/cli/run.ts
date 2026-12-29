@@ -16,9 +16,15 @@ import { isNexusError } from '../core/errors.js';
 import { ulidIdGen } from '../core/ids.js';
 import { databaseFile, openDatabase } from '../database/connection.js';
 import { createSqliteRepositories } from '../database/repositories/index.js';
+import { createMailer, mailSettings, passwordChangedMail } from '../modules/mail/index.js';
 import { createAccessCodes } from '../modules/tenancy/codes.js';
 import { joinHome } from '../modules/tenancy/home.js';
-import { hashPassword, passwordProblem } from '../modules/auth/index.js';
+import {
+  hashPassword,
+  passwordProblem,
+  setPassword,
+  type PasswordOwner,
+} from '../modules/auth/index.js';
 import { usernameTaken } from '../modules/auth/usernames.js';
 import { loadConfig } from '../server/config.js';
 import { CliError, readPassword, type PasswordInput } from './password.js';
@@ -50,11 +56,40 @@ function username(values: { username?: string | undefined }): string {
   return u;
 }
 
-async function newPassword(io: CliIo, fromStdin: boolean): Promise<string> {
-  const pw = await readPassword(io, fromStdin);
-  const problem = passwordProblem(pw);
+function checkPassword(password: string, owner: PasswordOwner): void {
+  const problem = passwordProblem(password, owner);
   if (problem) throw new CliError(problem);
-  return pw;
+}
+
+/** The "password was changed" mail, if the hub can send it. One try; a failure changes nothing. */
+async function notifyPasswordChanged(
+  io: CliIo,
+  dataDir: string,
+  user: { username: string; email?: string },
+): Promise<void> {
+  if (!user.email) return;
+  try {
+    const mailer = createMailer(mailSettings(io.env), {
+      dataDir,
+      log: silentLogger,
+      clock: systemClock,
+      retryDelaysMs: [],
+    });
+    if (mailer.transport === 'none') return;
+    const hubUrl =
+      io.env.NEXUS_PUBLIC_URL?.trim().replace(/\/+$/, '') ||
+      `http://localhost:${loadConfig(io.env).port}`;
+    let sent = false;
+    mailer.send(
+      passwordChangedMail({ to: user.email, name: user.username, hubUrl }),
+      (ok) => (sent = ok),
+    );
+    await mailer.idle();
+    mailer.close();
+    if (!sent) io.stderr.write('The notice email could not be sent\n');
+  } catch (err) {
+    io.stderr.write(`The notice email could not be sent: ${(err as Error).message}\n`);
+  }
 }
 
 /** Runs one CLI command. Returns the process exit code; never calls process.exit. */
@@ -94,7 +129,8 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
     // Validate input before touching the database, so a typo never creates an empty data dir.
     const userCommand = command.startsWith('user:');
     const name = userCommand ? username(values) : '';
-    const password = userCommand ? await newPassword(io, values['password-stdin'] === true) : '';
+    const password = userCommand ? await readPassword(io, values['password-stdin'] === true) : '';
+    if (userCommand) checkPassword(password, { username: name });
     const config = loadConfig(io.env);
     handle = openDatabase(databaseFile(config.dataDir));
     if (handle.backup)
@@ -143,13 +179,14 @@ export async function runCli(argv: string[], io: CliIo): Promise<number> {
     }
     const user = repos.users.findByUsername(name);
     if (!user) throw new CliError(`No user named "${name}"`);
-    repos.users.setPasswordHash(user.id, await hashPassword(password));
-    // As changing a password does: links sent before must not outlive it (GAP-1).
-    repos.accountTokens.deleteForUser(user.id);
+    checkPassword(password, { username: user.username, email: user.email });
+    const passwordHash = await hashPassword(password);
+    repos.transaction(() => setPassword(repos, user.id, passwordHash));
     const signedOut = repos.sessions.revokeAllForUser(user.id, systemClock.nowIso());
     io.stdout.write(
       `Password updated for "${user.username}"; ${signedOut} session(s) signed out\n`,
     );
+    await notifyPasswordChanged(io, config.dataDir, user);
     return 0;
   } catch (err) {
     if (err instanceof CliError) {

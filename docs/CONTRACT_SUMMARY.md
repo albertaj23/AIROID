@@ -93,3 +93,14 @@ Devices, groups, user groups and history belong to a network, and admin is a rol
 ## Since then: sign-up and codes (contract 2.3.0, additive)
 
 Anyone who can reach the hub may sign up (`POST /auth/signup`, off with `NEXUS_SIGNUP=off`). A hub code lets an account create a network; a join code lets it join one. `SetupStatus` gains `signupOpen`, creating a network takes `hubCode` and returns `joinCode`. See [API_GUIDE.md](API_GUIDE.md) and ADR-0016.
+
+## Since then: the online hub (contract 2.4.0, additive)
+
+A 2.3.0 client keeps working: every new request field and response field is optional, and Google sign-in offers sign-up only to a client that sends `offerSignup`.
+
+- **Accounts:** `POST /auth/forgot`, `/auth/email`, `/auth/email/resend`, `/auth/email/verify`, `DELETE /auth/me`, optional `email` at sign-up, `pendingEmail`, `SetupStatus.recovery`, `emailRequired`, `hosted`.
+- **Google:** `POST /auth/google/nonce`, `/auth/google/signup/info`, `/auth/google/signup`; `/auth/google/token` may answer `{signup}`.
+- **Activity:** `activityAccess` on a network, `canSeeActivity` per member, `actor` on events and commands.
+- **Home bridges:** `GET/POST /networks/:id/bridges`, `DELETE …/:bridgeId`.
+
+These are declared now and built by later cards. Until then each new route, and the two activity switches, answer 409 `CONFLICT` "This is not available on this hub yet". See ADR-0018 to ADR-0020.

@@ -172,9 +172,13 @@ describe('route table', () => {
         .sort(),
     ).toEqual([
       'completeGoogleSignIn',
+      'completeGoogleSignup',
       'completeJoin',
       'completePasswordReset',
       'completeSetup',
+      'createGoogleNonce',
+      'forgotPassword',
+      'getGoogleSignup',
       'getHealth',
       'getJoinInfo',
       'getPasswordReset',
@@ -183,6 +187,7 @@ describe('route table', () => {
       'login',
       'signup',
       'startGoogleSignIn',
+      'verifyEmail',
     ]);
   });
   it('[ADR-0008][ADR-0015] account and hub management is for the hub owner and documents 403', () => {
@@ -249,6 +254,10 @@ describe('route table', () => {
         'getJoinCode',
         'createJoinCode',
         'revokeJoinCode',
+        // home bridges (2.4.0)
+        'listBridges',
+        'createBridge',
+        'revokeBridge',
       ].sort(),
     );
     for (const r of ROUTES.filter((x) => x.manage)) {

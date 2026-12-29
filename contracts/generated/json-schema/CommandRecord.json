@@ -9,6 +9,9 @@
     "deviceId": {
       "$ref": "./DeviceId.json"
     },
+    "actor": {
+      "$ref": "./Actor.json"
+    },
     "request": {
       "$ref": "./CommandRequest.json"
     },

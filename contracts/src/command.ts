@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { CapabilityName } from './capability.js';
-import { CommandId, DeviceId, PageQuery, ScalarValue, Timestamp } from './common.js';
+import { Actor, CommandId, DeviceId, PageQuery, ScalarValue, Timestamp } from './common.js';
 import { ErrorBody } from './error.js';
 import { named } from './registry.js';
 
@@ -52,6 +52,8 @@ export const CommandRecord = named(
   z.object({
     id: CommandId,
     deviceId: DeviceId,
+    /** Who sent it (2.4.0); absent for older commands. */
+    actor: Actor.optional(),
     /** The command as submitted, without `idempotencyKey` (that is the top-level field below). */
     request: CommandRequest,
     /** Present when the submission carried one (CCR-REV-001). */

@@ -439,7 +439,7 @@ describe('Google sign-in: ID tokens', () => {
     expect(disabled.statusCode).toBe(403);
   });
 
-  it('[NFR-SEC-01] no sign-up through Google, not even with an active account’s email', async () => {
+  it('[NFR-SEC-01] without offerSignup, no sign-up through Google, not even with an account’s email', async () => {
     const s = await hub();
     await s.member('sam');
     for (const email of ['stranger@example.com', 'sam@example.com']) {
@@ -630,7 +630,8 @@ describe('Google sign-in: web redirect flow', () => {
     expect(await location({ ...back, code: 'wrong' }, flow.cookie)).toBe(
       '/login?google_error=failed',
     );
-    expect(await location(back, flow.cookie)).toBe('/login?google_error=not_invited');
+    // ADR-0019: an unknown account is offered sign-up here (still no session)
+    expect(await location(back, flow.cookie)).toBe('/signup/google');
     // an ID token for another flow (wrong nonce)
     const replay = await issuer.authorize(flow.url, { nonce: 'stale', email: 'x@example.com' });
     expect(await location(replay, flow.cookie)).toBe('/login?google_error=failed');

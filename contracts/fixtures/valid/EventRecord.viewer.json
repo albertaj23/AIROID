@@ -1,0 +1,15 @@
+{
+  "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0001",
+  "type": "command.succeeded",
+  "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+  "payload": {
+    "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+    "capability": "brightness",
+    "value": 80
+  },
+  "timestamp": "2026-12-23T10:15:41.123Z",
+  "actor": {
+    "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+    "username": "priya"
+  }
+}

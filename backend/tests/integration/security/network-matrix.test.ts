@@ -40,6 +40,7 @@ const UNKNOWN = {
   user: 'usr_01JF8Z3W5Q9V2K7M4N6P8R0009',
   command: 'cmd_01JF8Z3W5Q9V2K7M4N6P8R0009',
   candidate: 'cand_01JF8Z3W5Q9V2K7M4N6P8R0009',
+  bridge: 'brg_01JF8Z3W5Q9V2K7M4N6P8R0009',
 };
 type Kind = keyof typeof UNKNOWN;
 
@@ -59,6 +60,10 @@ const OWN_ACCOUNT = [
   'revokeOtherSessions',
   'linkGoogle',
   'unlinkGoogle',
+  // 2.4.0, the caller's own account (answered "not available" until BE-017).
+  'setEmail',
+  'resendEmailVerification',
+  'deleteAccount',
   'logout',
   'listSimulatorProfiles',
 ];
@@ -131,6 +136,9 @@ function targeted(s: Side): Record<string, { ids: Partial<Record<Kind, Kind>>; b
     getJoinCode: network,
     createJoinCode: { ...network, body: {} },
     revokeJoinCode: network,
+    listBridges: network,
+    createBridge: { ...network, body: { name: 'Taken over' } },
+    revokeBridge: { ids: { network: 'network', bridge: 'bridge' } },
     updateNetworkMember: {
       ids: { network: 'network', user: 'user' },
       body: { role: 'member' },
@@ -261,6 +269,9 @@ describe('two-network access matrix', () => {
       'getJoinCode',
       'createJoinCode',
       'revokeJoinCode',
+      'listBridges',
+      'createBridge',
+      'revokeBridge',
     ];
     for (const op of seen) {
       const res = await w.call(

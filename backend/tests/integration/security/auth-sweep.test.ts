@@ -75,16 +75,20 @@ const send = (hub: SecurityHub, r: RouteDef, method: string, headers: Record<str
   });
 
 describe('route table (NFR-SEC-05)', () => {
-  it('[NFR-SEC-05] only health, sign-in, setup, sign-up, join, reset and Google are public in the contract', () => {
+  it('[NFR-SEC-05] only health, sign-in, setup, sign-up, join, reset, email links and Google are public in the contract', () => {
     expect(
       publicRoutes()
         .map((r) => r.operationId)
         .sort(),
     ).toEqual([
       'completeGoogleSignIn',
+      'completeGoogleSignup',
       'completeJoin',
       'completePasswordReset',
       'completeSetup',
+      'createGoogleNonce',
+      'forgotPassword',
+      'getGoogleSignup',
       'getHealth',
       'getJoinInfo',
       'getPasswordReset',
@@ -93,8 +97,9 @@ describe('route table (NFR-SEC-05)', () => {
       'login',
       'signup',
       'startGoogleSignIn',
+      'verifyEmail',
     ]);
-    expect(PROTECTED.length).toBe(ROUTES.length - 12);
+    expect(PROTECTED.length).toBe(ROUTES.length - 17);
   });
 
   it('[NFR-SEC-05] the hub registers no API route outside the contract table (and the WS path)', async () => {

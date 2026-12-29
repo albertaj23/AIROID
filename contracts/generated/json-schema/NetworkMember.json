@@ -17,6 +17,9 @@
     },
     "joinedAt": {
       "$ref": "./Timestamp.json"
+    },
+    "canSeeActivity": {
+      "type": "boolean"
     }
   },
   "required": [

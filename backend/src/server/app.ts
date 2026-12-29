@@ -14,6 +14,7 @@ import type { Logger } from '../core/logger.js';
 import type { Repositories } from '../core/repositories.js';
 import { seededRng, systemRng, type Rng } from '../core/rng.js';
 import { databaseFile, openDatabase, type DatabaseHandle } from '../database/connection.js';
+import { createDailyCopy } from '../database/dailyCopy.js';
 import { createSqliteRepositories } from '../database/repositories/index.js';
 import { createAuthModule } from '../modules/auth/index.js';
 import { createCommandsModule } from '../modules/commands/index.js';
@@ -73,6 +74,7 @@ export async function createNexusApp(
   const app = await createHttpServer({
     logger: opts.logger ? { level: config.logLevel } : false,
     allowedHostNames: () => [machine, `${machine}.local`],
+    hosted: config.hosted,
   });
   const log = app.log as unknown as Logger;
 
@@ -214,11 +216,25 @@ export async function createNexusApp(
 
   // ---- public routes ----
   const startedAt = process.hrtime.bigint();
-  route(app, 'getHealth', async (): Promise<HealthResponse> => ({
-    status: 'ok',
-    version: SERVER_VERSION,
-    uptimeSeconds: Number(process.hrtime.bigint() - startedAt) / 1e9,
-  }));
+  route(app, 'getHealth', async (req, reply) => {
+    try {
+      repos.users.count(); // one cheap read: a hub without its database is not healthy
+    } catch (err) {
+      req.log.error({ err }, 'health check: the database did not answer');
+      const error = {
+        code: 'INTERNAL' as const,
+        message: 'The hub cannot read its database',
+        requestId: String(req.id),
+      };
+      return reply.code(503).send({ error });
+    }
+    const health: HealthResponse = {
+      status: 'ok',
+      version: SERVER_VERSION,
+      uptimeSeconds: Number(process.hrtime.bigint() - startedAt) / 1e9,
+    };
+    return health;
+  });
   for (const m of ordered) if (m.publicRoutes) await m.publicRoutes(app);
 
   // ---- authenticated scope (NFR-SEC-01) ----
@@ -264,6 +280,12 @@ export async function createNexusApp(
   // ---- lifecycle ----
   for (const m of ordered) await m.start?.();
   deps.bus.publish({ type: 'server.started', bootId, version: SERVER_VERSION, at: clock.nowIso() });
+  // The online hub's own copy of its database (WAVE8_PLAN §4.6).
+  const dailyCopy =
+    config.hosted && db
+      ? createDailyCopy({ sqlite: db.sqlite, file: db.file, clock, log })
+      : undefined;
+  dailyCopy?.start();
   app.addHook('onListen', async () => network.listening());
   app.addHook('onClose', async () => {
     for (const m of [...ordered].reverse()) {
@@ -273,6 +295,7 @@ export async function createNexusApp(
         log.error({ err, module: m.name }, 'module stop failed');
       }
     }
+    await dailyCopy?.stop();
     db?.close();
   });
 

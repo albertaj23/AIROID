@@ -71,6 +71,11 @@ export const User = named(
     role: Role,
     status: UserStatus,
     email: Email.optional(),
+    /**
+     * An address waiting for its verification link (2.4.0). Sent only to the person themself and
+     * to the hub owner.
+     */
+    pendingEmail: Email.optional(),
     /** For `invited` accounts in the admin routes: the outstanding invitation. */
     invitation: AccountLink.optional(),
     createdAt: Timestamp,
@@ -164,6 +169,12 @@ export const SetupStatus = named(
     google: GoogleConfig.optional(),
     /** True when POST /auth/signup would take a new account now. Sent by every hub from 2.3.0. */
     signupOpen: z.boolean().optional(),
+    /** True when a forgotten password can be reset by mail (2.4.0). */
+    recovery: z.boolean().optional(),
+    /** True when sign-up asks for an email address (2.4.0). */
+    emailRequired: z.boolean().optional(),
+    /** True for the online hub (2.4.0). */
+    hosted: z.boolean().optional(),
   }),
 );
 export type SetupStatus = z.infer<typeof SetupStatus>;
@@ -182,12 +193,17 @@ export const SetupRequest = named(
 export type SetupRequest = z.infer<typeof SetupRequest>;
 
 /**
- * POST /auth/signup (public, 2.3.0): a new account in no network. No email address: an unverified
- * one could block a real invitation, so only the hub owner can reset its password.
+ * POST /auth/signup (public, 2.3.0): a new account in no network. `email` (2.4.0) counts only once
+ * the person opens the verification link; until then it blocks nobody else from using it.
  */
 export const SignupRequest = named(
   'SignupRequest',
-  z.strictObject({ username: Username, password: NewPassword, clientType: ClientType }),
+  z.strictObject({
+    username: Username,
+    password: NewPassword,
+    clientType: ClientType,
+    email: Email.optional(),
+  }),
 );
 export type SignupRequest = z.infer<typeof SignupRequest>;
 
@@ -198,7 +214,7 @@ export const ChangePasswordRequest = named(
 );
 
 // ---- user management (admin, ADR-0008) ----
-export const MailTransport = named('MailTransport', z.enum(['smtp', 'file', 'none']));
+export const MailTransport = named('MailTransport', z.enum(['smtp', 'file', 'none', 'brevo']));
 export const MailStatus = named('MailStatus', z.object({ transport: MailTransport }));
 export const UserList = named(
   'UserList',
@@ -285,9 +301,94 @@ export type CompletePasswordResetRequest = z.infer<typeof CompletePasswordResetR
 // ---- Google sign-in (ADR-0014) ----
 export const GoogleTokenRequest = named(
   'GoogleTokenRequest',
-  z.strictObject({ idToken: IdToken, clientType: ClientType }),
+  z.strictObject({
+    idToken: IdToken,
+    clientType: ClientType,
+    /** The nonce from POST /auth/google/nonce that the ID token carries (2.4.0). */
+    nonce: z.string().min(16).max(256).optional(),
+    /**
+     * Sent by clients that can show "Choose your username" (2.4.0). Only then may an unknown
+     * account be answered with `{ signup }`; without it the answer stays 403.
+     */
+    offerSignup: z.literal(true).optional(),
+  }),
 );
 export type GoogleTokenRequest = z.infer<typeof GoogleTokenRequest>;
+/** POST /auth/google/nonce (public, 2.4.0): single use, to be put into the next ID token. */
+export const GoogleNonce = named(
+  'GoogleNonce',
+  z.object({ nonce: z.string().min(16).max(256), expiresAt: Timestamp }),
+);
+export type GoogleNonce = z.infer<typeof GoogleNonce>;
+
+/** A short-lived, sealed proof that Google vouched for this person (2.4.0). */
+const SignupTicket = z.string().min(20).max(4096);
+export const GoogleSignupOffer = named(
+  'GoogleSignupOffer',
+  z.object({
+    /** For Android. The web's ticket stays in an httpOnly cookie. */
+    ticket: SignupTicket.optional(),
+    email: Email,
+    suggestedUsername: Username,
+    expiresAt: Timestamp,
+  }),
+);
+export type GoogleSignupOffer = z.infer<typeof GoogleSignupOffer>;
+export const GoogleSignupRequired = named(
+  'GoogleSignupRequired',
+  z.object({ signup: GoogleSignupOffer }),
+);
+export type GoogleSignupRequired = z.infer<typeof GoogleSignupRequired>;
+/** A session, or (only when `offerSignup` was sent) an offer to create the account. */
+export const GoogleSignInResponse = named(
+  'GoogleSignInResponse',
+  z.union([LoginResponse, GoogleSignupRequired]),
+);
+export type GoogleSignInResponse = z.infer<typeof GoogleSignInResponse>;
+/** POST /auth/google/signup/info (public, 2.4.0). The web sends `{}`: its ticket is a cookie. */
+export const GoogleSignupInfoRequest = named(
+  'GoogleSignupInfoRequest',
+  z.strictObject({ ticket: SignupTicket.optional() }),
+);
+export type GoogleSignupInfoRequest = z.infer<typeof GoogleSignupInfoRequest>;
+/** POST /auth/google/signup (public, 2.4.0): choose a username; a password is optional. */
+export const GoogleSignupRequest = named(
+  'GoogleSignupRequest',
+  z.strictObject({
+    ticket: SignupTicket.optional(),
+    username: Username,
+    password: NewPassword.optional(),
+    clientType: ClientType,
+  }),
+);
+export type GoogleSignupRequest = z.infer<typeof GoogleSignupRequest>;
+
+// ---- forgotten password, own email, deleting the account (2.4.0) ----
+/** An empty answer that says nothing about whether an account or address exists. */
+export const AcceptedResponse = named('AcceptedResponse', z.object({}));
+export type AcceptedResponse = z.infer<typeof AcceptedResponse>;
+/** POST /auth/forgot (public): a username or an email address. */
+export const ForgotPasswordRequest = named(
+  'ForgotPasswordRequest',
+  z.strictObject({ identifier: z.string().trim().min(1).max(254) }),
+);
+export type ForgotPasswordRequest = z.infer<typeof ForgotPasswordRequest>;
+/** POST /auth/email: add or change your own address. It counts once verified. */
+export const SetEmailRequest = named(
+  'SetEmailRequest',
+  z.strictObject({ email: Email, currentPassword: z.string().min(1).max(256).optional() }),
+);
+export type SetEmailRequest = z.infer<typeof SetEmailRequest>;
+/** DELETE /auth/me: the password, or a fresh Google ID token for an account without one. */
+export const DeleteAccountRequest = named(
+  'DeleteAccountRequest',
+  z.strictObject({
+    currentPassword: z.string().min(1).max(256).optional(),
+    idToken: IdToken.optional(),
+  }),
+);
+export type DeleteAccountRequest = z.infer<typeof DeleteAccountRequest>;
+
 /**
  * Android sends `idToken`; the web sends no token and then navigates to `authorizationUrl`.
  * `currentPassword` is required from 2.1.0 when the account has a password, so a stolen session
@@ -335,6 +436,8 @@ export const AccountEventType = named(
     'password.changed',
     'google.linked',
     'google.unlinked',
+    'account.email_verified',
+    'network.activity_access_changed',
   ]),
 );
 export type AccountEventType = z.infer<typeof AccountEventType>;

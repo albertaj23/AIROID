@@ -10,6 +10,8 @@ interface Props {
   label?: string;
   /** Shown under the first field. */
   hint?: string;
+  /** Both may be left empty (the password is an extra). */
+  optional?: boolean;
 }
 
 export const PASSWORDS_DIFFER = 'The two passwords are not the same.';
@@ -25,6 +27,7 @@ export function PasswordFields({
   onConfirm,
   label = 'Password',
   hint,
+  optional = false,
 }: Props) {
   const hintId = useId();
   const privacy1 = usePasswordPrivacy();
@@ -36,7 +39,7 @@ export function PasswordFields({
         <input
           type="password"
           autoComplete="new-password"
-          required
+          required={!optional}
           maxLength={256}
           value={password}
           aria-describedby={hint ? hintId : undefined}
@@ -54,7 +57,7 @@ export function PasswordFields({
         <input
           type="password"
           autoComplete="new-password"
-          required
+          required={!optional}
           maxLength={256}
           value={confirm}
           onChange={(e) => onConfirm(e.target.value)}

@@ -18,11 +18,21 @@ These rules come from ADR-0007, and every client relies on them:
 - **IDs** are ULIDs with a type prefix: `dev_`, `cmd_`, `evt_`, `grp_`, `usr_`, `ses_`, `cand_`, `boot_`, `net_`, `ugr_`, `acc_`. They sort in creation order.
 - **Host header.** The hub answers only when `Host` is an IP address, `localhost`, a `.local` (mDNS) name or the Mac's own name. Any other name gets `403 FORBIDDEN` "Host not allowed". This blocks DNS rebinding: a web page can't reach a hub on this Mac by re-pointing its own domain at 127.0.0.1. Use the IP address or the `.local` name; a custom DNS name or a reverse proxy is not supported.
 - **Headers on every response:** a strict `Content-Security-Policy` (same-origin scripts, styles and connections; `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cross-Origin-Opener-Policy: same-origin`. API responses also carry `Cache-Control: no-store`.
+- **The online hub** (`NEXUS_HOSTED=1`, ADR-0018) differs as follows:
+  - Only the public host is answered; `healthcheck.railway.app` and `localhost` for `GET`/`HEAD /health` alone. Anything else is `403`.
+  - Every response carries `Strict-Transport-Security: max-age=31536000`.
+  - The session cookie is `__Host-nexus_session` with `Secure`; the plain name is not accepted. The Google cookies are `Secure`.
+  - The Origin rule compares with `NEXUS_PUBLIC_URL`; `Host` and `X-Forwarded-*` are not used for it.
+  - Address limits count the proxy's `X-Real-IP` (IPv6 by /64); without a usable one, everyone shares one limit.
+  - `POST /auth/setup` needs `NEXUS_SETUP_CODE` even from loopback (`403` without the variable). 20 tries over all addresses, then a wait of up to a minute, on top of 10 a minute per address.
+  - `GET /auth/setup` sends `hosted: true` and `emailRequired: true`, and a posted Google ID token needs the hub's nonce.
+  - `POST /networks` and `POST /networks/join` need a verified email or a linked Google account (the hub owner does not): `409`, `details.reason` `email_unverified`, before any code is looked at.
+  - Google's redirect URI is `<NEXUS_PUBLIC_URL>/api/v1/auth/google/callback`.
 - **Never put a token in a URL.** Use the cookie or the `Authorization` header. Query strings are not written to the hub's log.
 
 ## Authentication
 
-Every endpoint needs a session except `GET /health`, `POST /auth/login`, the first-run setup (`GET`/`POST /auth/setup`), sign-up (`POST /auth/signup`), the join and password-reset link routes, and Google sign-in (see [API_SPECIFICATION.md](API_SPECIFICATION.md)). Without one you get `401 UNAUTHENTICATED`.
+Every endpoint needs a session except `GET /health`, `POST /auth/login`, the first-run setup (`GET`/`POST /auth/setup`), sign-up (`POST /auth/signup`), the join and password-reset link routes, and Google sign-in and sign-up (see [API_SPECIFICATION.md](API_SPECIFICATION.md)). Without one you get `401 UNAUTHENTICATED`.
 
 ### Sign in
 
@@ -63,6 +73,8 @@ Rules:
 
 - A wrong username or password gets `401` with the same message for both.
 - Login is limited to 10 attempts per minute per IP (`429 RATE_LIMITED`).
+- Each username also gets 10 failures in 15 minutes (capitals ignored, unknown names included). After that, attempts must wait 1 s, then 2 s, doubling up to 60 s (`429` with `retry-after`). A successful sign-in or a password reset clears it; open sessions are never affected.
+- At most 4 passwords are hashed at once; others wait, and when too many wait the answer is `429`.
 - Sessions last 30 days and slide: any authenticated request pushes the expiry 30 days out, at most once a minute. An open WebSocket does not extend a session.
 - `POST /auth/logout` ends the current session (`204`). `GET /auth/me` returns the user and session.
 
@@ -70,20 +82,57 @@ Rules:
 
 | Endpoint | Who | What |
 |---|---|---|
-| `GET /auth/setup` | anyone | `{ needsSetup, codeRequired, signupOpen }`: `needsSetup` while no account exists; `codeRequired` is true unless the caller is the hub's own Mac; `signupOpen` when `POST /auth/signup` would accept a new account |
-| `POST /auth/signup` | anyone | `{ username, password, clientType }` creates a member account and signs in (`LoginResponse`). No email. `409` with `details.reason` `setup_required`, `username_taken` or `account_limit`; `403` when the hub has sign-up off (`NEXUS_SIGNUP=off`). 10 attempts an hour per address |
+| `GET /auth/setup` | anyone | `{ needsSetup, codeRequired, signupOpen, recovery?, emailRequired? }`: `recovery` when the hub can send mail; `emailRequired` when sign-up needs an address; `needsSetup` while no account exists; `codeRequired` is true unless the caller is the hub's own Mac; `signupOpen` when `POST /auth/signup` would accept a new account |
+| `POST /auth/signup` | anyone | `{ username, password, clientType, email? }` creates a member account and signs in (`LoginResponse`). An `email` is kept as `user.pendingEmail` and gets a verification link. `409` with `details.reason` `setup_required`, `username_taken` or `account_limit`; `403` when the hub has sign-up off (`NEXUS_SIGNUP=off`). 10 attempts an hour per address |
 | `POST /auth/setup` | anyone, once | `{ username, password, clientType, setupCode? }` creates the first admin and signs in (`LoginResponse`). Wrong or missing code from another device: `403`. Already set up: `409`. Rate-limited like login |
 | `POST /auth/password` | you | `{ currentPassword, newPassword }` → `204`; your **other** sessions are signed out. Wrong current password: `403`. 10 a minute per address |
 | `GET /auth/sessions` | you | your active sessions, with `current: true` on this one |
 | `DELETE /auth/sessions/:id` | you | sign out one of your sessions (`204`; someone else's id is `404`) |
 | `POST /auth/sessions/revoke-others` | you | `{ revoked: n }` |
+| `DELETE /auth/me` | you | `{ currentPassword }`, or `{ idToken }` (a Google ID token under 5 minutes old) for an account without a password → `204`. `409` with `details.reason` `last_hub_owner`, `only_member` (delete the network first) or `last_network_admin` |
 | `GET /users`, `POST /users`, `PATCH /users/:id`, `DELETE /users/:id`, `POST /users/:id/password` | hub owner | list, create (`username`, `role`, plus `email` for an invitation or `password` for an active account), change role, delete (also their sessions), reset password (signs out all their sessions). The last admin can't be demoted or deleted, and you can't delete yourself: `409` |
 
 A member gets `403 FORBIDDEN` on every admin route (hub-owner routes and network-admin routes alike). The setup code looks like `ABCDE-12345`; case and the dash don't matter, and `I`/`L`/`O` are read as `1`/`1`/`0`. Every sign-out above closes that session's open WebSockets at once (close `4001`).
 - If both are sent, the `Authorization` header wins over the cookie. A malformed `Authorization` header gets `401`.
 - A password reset on the Mac revokes every session of that user.
 
-An account that signed itself up and never created or joined a network (nor asked to), has no Google link and is not the admin is removed after 7 days, with its sessions.
+An account that signed itself up and never created or joined a network (nor asked to), and is not the admin is removed after 7 days, with its sessions. This includes an account made by signing up with Google; linking Google to an account that already exists keeps it. On the online hub a password sign-up whose address is not confirmed is removed after 48 hours (as long as its link lasts); confirming the address starts the usual 7 days.
+
+A request whose headers or body are not complete after 30 seconds is given up on.
+
+### Sign-up with Google (ADR-0019)
+
+| Endpoint | Who | What |
+|---|---|---|
+| `POST /auth/google/nonce` | anyone | `{ nonce, expiresAt }`: put it in the next Google ID token. Single use, 10 minutes, kept in memory (a restart voids it). `409` without Google; 10 a minute per address |
+| `POST /auth/google/token` | anyone | `{ idToken, clientType, nonce?, offerSignup? }` signs in a linked account. An unknown one gets `403`, or with `offerSignup` `200 { signup: { ticket, email, suggestedUsername, expiresAt } }`; a web client gets the ticket only as a cookie, so `signup` has no `ticket` |
+| `POST /auth/google/signup/info` | anyone | `{ ticket? }` (the web sends `{}`) → `{ email, suggestedUsername, expiresAt }`. `410` when the ticket is missing, altered, expired or used |
+| `POST /auth/google/signup` | anyone | `{ ticket?, username, password?, clientType }` creates a member account with that verified email, links Google and signs in (`LoginResponse`). `web` uses only the cookie and needs a matching `Origin`; `android` only `ticket` |
+
+**The nonce.** An ID token that a client posts (sign-in, join, link, delete account) may carry a nonce. If it does, or the body has `nonce`, it must be one this hub issued, unexpired and unused, and the two must agree; it is used up once the token's signature has verified. A token without one is still accepted, for older apps.
+
+**Refusals.** Sign-up is offered and finished under the rules of `POST /auth/signup`: `403` when sign-up is off, `409` with `details.reason` `setup_required` or `account_limit`, and the same 10 attempts an hour per address. An email that already has an account is never linked or offered: `409`, `details.reason` `email_in_use` (an unverified `pendingEmail` does not count). `409` `username_taken` leaves the ticket usable. An address the hub cannot show (unusual characters) is `409` `email_unusable`. A disabled linked account stays `403`.
+
+Confirming an email address unlinks a linked Google account that has a different address (`google.unlinked`); an account without a password gets `409` instead.
+
+**Web redirect.** An unknown account comes back to `/signup/google` with the ticket in the `nexus_signup` cookie (`httpOnly`, `SameSite=Lax`, 10 minutes), never in the address. Problems come back to `/login?google_error=`: `email_in_use`, `signup_closed`, `expired` (the redirect took over 10 minutes) and the earlier reasons.
+
+The password is optional. With one, the person can also sign in with the username, on the web and on Android. Without one, "Forgot password?" sets one later, when the hub can send mail.
+
+### Passwords, email and recovery (ADR-0019)
+
+**Passwords** are 10 to 256 characters and are refused if they are in the common list (`backend/assets/`), contain the username or the part of the email before `@` (4 characters or more), contain "airoid" or "nexus", or are one repeated or sequential run. The answer is `400 VALIDATION_FAILED` with a plain-words `message` and `details.field`. This applies wherever a password is set, including the CLI; old passwords keep working.
+
+| Endpoint | Who | What |
+|---|---|---|
+| `POST /auth/email` | you | `{ email, currentPassword }` → `202`. The address waits in `pendingEmail` until verified; a verified address that it replaces is told. An account without a password gets `409`: set one with "Forgot password?" first |
+| `POST /auth/email/resend` | you | a new link (`202`); older ones stop working. Set, change and resend share 5 an hour per account, and 15 a day per client address together with sign-ups that give an address |
+| `POST /auth/email/verify` | anyone | `{ token }` → `204`. Links work once, for 48 hours. `410` when used, replaced or expired; `409` if another account verified the address first |
+| `POST /auth/forgot` | anyone | `{ identifier }` (username or verified email) → always `202 {}`, with the work done after the answer. 3 links an hour and 5 a day per account; 10 requests an hour and 20 a day per address (and 10 a minute). The link lasts 1 hour. Nothing is mailed to invited or disabled accounts |
+
+Sign-up and these routes never say that an address is taken: that address is told it already has an account. Those mails and verification links are limited to 3 per inbox per hour (further ones are dropped without saying so). An inbox ignores a `+tag`, and for `gmail.com` and `googlemail.com` also dots and which of the two is used. The 15 a day per client address is counted before anything is looked up, and answers `429` with `retry-after`. After every change or reset of a password a notice goes to the verified address, and the account's links and any address waiting to be confirmed stop working. Without mail, `forgot`, `email` and `resend` answer `409` with the reason.
+
+**Mail** (`NEXUS_MAIL_TRANSPORT`): `smtp`, `brevo` (Brevo's HTTPS API; needs `NEXUS_BREVO_API_KEY` and `NEXUS_MAIL_FROM`), `file` or `none`. At most `NEXUS_MAIL_DAILY_MAX` mails (default 100) in 24 hours; Each kind has its own part of that: 60% for verification and "already registered" mails, 30% for reset links asked for with `forgot`, and the rest (10 at the default) for invitations, notices and an admin's reset links. Past its part a mail is marked `failed` and recorded as `mail.failed`; other kinds are not affected. The count is kept in memory.
 
 ### Networks (contract 2.2.0, codes 2.3.0)
 
@@ -174,7 +223,7 @@ Every error has the same shape:
 | `DEVICE_OFFLINE` | 409 | Reserved. A command to an offline device returns `200` with a `failed` record instead (see below) |
 | `ADAPTER_TIMEOUT` | 504 | Reserved. A timeout returns `200` with a `timed_out` record instead |
 | `ADAPTER_ERROR` | 502 | Reserved. An adapter failure returns `200` with a `failed` record instead |
-| `RATE_LIMITED` | 429 | Too many logins, sign-ups, password changes or code attempts |
+| `RATE_LIMITED` | 429 | Too many logins, sign-ups, password changes, mail requests, code attempts or live connections, or the hub is busy hashing |
 | `INTERNAL` | 500 | A bug or a storage error. The hub logs the cause |
 
 `DEVICE_OFFLINE`, `ADAPTER_TIMEOUT` and `ADAPTER_ERROR` appear today only inside a `CommandRecord.error`, not as HTTP errors.
@@ -299,7 +348,8 @@ Full rules and examples: `backend/src/modules/events/README.md`.
 - `udp` (real devices) is told to network admins only.
 - `mdns` is true when `_nexus._tcp` is being advertised.
 - `bootId` changes on every hub start. It matches the WebSocket `bootId`.
-- `GET /api/v1/health` (public) returns `{status, version, uptimeSeconds}`.
+- `GET /api/v1/health` (public) returns `{status, version, uptimeSeconds}`. It reads the database, and answers `503` (code `INTERNAL`) when it cannot.
+- Online, `urls` is the public address only, and `lan` and `mdns` are `false`.
 
 ## WebSocket
 
@@ -310,7 +360,7 @@ Open `ws://<hub>/api/v1/ws` with the same credentials as REST:
 - web: the `nexus_session` cookie, plus a matching `Origin` (browsers send both);
 - Android and tools: `Authorization: Bearer <token>`. There are no tokens in the query string.
 
-The upgrade is refused before the socket opens: `401` without a valid session, `403` for an Origin mismatch. A plain `GET /api/v1/ws` without an upgrade gets `426` (or `401` without a session).
+The upgrade is refused before the socket opens: `401` without a valid session, `403` for an Origin mismatch, `429 RATE_LIMITED` when the account already has 10 open sockets (3 if it is in no network; a hub admin always has 10) or the hub has 300. Sockets still closing count. Upgrades that arrive together and go over are closed with 1013. In both cases try again later. A plain `GET /api/v1/ws` without an upgrade gets `426` (or `401` without a session).
 
 ### Envelope
 
@@ -394,7 +444,10 @@ Each group only moves forward, so duplicate or late messages never overwrite new
 | 1009 | An incoming frame was over 64 KiB (`NEXUS_WS_MAX_PAYLOAD_BYTES`) | Fix the client |
 | 4001 | The session was signed out, revoked or expired | Sign in again; don't loop |
 | 4002 | Protocol error: invalid JSON, not an object, invalid data or unknown keys for a known type, or a binary frame. A well-formed message of an **unknown** type is ignored | Fix the client |
-| 4008 | Slow consumer: the hub's send buffer for this socket went over 1 MiB | Reconnect and resync |
+| 4008 | Slow consumer: the hub's send buffer for this socket went over 256 KiB | Reconnect and resync |
+| 1013 | Too many live connections | Reconnect with backoff |
+
+A connection the hub closes is torn down after 2 seconds if the closing handshake has not finished.
 
 ## Simulator and discovery
 

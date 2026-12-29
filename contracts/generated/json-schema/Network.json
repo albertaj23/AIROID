@@ -19,6 +19,9 @@
     },
     "updatedAt": {
       "$ref": "./Timestamp.json"
+    },
+    "activityAccess": {
+      "$ref": "./ActivityAccess.json"
     }
   },
   "required": [

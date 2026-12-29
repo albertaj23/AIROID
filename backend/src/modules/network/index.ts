@@ -119,6 +119,8 @@ export function createNetworkModule(
   };
 
   const urls = (): string[] => {
+    // Online, the public address is the only way in: no interface is read.
+    if (config.hosted) return [config.hosted.publicUrl];
     if (!config.lan) return [`http://${loopbackHost(config.host)}:${port()}`];
     try {
       return lanUrls(interfaces(), port());

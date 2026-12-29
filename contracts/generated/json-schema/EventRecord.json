@@ -12,6 +12,9 @@
     "deviceId": {
       "$ref": "./DeviceId.json"
     },
+    "actor": {
+      "$ref": "./Actor.json"
+    },
     "payload": {
       "type": "object",
       "propertyNames": {

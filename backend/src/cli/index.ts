@@ -3,6 +3,8 @@
 import { loadDotEnv } from '../server/config.js';
 import { runCli } from './run.js';
 
+// Before anything is written: the database, its copies and the key are for this user only.
+process.umask(0o077);
 loadDotEnv();
 
 const code = await runCli(process.argv.slice(2), {

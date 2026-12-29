@@ -24,7 +24,16 @@ const network = {
   createdAt: Timestamp,
   updatedAt: Timestamp,
 };
-export const Network = named('Network', z.object(network));
+/**
+ * Who may see a network's activity (2.4.0): every member, the members an admin chose, or only
+ * admins. Admins always may.
+ */
+export const ActivityAccess = named('ActivityAccess', z.enum(['members', 'chosen', 'admins']));
+export type ActivityAccess = z.infer<typeof ActivityAccess>;
+/** Optional: a hub before 2.4.0 sends none, which means `members`. */
+const activity = { activityAccess: ActivityAccess.optional() };
+
+export const Network = named('Network', z.object({ ...network, ...activity }));
 export type Network = z.infer<typeof Network>;
 
 /** The caller's own membership of a network. */
@@ -36,7 +45,16 @@ export const NetworkMembership = named(
 );
 export type NetworkMembership = z.infer<typeof NetworkMembership>;
 
-export const MyNetwork = named('MyNetwork', z.object({ ...network, ...own }));
+export const MyNetwork = named(
+  'MyNetwork',
+  z.object({
+    ...network,
+    ...activity,
+    ...own,
+    /** Whether the caller may see this network's activity (2.4.0). Absent: they may. */
+    canSeeActivity: z.boolean().optional(),
+  }),
+);
 export type MyNetwork = z.infer<typeof MyNetwork>;
 
 export const NetworkList = named('NetworkList', z.object({ items: z.array(MyNetwork) }));
@@ -65,7 +83,11 @@ export type CreateNetworkResponse = z.infer<typeof CreateNetworkResponse>;
 export const UpdateNetworkRequest = named(
   'UpdateNetworkRequest',
   z
-    .strictObject({ name: DisplayName.optional(), approveJoins: z.boolean().optional() })
+    .strictObject({
+      name: DisplayName.optional(),
+      approveJoins: z.boolean().optional(),
+      activityAccess: ActivityAccess.optional(),
+    })
     .refine((b) => Object.keys(b).length > 0, { message: 'at least one field is required' }),
 );
 export type UpdateNetworkRequest = z.infer<typeof UpdateNetworkRequest>;
@@ -87,6 +109,8 @@ export const NetworkMember = named(
     username: z.string(),
     ...own,
     joinedAt: Timestamp,
+    /** The "People I choose" switch for this member (2.4.0). */
+    canSeeActivity: z.boolean().optional(),
   }),
 );
 export type NetworkMember = z.infer<typeof NetworkMember>;
@@ -101,7 +125,11 @@ export type NetworkMemberList = z.infer<typeof NetworkMemberList>;
 export const UpdateNetworkMemberRequest = named(
   'UpdateNetworkMemberRequest',
   z
-    .strictObject({ role: NetworkRole.optional(), status: z.literal('active').optional() })
+    .strictObject({
+      role: NetworkRole.optional(),
+      status: z.literal('active').optional(),
+      canSeeActivity: z.boolean().optional(),
+    })
     .refine((b) => Object.keys(b).length > 0, { message: 'at least one field is required' }),
 );
 export type UpdateNetworkMemberRequest = z.infer<typeof UpdateNetworkMemberRequest>;

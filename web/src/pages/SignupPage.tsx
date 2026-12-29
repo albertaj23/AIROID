@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router';
+import { GoogleButton } from '../components/GoogleButton';
+import { PrivacyLink } from '../components/PrivacyLink';
 import { isApiError } from '../api/errors';
 import { useAuth, useServices } from '../app/hooks';
 import { WELCOME } from '../app/network';
@@ -16,13 +18,18 @@ import { formErrorText, isForbidden } from '../lib/formErrors';
 export const SIGNUP_CLOSED =
   'This hub is not taking new sign-ups. Your admin sends you an invitation.';
 export const NO_EMAIL_NOTE =
-  'No email address is asked for, so there is no “forgot password” link: only the hub’s owner can reset your password.';
+  'No email address is asked for: this hub cannot send mail, so only its owner can reset your password.';
+export const EMAIL_WHY = 'So you can reset a forgotten password. We send a link to confirm it.';
 
-/** Open sign-up (ADR-0016): a username and a password. The account starts in no network. */
+/**
+ * Open sign-up (ADR-0016): a username and a password, and an email address when the hub can send
+ * mail (ADR-0019). The account starts in no network.
+ */
 export function SignupPage() {
   const { api, auth } = useServices();
   const state = useAuth();
   const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +64,7 @@ export function SignupPage() {
     if (password !== confirm) return setError(PASSWORDS_DIFFER);
     setBusy(true);
     try {
-      await auth.signup(username.trim(), password);
+      await auth.signup(username.trim(), password, email.trim() || undefined);
     } catch (err) {
       setBusy(false);
       // Switched off since the page was opened: the closed card says so.
@@ -72,6 +79,8 @@ export function SignupPage() {
   }
 
   const closed = setup.data !== undefined && !setup.data.signupOpen;
+  const emailRequired = setup.data?.emailRequired === true;
+  const asksEmail = emailRequired || setup.data?.recovery === true;
   return (
     <AuthFrame {...SIGN_UP_COPY}>
       {closed ? (
@@ -102,6 +111,26 @@ export function SignupPage() {
               onChange={(e) => setUsername(e.target.value)}
             />
           </label>
+          {asksEmail && (
+            <>
+              <label className="field">
+                <span>{emailRequired ? 'Email' : 'Email (optional)'}</span>
+                <input
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  required={emailRequired}
+                  maxLength={254}
+                  value={email}
+                  aria-describedby="signup-email-why"
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </label>
+              <small id="signup-email-why" className="field__hint muted small">
+                {EMAIL_WHY}
+              </small>
+            </>
+          )}
           <PasswordFields
             password={password}
             confirm={confirm}
@@ -109,14 +138,19 @@ export function SignupPage() {
             onConfirm={setConfirm}
             hint="At least 10 characters."
           />
-          <p className="muted small">{NO_EMAIL_NOTE}</p>
+          {!asksEmail && <p className="muted small">{NO_EMAIL_NOTE}</p>}
           <FormError message={error} />
           <button type="submit" className="btn-primary" disabled={busy}>
             {busy ? 'Creating account…' : 'Create account'}
           </button>
-          <p className="muted small">
-            Already have an account? <Link to="/login">Sign in</Link>
+          <GoogleButton setup={setup.data} />
+          <p className="muted small auth-links">
+            <span>
+              Already have an account? <Link to="/login">Sign in</Link>
+            </span>
+            <Link to="/forgot">Forgot your password?</Link>
           </p>
+          <PrivacyLink />
         </form>
       )}
     </AuthFrame>

@@ -25,7 +25,16 @@ import { useMotionPreference } from '../../lib/themeCore';
 import { useFogAllowed } from '../ambient/fogGate';
 import { Iris } from '../brand/Iris';
 import { RippleRings } from '../ui/RippleRings';
-import { JOIN_COPY, RESET_COPY, SIGN_IN_COPY, SIGN_UP_COPY, WELCOME_COPY } from './copy';
+import {
+  FORGOT_COPY,
+  GOOGLE_COPY,
+  JOIN_COPY,
+  RESET_COPY,
+  SIGN_IN_COPY,
+  SIGN_UP_COPY,
+  VERIFY_COPY,
+  WELCOME_COPY,
+} from './copy';
 import { HomeSketch, SKETCH_ITEMS } from './HomeSketch';
 import {
   AuthSceneContext,
@@ -71,6 +80,9 @@ function Words({ text }: { text: string }) {
 function firstCopy(pathname: string) {
   if (pathname.startsWith('/join/')) return JOIN_COPY;
   if (pathname.startsWith('/reset/')) return RESET_COPY;
+  if (pathname.startsWith('/verify/')) return VERIFY_COPY;
+  if (pathname === '/forgot') return FORGOT_COPY;
+  if (pathname === '/signup/google') return GOOGLE_COPY;
   if (pathname === '/signup') return SIGN_UP_COPY;
   if (pathname === '/welcome') return WELCOME_COPY;
   return SIGN_IN_COPY;

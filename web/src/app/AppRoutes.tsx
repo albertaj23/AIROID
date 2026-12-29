@@ -62,6 +62,22 @@ const ResetPasswordPage = lazyWithRetry(
   (m) => m.ResetPasswordPage,
 );
 
+const ForgotPasswordPage = lazyWithRetry(
+  () => import('../pages/ForgotPasswordPage'),
+  (m) => m.ForgotPasswordPage,
+);
+const GoogleSignupPage = lazyWithRetry(
+  () => import('../pages/GoogleSignupPage'),
+  (m) => m.GoogleSignupPage,
+);
+const VerifyEmailPage = lazyWithRetry(
+  () => import('../pages/VerifyEmailPage'),
+  (m) => m.VerifyEmailPage,
+);
+const PrivacyPage = lazyWithRetry(
+  () => import('../pages/PrivacyPage'),
+  (m) => m.PrivacyPage,
+);
 const SignupPage = lazyWithRetry(
   () => import('../pages/SignupPage'),
   (m) => m.SignupPage,
@@ -113,9 +129,14 @@ export function AppRoutes() {
         <Route path="/join/:token" element={page(<JoinPage />)} />
         <Route path="/reset/:token" element={page(<ResetPasswordPage />)} />
         <Route path="/signup" element={page(<SignupPage />)} />
+        <Route path="/signup/google" element={page(<GoogleSignupPage />)} />
+        <Route path="/forgot" element={page(<ForgotPasswordPage />)} />
+        <Route path="/verify/:token" element={page(<VerifyEmailPage />)} />
         {/* Signed in but in no network. In the scene, so sign-up flows into it. */}
         <Route path="/welcome" element={page(<WelcomePage />)} />
       </Route>
+      {/* Public, and read at length: outside the scene and outside the sign-in gate. */}
+      <Route path="/privacy" element={page(<PrivacyPage />)} />
       {/* Invite codes left the UI (ADR-0014); old bookmarks still land somewhere useful. */}
       <Route path="/register" element={<Navigate to="/login" replace />} />
       <Route element={<RequireAuth />}>

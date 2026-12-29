@@ -11,11 +11,14 @@ import type { Logger } from './logger.js';
 export const SECRET_KEY_FILE = 'secret.key';
 export const KEY_BYTES = 32;
 
-/** base64url, 32 bytes. The error never includes the value. */
+/**
+ * 32 bytes as base64url, or as standard base64 (what a host's "generate" button gives). The error
+ * never includes the value.
+ */
 export function parseSecretKey(value: string, name: string): Buffer {
   const text = value.trim();
-  const key = Buffer.from(text, 'base64url');
-  if (!/^[A-Za-z0-9_-]{43}=?$/.test(text) || key.length !== KEY_BYTES)
+  const key = Buffer.from(text, 'base64'); // reads both alphabets
+  if (!/^([A-Za-z0-9_-]{43}|[A-Za-z0-9+/]{43})=?$/.test(text) || key.length !== KEY_BYTES)
     throw new Error(`${name} must be 32 bytes, base64url`);
   return key;
 }

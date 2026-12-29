@@ -1,0 +1,25 @@
+# Keep secrets, local data, history, build output and test files out of the image build context.
+.git
+.github
+.githooks
+android
+devices
+harness
+relay
+docs
+scripts
+reports
+**/node_modules
+**/dist
+**/coverage
+**/tests
+**/*.test.ts
+**/*.test.tsx
+# Secrets and local data (the hub's database and keys live in NEXUS_DATA_DIR, never in the image)
+.env
+.env.*
+!.env.example
+/data
+**/data/*.db
+**/secret.key
+**/*.log

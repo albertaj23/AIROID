@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./GoogleSignupRequest.json",
+  "type": "object",
+  "properties": {
+    "ticket": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 4096
+    },
+    "username": {
+      "$ref": "./Username.json"
+    },
+    "password": {
+      "$ref": "./NewPassword.json"
+    },
+    "clientType": {
+      "$ref": "./ClientType.json"
+    }
+  },
+  "required": [
+    "username",
+    "clientType"
+  ],
+  "additionalProperties": false
+}

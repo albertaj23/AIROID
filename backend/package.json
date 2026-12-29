@@ -40,6 +40,7 @@
     "ws": "^8.23.4"
   },
   "files": [
+    "assets",
     "dist",
     "migrations"
   ]

@@ -167,7 +167,7 @@ describe('realtime across networks', () => {
     await owner.waitFor('access.changed', (m) =>
       m.data.access.networks!.some((n) => n.id === net && n.role === 'admin'),
     );
-    const password = 'cabin-member-password-1';
+    const password = 'kettle-drum-orbit-1';
     await send('owner', 'POST', '/users', {
       username: 'cabin',
       password,

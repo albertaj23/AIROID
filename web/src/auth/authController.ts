@@ -26,6 +26,8 @@ export const SIGNED_OUT_NOTICE = 'You have been signed out.';
 /** Close 4001 (ADR-0008): a password change or reset, a revoked session, a deleted account. */
 export const SIGNED_OUT_REMOTE_NOTICE = 'You were signed out (password changed or session ended).';
 
+export const ACCOUNT_DELETED_NOTICE = 'Your account was deleted.';
+
 const withAccess = (access: Access | undefined) => (access ? { access } : {});
 
 /**
@@ -104,9 +106,29 @@ export class AuthController {
   }
 
   /** Open sign-up (POST /auth/signup): a new account in no network. Throws ApiError. */
-  async signup(username: string, password: string): Promise<void> {
-    const res = await this.requireApi().signup({ username, password, clientType: 'web' });
+  async signup(username: string, password: string, email?: string): Promise<void> {
+    const res = await this.requireApi().signup({
+      username,
+      password,
+      clientType: 'web',
+      ...(email ? { email } : {}),
+    });
     await this.signedIn(res.user);
+  }
+
+  /** Finishes a Google sign-up; the ticket is in an httpOnly cookie (ADR-0019). Throws ApiError. */
+  async googleSignup(username: string, password?: string): Promise<void> {
+    const res = await this.requireApi().completeGoogleSignup({
+      username,
+      clientType: 'web',
+      ...(password ? { password } : {}),
+    });
+    await this.signedIn(res.user);
+  }
+
+  /** DELETE /auth/me succeeded: the session went with the account. */
+  accountDeleted(): void {
+    this.signOut(ACCOUNT_DELETED_NOTICE);
   }
 
   /** First-run setup (POST /auth/setup): creates the first admin and signs in. Throws ApiError. */

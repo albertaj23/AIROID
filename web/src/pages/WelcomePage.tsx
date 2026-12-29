@@ -4,6 +4,7 @@ import { errorMessage } from '../api/errors';
 import { useAuth, useIsHubAdmin, useServices } from '../app/hooks';
 import { activeOf, hasNoNetwork } from '../app/network';
 import type { MembershipNews } from '../app/membershipNews';
+import { PendingEmail } from '../components/accounts/PendingEmail';
 import { AuthFrame } from '../components/AuthFrame';
 import { WELCOME_COPY } from '../components/auth/copy';
 import { useAuthScene } from '../components/auth/sceneContext';
@@ -90,6 +91,7 @@ export function WelcomePage() {
         <h1 id="welcome-title" ref={title} tabIndex={-1}>
           {adding ? 'Another network' : `Welcome, ${state.user?.username}`}
         </h1>
+        <PendingEmail title="Check your email" />
         {news && news.kind !== 'approved' && (
           <p className="notice" role="status">
             {news.message}

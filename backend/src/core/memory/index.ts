@@ -81,6 +81,7 @@ const homeNetwork = (): Network => ({
   id: HOME_NETWORK_ID,
   name: HOME_NETWORK_NAME,
   approveJoins: false,
+  activityAccess: 'members',
   createdAt: '2026-12-28T00:00:00.000Z',
   updatedAt: '2026-12-28T00:00:00.000Z',
 });
@@ -184,6 +185,16 @@ export function createMemoryRepositories(): Repositories {
       [...s.events.values()].filter((e) => e.deviceId === deviceId),
       s.eventNetworks,
     );
+  /** As SQLite reads an actor: the account's current name, or nothing once it is gone. */
+  const shown = <T extends { actor?: { id: string; username: string } }>(record: T): T => {
+    const { actor, ...rest } = clone(record);
+    const username = actor && s.users.get(actor.id)?.username;
+    return (actor && username ? { ...rest, actor: { id: actor.id, username } } : rest) as T;
+  };
+  const shownPage = <T extends { actor?: { id: string; username: string } }>(p: Page<T>) => ({
+    ...p,
+    items: p.items.map(shown),
+  });
   const requireUsers = (ids: string[]) => {
     for (const u of ids)
       if (!s.users.has(u)) throw new NexusError('NOT_FOUND', `User ${u} not found`, { userId: u });
@@ -210,8 +221,7 @@ export function createMemoryRepositories(): Repositories {
       expires < now &&
       u.role === 'member' &&
       u.status === 'active' &&
-      ![...s.memberships.values()].some((m) => m.userId === u.id) &&
-      ![...s.google.values()].some((x) => x.userId === u.id)
+      ![...s.memberships.values()].some((m) => m.userId === u.id)
     );
   };
 
@@ -271,6 +281,7 @@ export function createMemoryRepositories(): Repositories {
           id: input.id,
           name: input.name,
           approveJoins: input.approveJoins ?? false,
+          activityAccess: 'members',
           createdAt: input.at,
           updatedAt: input.at,
         };
@@ -287,6 +298,7 @@ export function createMemoryRepositories(): Repositories {
         if (!n) return undefined;
         if (patch.name !== undefined) n.name = patch.name;
         if (patch.approveJoins !== undefined) n.approveJoins = patch.approveJoins;
+        if (patch.activityAccess !== undefined) n.activityAccess = patch.activityAccess;
         n.updatedAt = at;
         return clone(n);
       },
@@ -335,6 +347,7 @@ export function createMemoryRepositories(): Repositories {
             role: input.role,
             status: input.status,
             joinedAt: prev?.joinedAt ?? input.at,
+            canSeeActivity: input.canSeeActivity ?? prev?.canSeeActivity ?? false,
           };
           s.memberships.set(key, next);
           s.unusedUsers.delete(input.userId);
@@ -561,22 +574,29 @@ export function createMemoryRepositories(): Repositories {
       complete: (id, c) => {
         const cur = s.commands.get(id);
         if (!cur) return undefined;
-        if (cur.status !== 'pending') return clone(cur);
+        if (cur.status !== 'pending') return shown(cur);
         const next: CommandRecord = { ...cur, status: c.status, completedAt: c.completedAt };
         if (c.error) next.error = clone(c.error);
         if (c.resultVersion !== undefined) next.resultVersion = c.resultVersion;
         s.commands.set(id, next);
-        return clone(next);
+        return shown(next);
       },
-      get: (id) => clone(s.commands.get(id)),
-      findByIdempotencyKey: (deviceId, key) =>
-        clone(
-          [...s.commands.values()].find((c) => c.deviceId === deviceId && c.idempotencyKey === key),
-        ),
+      get: (id) => {
+        const c = s.commands.get(id);
+        return c ? shown(c) : undefined;
+      },
+      findByIdempotencyKey: (deviceId, key) => {
+        const c = [...s.commands.values()].find(
+          (x) => x.deviceId === deviceId && x.idempotencyKey === key,
+        );
+        return c ? shown(c) : undefined;
+      },
       listByDevice: (deviceId, req) =>
-        page(
-          [...s.commands.values()].filter((c) => c.deviceId === deviceId),
-          req,
+        shownPage(
+          page(
+            [...s.commands.values()].filter((c) => c.deviceId === deviceId),
+            req,
+          ),
         ),
       pruneFinished: (before, limit) => {
         const victims = [...s.commands.values()]
@@ -600,7 +620,7 @@ export function createMemoryRepositories(): Repositories {
               completedAt: at,
             };
             s.commands.set(id, next);
-            failed.push(clone(next));
+            failed.push(shown(next));
           }
         }
         return failed.sort((a, b) => byIdAsc(a.id, b.id));
@@ -619,22 +639,24 @@ export function createMemoryRepositories(): Repositories {
         if (network) s.eventNetworks.set(e.id, network);
       },
       list: (q) =>
-        page(
-          [...s.events.values()]
-            .filter((e) => (q.deviceId ? e.deviceId === q.deviceId : true))
-            .filter((e) =>
-              q.deviceIds ? e.deviceId !== undefined && q.deviceIds.includes(e.deviceId) : true,
-            )
-            .filter((e) => (q.type ? e.type === q.type : true))
-            .filter((e) => (q.networkId ? s.eventNetworks.get(e.id) === q.networkId : true))
-            .filter((e) => {
-              if (!q.visible) return true;
-              const network = s.eventNetworks.get(e.id);
-              if (network === undefined ? q.visible.hub : q.visible.networkIds.includes(network))
-                return true;
-              return e.deviceId !== undefined && q.visible.deviceIds.includes(e.deviceId);
-            }),
-          q,
+        shownPage(
+          page(
+            [...s.events.values()]
+              .filter((e) => (q.deviceId ? e.deviceId === q.deviceId : true))
+              .filter((e) =>
+                q.deviceIds ? e.deviceId !== undefined && q.deviceIds.includes(e.deviceId) : true,
+              )
+              .filter((e) => (q.type ? e.type === q.type : true))
+              .filter((e) => (q.networkId ? s.eventNetworks.get(e.id) === q.networkId : true))
+              .filter((e) => {
+                if (!q.visible) return true;
+                const network = s.eventNetworks.get(e.id);
+                if (network === undefined ? q.visible.hub : q.visible.networkIds.includes(network))
+                  return true;
+                return e.deviceId !== undefined && q.visible.deviceIds.includes(e.deviceId);
+              }),
+            q,
+          ),
         ),
       prune: ({ before, keepNewest, limit }) => {
         const all = [...s.events.values()].sort((a, b) => byIdAsc(a.id, b.id));
@@ -778,6 +800,13 @@ export function createMemoryRepositories(): Repositories {
         u.status = status;
         return clone(u);
       },
+      setPendingEmail: (id, email) => {
+        const u = s.users.get(id);
+        if (!u) return undefined;
+        if (email === undefined) delete u.pendingEmail;
+        else u.pendingEmail = email;
+        return clone(u);
+      },
       setEmail: (id, email) => {
         const u = s.users.get(id);
         if (!u) return undefined;
@@ -791,6 +820,9 @@ export function createMemoryRepositories(): Repositories {
             (a, b) => byIdAsc(a.createdAt, b.createdAt) || byIdAsc(a.id, b.id),
           ),
         ),
+      extendUnused: (id, expiresAt) => {
+        if (s.unusedUsers.has(id)) s.unusedUsers.set(id, expiresAt);
+      },
       setPasswordHash: (id, hash) => {
         const u = s.users.get(id);
         if (!u) return false;
@@ -846,14 +878,14 @@ export function createMemoryRepositories(): Repositories {
     googleIdentities: {
       findBySub: (sub) => clone(s.google.get(sub)),
       findByUser: (userId) => clone([...s.google.values()].find((x) => x.userId === userId)),
-      link: (identity) => {
+      link: (identity, opts) => {
         if (
           s.google.has(identity.sub) ||
           [...s.google.values()].some((x) => x.userId === identity.userId)
         )
           throw new NexusError('CONFLICT', 'This Google account or this user is already linked');
         s.google.set(identity.sub, clone(identity));
-        s.unusedUsers.delete(identity.userId);
+        if (!opts?.keepUnused) s.unusedUsers.delete(identity.userId);
       },
       unlink: (userId) => {
         let n = 0;

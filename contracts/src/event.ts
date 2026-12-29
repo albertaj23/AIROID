@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DeviceId, EventId, GroupId, NetworkId, PageQuery, Timestamp } from './common.js';
+import { Actor, DeviceId, EventId, GroupId, NetworkId, PageQuery, Timestamp } from './common.js';
 import { named } from './registry.js';
 
 /** Persisted event log types (FR-LOG-01..04). */
@@ -28,6 +28,8 @@ export const EventRecord = named(
     id: EventId,
     type: EventType,
     deviceId: DeviceId.optional(),
+    /** Who did it, when a person did and the hub recorded it (2.4.0). */
+    actor: Actor.optional(),
     payload: z.record(z.string(), z.unknown()),
     timestamp: Timestamp,
   }),

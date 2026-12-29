@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./Bridge.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "./BridgeId.json"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "createdAt": {
+      "$ref": "./Timestamp.json"
+    },
+    "lastSeenAt": {
+      "$ref": "./Timestamp.json"
+    },
+    "connected": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "createdAt",
+    "connected"
+  ],
+  "additionalProperties": false
+}

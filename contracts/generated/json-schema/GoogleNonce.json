@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./GoogleNonce.json",
+  "type": "object",
+  "properties": {
+    "nonce": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 256
+    },
+    "expiresAt": {
+      "$ref": "./Timestamp.json"
+    }
+  },
+  "required": [
+    "nonce",
+    "expiresAt"
+  ],
+  "additionalProperties": false
+}

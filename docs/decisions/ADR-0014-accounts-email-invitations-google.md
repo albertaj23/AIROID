@@ -4,6 +4,8 @@
 
 > **Superseded in part by [ADR-0016](ADR-0016-networks-open-signup-access-codes.md) (Wave 7).** (1) In "Accounts", an admin creating the account is no longer the only way to get one: people may also sign up with a username and password. (2) "Every non-admin account needs an email" now applies to invited accounts, not signed-up ones. (3) "Admin" in "Admin actions" and "Logging" means the hub owner; an invitation may name the network the person joins. Invitations, mail, Google sign-in (including "No sign-up via Google") and Addendum 1 still apply.
 
+> **Superseded in part by [ADR-0019](ADR-0019-identity.md) (Wave 8).** "No sign-up via Google" no longer applies: a new Google account may choose a username and create an account. Never linking silently by email still applies.
+
 ## Accounts
 
 - **States.** An account is `invited`, `active` or `disabled`. First-run setup still creates the first admin, as in ADR-0008.

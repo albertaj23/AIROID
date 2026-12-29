@@ -51,6 +51,10 @@ const OWN_ACCOUNT = [
   'revokeOtherSessions',
   'linkGoogle',
   'unlinkGoogle',
+  // 2.4.0, the caller's own account (answered "not available" until BE-017).
+  'setEmail',
+  'resendEmailVerification',
+  'deleteAccount',
   'logout',
   'listSimulatorProfiles',
   'listNetworks',

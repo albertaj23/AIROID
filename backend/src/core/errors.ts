@@ -24,3 +24,7 @@ export class NexusError extends Error {
 }
 
 export const isNexusError = (e: unknown): e is NexusError => e instanceof NexusError;
+
+/** The answer of a contract route or field this hub has not built yet. */
+export const notAvailable = () =>
+  new NexusError('CONFLICT', 'This is not available on this hub yet');

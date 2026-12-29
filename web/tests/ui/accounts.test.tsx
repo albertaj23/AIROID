@@ -17,7 +17,7 @@ const sent = (method: string, path: string) =>
   requests.filter((r) => r.method === method && r.path === `/api/v1${path}`);
 
 /** Signed out; GET /auth/setup answers `setup`. After sign-in, /auth/me works again. */
-function signedOut(setup: { needsSetup: boolean; codeRequired: boolean }) {
+function signedOut(setup: { needsSetup: boolean; codeRequired: boolean; hosted?: boolean }) {
   let signedIn = false;
   server.use(
     http.get(api('/auth/me'), () =>
@@ -67,6 +67,14 @@ describe('First-run setup (WEB-007, ADR-0008)', () => {
     await user.click(screen.getByRole('button', { name: 'Create admin account' }));
     expect(await screen.findByRole('heading', { name: 'Devices' })).toBeInTheDocument();
     expect(sent('POST', '/auth/setup')[0]?.body).toMatchObject({ setupCode: 'ABCDE12345' });
+  });
+
+  it('[FR-AUTH-01] an online hub says where its setup code comes from', async () => {
+    signedOut({ needsSetup: true, codeRequired: true, hosted: true });
+    renderApp('/login');
+    const code = await screen.findByLabelText('Setup code');
+    expect(code).toHaveAccessibleDescription(/NEXUS_SETUP_CODE/);
+    expect(code).not.toHaveAccessibleDescription(/terminal/);
   });
 
   it('[NFR-SEC-01] a wrong setup code shows the hub’s 403 message', async () => {

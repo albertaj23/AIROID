@@ -10,11 +10,13 @@
  * minute) pushes the expiry 30 days out.
  *
  * Only `active` accounts can sign in or keep a session (ADR-0014). Join links, password reset and
- * Google sign-in are in join.ts; mail and Google settings are read from the environment.
+ * Google sign-in are in join.ts, sign-up with Google in signup.ts and the hub's nonce in nonces.ts,
+ * verified email and forgotten passwords in recovery.ts, the password rule in passwords.ts; mail
+ * and Google settings are read from the environment.
  */
 import type { FastifyReply, FastifyRequest, onRequestAsyncHookHandler } from 'fastify';
+import { decodeJwt } from 'jose';
 import {
-  SESSION_COOKIE,
   type LoginRequest,
   type LoginResponse,
   type MeResponse,
@@ -23,6 +25,7 @@ import {
 import { createMailer, mailSettings, type Mailer, type MailerDeps } from '../mail/index.js';
 import type { TimerHandle } from '../../core/clock.js';
 import { NexusError } from '../../core/errors.js';
+import { createBackoffLimiter } from '../../core/limiter.js';
 import type { SessionRecord, UserRecord } from '../../core/repositories.js';
 import type { ModuleDeps, NexusModule } from '../../server/deps.js';
 import { route } from '../../server/http.js';
@@ -31,21 +34,21 @@ import { joinHome } from '../tenancy/index.js';
 import { createAccounts } from './accounts.js';
 import { createJoin } from './join.js';
 import { createLifecycle, publicUser } from './lifecycle.js';
-import { createGoogleClient, googleSettings } from './oidc.js';
-import {
-  generateToken,
-  hashPassword,
-  hashToken,
-  passwordProblem,
-  verifyPassword,
-} from './crypto.js';
-import { STATE_CHANGING_METHODS, originMatchesHost } from './origin.js';
+import { createNonceStore } from './nonces.js';
+import { InvalidIdToken, createGoogleClient, googleSettings } from './oidc.js';
+import { passwordProblem } from './passwords.js';
+import { createRecovery } from './recovery.js';
+import { createGoogleSignup } from './signup.js';
+import { generateToken, hashPassword, hashToken, verifyPassword } from './crypto.js';
+import { STATE_CHANGING_METHODS, originAllowed } from './origin.js';
 import {
   SESSION_TTL_MS,
   SWEEP_INTERVAL_MS,
   expiresAtFrom,
   isSessionActive,
   needsTouch,
+  sessionCookieName,
+  sessionCookieOptions,
 } from './session.js';
 
 export {
@@ -53,11 +56,11 @@ export {
   generateToken,
   hashPassword,
   hashToken,
-  passwordProblem,
   verifyPassword,
 } from './crypto.js';
-export { SESSION_TTL_MS } from './session.js';
-export { originMatchesHost } from './origin.js';
+export { passwordProblem, setPassword, type PasswordOwner } from './passwords.js';
+export { SESSION_TTL_MS, sessionCookieName } from './session.js';
+export { originAllowed, originMatchesHost } from './origin.js';
 
 /** Who is calling. Set on every request that passed requireAuth. */
 export interface AuthContext {
@@ -101,6 +104,8 @@ export type AuthModule = NexusModule & {
 
 const INVALID_LOGIN = 'Invalid username or password';
 const LOGIN_RATE_LIMIT = { max: 10, timeWindow: 60_000 };
+/** How old a Google ID token may be to stand in for a password. */
+const FRESH_GOOGLE_MS = 5 * 60_000;
 
 /** NEXUS_PUBLIC_URL without a trailing slash; only http(s). */
 function publicUrl(env: NodeJS.ProcessEnv): string | undefined {
@@ -126,23 +131,30 @@ function bearerToken(req: FastifyRequest): string | undefined {
   return m[1];
 }
 
-const cookieOptions = (maxAgeMs: number) => ({
-  httpOnly: true,
-  sameSite: 'strict' as const,
-  path: '/',
-  maxAge: Math.floor(maxAgeMs / 1000),
-});
-
 export function createAuthModule(deps: ModuleDeps, collab: AuthCollaborators = {}): AuthModule {
   const { repos, clock, ids, log, bus } = deps;
   // Verified for unknown usernames so both failure paths cost one argon2 verify (timing).
   let dummyHash: Promise<string> | undefined;
-  const getDummyHash = () => (dummyHash ??= hashPassword(generateToken()));
+  const getDummyHash = () =>
+    (dummyHash ??= hashPassword(generateToken()).catch((err: unknown) => {
+      dummyHash = undefined; // the hub was busy: make it next time
+      throw err;
+    }));
+  /** Per name, ignoring capitals, for unknown names too (WAVE8_PLAN §4.3). */
+  const failedSignIns = createBackoffLimiter({ clock });
+  const forgetFailedSignIns = (username: string) => failedSignIns.clear(username.toLowerCase());
   let sweepTimer: TimerHandle | undefined;
   const env = collab.env ?? process.env;
   const access = createAccess(repos);
   const port = collab.port ?? (() => deps.config.port);
-  const fixedUrl = publicUrl(env);
+  const { hosted } = deps.config;
+  const fixedUrl = hosted?.publicUrl ?? publicUrl(env);
+  const cookieName = sessionCookieName(hosted);
+  const setSessionCookie = (reply: FastifyReply, token: string) =>
+    reply.setCookie(cookieName, token, {
+      ...sessionCookieOptions(hosted),
+      maxAge: Math.floor(SESSION_TTL_MS / 1000),
+    });
   const mailer = createMailer(mailSettings(env), {
     dataDir: deps.config.dataDir,
     log,
@@ -180,7 +192,7 @@ export function createAuthModule(deps: ModuleDeps, collab: AuthCollaborators = {
 
   const requireAuth: onRequestAsyncHookHandler = async (req, reply) => {
     const bearer = bearerToken(req);
-    const token = bearer ?? req.cookies[SESSION_COOKIE];
+    const token = bearer ?? req.cookies[cookieName];
     if (!token) throw unauthenticated();
     const via = bearer ? 'bearer' : 'cookie';
     // CSRF: a cookie rides along with cross-site requests, a Bearer header never does. Checked
@@ -191,21 +203,16 @@ export function createAuthModule(deps: ModuleDeps, collab: AuthCollaborators = {
       STATE_CHANGING_METHODS.has(req.method) &&
       // ADR-0003: cookie writes must carry a matching Origin (browsers always send it on
       // same-origin POST/PATCH/PUT/DELETE); a missing Origin is refused too (HAR-001 #2).
-      (origin === undefined || !originMatchesHost(origin, req.headers.host, req.protocol))
+      (origin === undefined || !originAllowed(origin, req, hosted))
     )
       throw new NexusError('FORBIDDEN', 'Cross-origin request refused');
     // A Bearer client (Android) need not send an Origin, but one it sends must match, as on the
     // WebSocket upgrade (API_GUIDE, TST-003-F1).
-    if (
-      via === 'bearer' &&
-      origin !== undefined &&
-      !originMatchesHost(origin, req.headers.host, req.protocol)
-    )
+    if (via === 'bearer' && origin !== undefined && !originAllowed(origin, req, hosted))
       throw new NexusError('FORBIDDEN', 'Cross-origin request refused');
     const { ctx, touched } = resolve(token, via);
     // Keep the browser cookie's lifetime in step with the sliding server-side expiry.
-    if (via === 'cookie' && touched)
-      reply.setCookie(SESSION_COOKIE, token, cookieOptions(SESSION_TTL_MS));
+    if (via === 'cookie' && touched) setSessionCookie(reply, token);
     req.auth = ctx;
   };
 
@@ -230,7 +237,7 @@ export function createAuthModule(deps: ModuleDeps, collab: AuthCollaborators = {
     log.info({ userId: user.id, sessionId: session.id, clientType }, 'login');
     const res: LoginResponse = { user: publicUser(user), session: sessionInfo(session) };
     if (clientType === 'web') {
-      reply.setCookie(SESSION_COOKIE, token, cookieOptions(SESSION_TTL_MS));
+      setSessionCookie(reply, token);
       return res;
     }
     return { ...res, token };
@@ -250,14 +257,51 @@ export function createAuthModule(deps: ModuleDeps, collab: AuthCollaborators = {
 
   const login = async (req: FastifyRequest, reply: FastifyReply): Promise<LoginResponse> => {
     const body = req.body as LoginRequest;
+    const attempt = failedSignIns.attempt(body.username.toLowerCase());
+    if (attempt.retryAfterMs > 0) {
+      const seconds = Math.ceil(attempt.retryAfterMs / 1000);
+      reply.header('retry-after', seconds);
+      throw new NexusError(
+        'RATE_LIMITED',
+        `Too many failed sign-ins for this name; retry in ${seconds} s`,
+      );
+    }
     const user = repos.users.findByUsername(body.username);
-    // An account without a password (invited, Google-only) costs the same as an unknown one.
-    const ok = await verifyPassword(user?.passwordHash || (await getDummyHash()), body.password);
+    let ok: boolean;
+    try {
+      // An account without a password (invited, Google-only) costs the same as an unknown one.
+      ok = await verifyPassword(user?.passwordHash || (await getDummyHash()), body.password);
+    } catch (err) {
+      attempt.undo();
+      throw err;
+    }
     if (!user?.passwordHash || user.status !== 'active' || !ok) {
       log.info({ clientType: body.clientType }, 'login failed');
       throw unauthenticated(INVALID_LOGIN);
     }
+    forgetFailedSignIns(body.username);
     return issueSession(reply, user, body.clientType);
+  };
+
+  const nonces = createNonceStore(clock, deps.config.googleNonceRequired);
+
+  /** For an account without a password: a new ID token of its linked Google account. */
+  const proveGoogle = async (userId: string, idToken: string) => {
+    if (!google) throw new NexusError('CONFLICT', 'Google sign-in is not configured on this hub');
+    const refused = () =>
+      new NexusError('FORBIDDEN', 'Sign in with your own Google account again to confirm');
+    let sub: string;
+    try {
+      const profile = await google.client.verify(idToken);
+      if (!nonces.accept(profile)) throw refused();
+      ({ sub } = profile);
+    } catch (err) {
+      if (err instanceof InvalidIdToken) throw refused();
+      throw err;
+    }
+    const age = clock.now().getTime() - decodeJwt(idToken).iat! * 1000;
+    if (repos.googleIdentities.findByUser(userId)?.sub !== sub || age > FRESH_GOOGLE_MS)
+      throw refused();
   };
 
   const requireCtx = (req: FastifyRequest): AuthContext => {
@@ -274,6 +318,15 @@ export function createAuthModule(deps: ModuleDeps, collab: AuthCollaborators = {
     revokeSessions,
     requireCtx,
     rateLimit: LOGIN_RATE_LIMIT,
+    forgetFailedSignIns,
+    proveGoogle,
+  });
+  const signup = createGoogleSignup({
+    deps,
+    lifecycle,
+    rules: accounts.signupRules,
+    issueSession,
+    rateLimit: LOGIN_RATE_LIMIT,
   });
   const join = createJoin({
     deps,
@@ -282,6 +335,15 @@ export function createAuthModule(deps: ModuleDeps, collab: AuthCollaborators = {
     port,
     issueSession,
     revokeSessions,
+    requireCtx,
+    rateLimit: LOGIN_RATE_LIMIT,
+    forgetFailedSignIns,
+    nonces,
+    signup,
+  });
+  const recovery = createRecovery({
+    deps,
+    lifecycle,
     requireCtx,
     rateLimit: LOGIN_RATE_LIMIT,
   });
@@ -317,7 +379,7 @@ export function createAuthModule(deps: ModuleDeps, collab: AuthCollaborators = {
     const username = env.NEXUS_BOOTSTRAP_USER?.trim();
     const password = env.NEXUS_BOOTSTRAP_PASSWORD;
     if (!username || !password || repos.users.count() > 0) return;
-    const problem = passwordProblem(password);
+    const problem = passwordProblem(password, { username });
     if (problem) throw new Error(`NEXUS_BOOTSTRAP_PASSWORD rejected: ${problem}`);
     if (username.length > 64) throw new Error('NEXUS_BOOTSTRAP_USER must be 1-64 characters');
     const passwordHash = await hashPassword(password);
@@ -342,6 +404,8 @@ export function createAuthModule(deps: ModuleDeps, collab: AuthCollaborators = {
       route(scope, 'login', login, { config: { rateLimit: LOGIN_RATE_LIMIT } });
       accounts.publicRoutes(scope);
       join.publicRoutes(scope);
+      recovery.publicRoutes(scope);
+      signup.publicRoutes(scope);
     },
     routes: (scope) => {
       route(scope, 'logout', async (req, reply) => {
@@ -350,7 +414,7 @@ export function createAuthModule(deps: ModuleDeps, collab: AuthCollaborators = {
         repos.sessions.revoke(session.id, at);
         log.info({ sessionId: session.id }, 'logout');
         bus.publish({ type: 'session.revoked', sessionId: session.id, at });
-        reply.clearCookie(SESSION_COOKIE, { path: '/' });
+        reply.clearCookie(cookieName, sessionCookieOptions(hosted));
         return reply.code(204).send();
       });
       route(scope, 'getMe', async (req): Promise<MeResponse> => {
@@ -372,15 +436,22 @@ export function createAuthModule(deps: ModuleDeps, collab: AuthCollaborators = {
       });
       accounts.routes(scope);
       join.routes(scope);
+      recovery.routes(scope);
     },
     start: async () => {
       await bootstrap();
       accounts.start();
+      if (hosted && mailer.transport === 'none')
+        log.warn(
+          'no mail service (NEXUS_MAIL_TRANSPORT): nobody can confirm an email address or reset a ' +
+            'password, so only people who sign in with Google can create or join a network',
+        );
       lifecycle.failStaleMail();
       await getDummyHash(); // so the first unknown-user login costs the same as any other
       sweep();
     },
     stop: async () => {
+      recovery.stop();
       if (sweepTimer !== undefined) clock.clearTimeout(sweepTimer);
       sweepTimer = undefined;
       mailer.close();

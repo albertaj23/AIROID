@@ -487,3 +487,21 @@
 .page-connect .lan-off__steps[hidden] {
   display: none;
 }
+
+/* Account: email row and deleting the account (WEB-011). */
+.page-account .email-row dd {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.page-account .email-row__form {
+  align-self: stretch;
+  text-align: left;
+}
+.delete-facts {
+  padding-left: 1.2rem;
+}

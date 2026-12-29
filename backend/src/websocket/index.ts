@@ -12,7 +12,9 @@
  * pinged; any frame from the client (pong, message) counts as traffic; after 2 ticks without any
  * the connection is terminated. The same tick re-checks the session (read-only: an open socket
  * does not slide the session's expiry), so a logged-out, revoked or expired session is closed
- * with 4001. A send buffer over `maxBufferedBytes` closes with 4008.
+ * with 4001. A send buffer over `maxBufferedBytes` closes with 4008. A connection the hub closes is
+ * terminated TERMINATE_AFTER_MS later if the handshake has not finished (a peer that reads nothing).
+ * An upgrade over the account's or the hub's limit of open sockets answers 429.
  * Access (ADR-0015, networks): a connection only gets messages about the networks it administers
  * and about the devices and groups granted to it elsewhere; being the hub owner adds nothing. When
  * that changes (membership, role, user groups, a device moving group, a granted group deleted) the
@@ -23,26 +25,27 @@
  */
 import fastifyWebsocket, { type WebSocket } from '@fastify/websocket';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import {
-  ClientMessage,
-  PROTOCOL_VERSION,
-  SESSION_COOKIE,
-  WS_CLOSE,
-  WS_PATH,
-} from '@nexus/contracts';
+import { ClientMessage, PROTOCOL_VERSION, WS_CLOSE, WS_PATH } from '@nexus/contracts';
 import type { DomainEvent } from '../core/bus.js';
 import type { TimerHandle } from '../core/clock.js';
 import { NexusError } from '../core/errors.js';
 import { createAccess } from '../modules/access/index.js';
 import type { AuthContext, AuthServices } from '../modules/auth/index.js';
-import { hashToken, originMatchesHost } from '../modules/auth/index.js';
+import { hashToken, originAllowed, sessionCookieName } from '../modules/auth/index.js';
 import type { ModuleDeps, NexusModule } from '../server/deps.js';
 import { VersionGuard, toOutgoing, type Outgoing, type OutgoingBody } from './mapping.js';
 
 export { toOutgoing, VersionGuard } from './mapping.js';
 
-/** ADR-0004: a consumer whose send buffer is over 1 MiB is closed with 4008. */
-export const DEFAULT_MAX_BUFFERED_BYTES = 1024 * 1024;
+/** ADR-0004: a consumer whose send buffer is over this is closed with 4008. */
+export const DEFAULT_MAX_BUFFERED_BYTES = 256 * 1024;
+/** Open sockets, ones still closing included. An account in no network gets the small share. */
+export const MAX_SOCKETS_PER_ACCOUNT = 10;
+export const MAX_SOCKETS_WITHOUT_NETWORK = 3;
+export const MAX_SOCKETS = 300;
+export const TERMINATE_AFTER_MS = 2000;
+/** "Try again later": for an upgrade that lost the race for the last place. */
+const TRY_AGAIN_LATER = 1013;
 /** Close handshakes get this long on shutdown before the remaining sockets are terminated. */
 export const DEFAULT_SHUTDOWN_GRACE_MS = 1000;
 /** Ticks without any client traffic before a connection is considered dead (ADR-0004). */
@@ -121,8 +124,8 @@ export function createWebSocketHub(
   const graceMs = collab.shutdownGraceMs ?? DEFAULT_SHUTDOWN_GRACE_MS;
 
   const connections = new Set<Connection>();
-  /** Every socket until its 'close' event (also those already being closed). */
-  const sockets = new Set<WebSocket>();
+  /** Every socket until its 'close' event (also those already being closed), and its account. */
+  const sockets = new Map<WebSocket, string>();
   const upgrades = new WeakMap<FastifyRequest, UpgradeAuth>();
   const guard = new VersionGuard();
   const access = createAccess(repos);
@@ -133,16 +136,41 @@ export function createWebSocketHub(
   /** The network module already announced shutdown (server.status shutting_down) on the bus. */
   let announced = false;
 
+  // ---- limits ----
+
+  const atLimit = (userId: string): boolean => {
+    if (sockets.size >= MAX_SOCKETS) return true;
+    let mine = 0;
+    for (const id of sockets.values()) if (id === userId) mine++;
+    if (mine < MAX_SOCKETS_WITHOUT_NETWORK) return false;
+    const inNetwork =
+      repos.users.get(userId)?.role === 'admin' ||
+      repos.networks.membershipsOf(userId).some((m) => m.status === 'active');
+    return !inNetwork || mine >= MAX_SOCKETS_PER_ACCOUNT;
+  };
+
   // ---- sending ----
+
+  const terminateLater = (socket: WebSocket) => {
+    if (socket.readyState === CLOSED) return;
+    const timer = clock.setTimeout(() => socket.terminate(), TERMINATE_AFTER_MS);
+    socket.once('close', () => clock.clearTimeout(timer));
+  };
+
+  const closeSocket = (socket: WebSocket, code: number, reason: string) => {
+    try {
+      socket.close(code, reason);
+    } catch {
+      socket.terminate();
+      return;
+    }
+    terminateLater(socket);
+  };
 
   const drop = (c: Connection, code: number, reason: string) => {
     if (!connections.delete(c)) return;
     log.info({ connection: c.id, code, reason }, 'websocket closed by server');
-    try {
-      c.socket.close(code, reason);
-    } catch {
-      c.socket.terminate();
-    }
+    closeSocket(c.socket, code, reason);
   };
 
   const send = (c: Connection, body: OutgoingBody): void => {
@@ -400,7 +428,7 @@ export function createWebSocketHub(
       token = m[1];
       via = 'bearer';
     } else {
-      token = req.cookies[SESSION_COOKIE];
+      token = req.cookies[sessionCookieName(config.hosted)];
       via = 'cookie';
     }
     if (!token) throw unauthenticated();
@@ -408,29 +436,28 @@ export function createWebSocketHub(
     // cookie upgrade must name this host as its Origin. A Bearer client (Android) may omit it,
     // but one it does send must match. Checked before the session is resolved (no touch).
     const origin = req.headers.origin;
-    const originOk =
-      origin !== undefined && originMatchesHost(origin, req.headers.host, req.protocol);
+    const originOk = origin !== undefined && originAllowed(origin, req, config.hosted);
     if (via === 'cookie' ? !originOk : origin !== undefined && !originOk)
       throw new NexusError('FORBIDDEN', 'Cross-origin WebSocket upgrade refused');
-    upgrades.set(req, { token, ctx: auth.authenticateToken(token, via) });
+    const ctx = auth.authenticateToken(token, via);
+    if (atLimit(ctx.user.id))
+      throw new NexusError('RATE_LIMITED', 'Too many live connections; try again later');
+    upgrades.set(req, { token, ctx });
   };
 
   const onConnection = (socket: WebSocket, req: FastifyRequest) => {
-    sockets.add(socket);
+    const up = upgrades.get(req);
+    upgrades.delete(req);
+    // Asked again here: upgrades that arrived together all passed the first time.
+    const full = up !== undefined && atLimit(up.ctx.user.id);
+    sockets.set(socket, up?.ctx.user.id ?? '');
     socket.on('close', () => {
       sockets.delete(socket);
       for (const c of connections) if (c.socket === socket) connections.delete(c);
     });
-    const up = upgrades.get(req);
-    upgrades.delete(req);
-    if (!up) {
-      socket.close(WS_CLOSE.unauthenticated, 'unauthenticated');
-      return;
-    }
-    if (closing) {
-      socket.close(WS_CLOSE.shuttingDown, 'server shutting down');
-      return;
-    }
+    if (!up) return closeSocket(socket, WS_CLOSE.unauthenticated, 'unauthenticated');
+    if (closing) return closeSocket(socket, WS_CLOSE.shuttingDown, 'server shutting down');
+    if (full) return closeSocket(socket, TRY_AGAIN_LATER, 'too many connections');
     const c: Connection = {
       id: `c${(++nextConn).toString(36)}`,
       socket,
@@ -468,7 +495,7 @@ export function createWebSocketHub(
       if (!announced) send(c, { type: 'server:status', data: { status: 'shutting_down' } });
       drop(c, WS_CLOSE.shuttingDown, 'server shutting down');
     }
-    const pending = [...sockets].filter((s) => s.readyState !== CLOSED);
+    const pending = [...sockets.keys()].filter((s) => s.readyState !== CLOSED);
     if (pending.length > 0) {
       await new Promise<void>((resolve) => {
         let left = pending.length;
@@ -508,6 +535,7 @@ export function createWebSocketHub(
           errorHandler: (err, socket) => {
             log.warn({ err: err.message }, 'websocket error');
             if (socket.readyState === OPEN) socket.terminate();
+            else terminateLater(socket);
           },
           preClose: () => shutdown(scope),
         });
@@ -530,7 +558,7 @@ export function createWebSocketHub(
       stopHeartbeat();
       unsubscribe?.();
       unsubscribe = undefined;
-      for (const s of sockets) s.terminate();
+      for (const s of sockets.keys()) s.terminate();
     },
   };
 }

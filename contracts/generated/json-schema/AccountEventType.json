@@ -18,6 +18,8 @@
     "password.reset",
     "password.changed",
     "google.linked",
-    "google.unlinked"
+    "google.unlinked",
+    "account.email_verified",
+    "network.activity_access_changed"
   ]
 }

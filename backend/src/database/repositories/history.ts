@@ -4,16 +4,27 @@ import type { CommandRecord, EventRecord, EventType } from '@nexus/contracts';
 import { NexusError } from '../../core/errors.js';
 import type { CommandRepository, EventRepository } from '../../core/repositories.js';
 import type { NexusDb } from '../connection.js';
-import { commands, deviceEvents, devices } from '../schema.js';
+import { commands, deviceEvents, devices, users } from '../schema.js';
 import { compact, toPage } from './shared.js';
 
 type CommandRow = typeof commands.$inferSelect;
 type EventRow = typeof deviceEvents.$inferSelect;
 
-const toCommand = (r: CommandRow): CommandRecord =>
+/** The account behind an actor id, while it exists. */
+const actorOf = (db: NexusDb, id: string | null) =>
+  id === null
+    ? undefined
+    : db
+        .select({ id: users.id, username: users.username })
+        .from(users)
+        .where(eq(users.id, id))
+        .get();
+
+const toCommand = (db: NexusDb, r: CommandRow): CommandRecord =>
   compact({
     id: r.id,
     deviceId: r.deviceId,
+    actor: actorOf(db, r.actorId),
     request: r.payload,
     idempotencyKey: r.idempotencyKey ?? undefined,
     status: r.executionStatus,
@@ -23,11 +34,12 @@ const toCommand = (r: CommandRow): CommandRecord =>
     completedAt: r.completedAt ?? undefined,
   });
 
-const toEvent = (r: EventRow): EventRecord =>
+const toEvent = (db: NexusDb, r: EventRow): EventRecord =>
   compact({
     id: r.id,
     type: r.eventType as EventType,
     deviceId: r.deviceId ?? undefined,
+    actor: actorOf(db, r.actorId),
     payload: r.payload,
     timestamp: r.timestamp,
   });
@@ -56,6 +68,7 @@ const newestEventNetwork = (db: NexusDb, deviceId: string): string | undefined =
 
 export function createCommandRepository(db: NexusDb): CommandRepository {
   const row = (id: string) => db.select().from(commands).where(eq(commands.id, id)).get();
+  const view = (r: CommandRow) => toCommand(db, r);
   return {
     create: (c) => {
       if (row(c.id)) throw new NexusError('CONFLICT', `Command ${c.id} exists`);
@@ -72,6 +85,7 @@ export function createCommandRepository(db: NexusDb): CommandRepository {
           completedAt: c.completedAt ?? null,
           idempotencyKey: c.idempotencyKey ?? null,
           networkId: deviceNetwork(db, c.deviceId) ?? null,
+          actorId: c.actor?.id ?? null,
         })
         .run();
     },
@@ -89,11 +103,11 @@ export function createCommandRepository(db: NexusDb): CommandRepository {
         .where(and(eq(commands.id, id), eq(commands.executionStatus, 'pending')))
         .run();
       const r = row(id);
-      return r ? toCommand(r) : undefined;
+      return r ? view(r) : undefined;
     },
     get: (id) => {
       const r = row(id);
-      return r ? toCommand(r) : undefined;
+      return r ? view(r) : undefined;
     },
     findByIdempotencyKey: (deviceId, key) => {
       const r = db
@@ -101,7 +115,7 @@ export function createCommandRepository(db: NexusDb): CommandRepository {
         .from(commands)
         .where(and(eq(commands.deviceId, deviceId), eq(commands.idempotencyKey, key)))
         .get();
-      return r ? toCommand(r) : undefined;
+      return r ? view(r) : undefined;
     },
     listByDevice: (deviceId, req) => {
       const rows = db
@@ -116,7 +130,7 @@ export function createCommandRepository(db: NexusDb): CommandRepository {
         .orderBy(desc(commands.id))
         .limit(req.limit + 1)
         .all();
-      return toPage(rows.map(toCommand), req);
+      return toPage(rows.map(view), req);
     },
     failPending: (error, at) =>
       db
@@ -125,7 +139,7 @@ export function createCommandRepository(db: NexusDb): CommandRepository {
         .where(eq(commands.executionStatus, 'pending'))
         .returning()
         .all()
-        .map(toCommand)
+        .map(view)
         .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
     pruneFinished: (before, limit) =>
       db.run(sql`
@@ -155,6 +169,7 @@ export function createEventRepository(db: NexusDb): EventRepository {
           payload: e.payload,
           timestamp: e.timestamp,
           networkId: network ?? null,
+          actorId: e.actor?.id ?? null,
         })
         .run();
     },
@@ -188,7 +203,10 @@ export function createEventRepository(db: NexusDb): EventRepository {
         .orderBy(desc(deviceEvents.id))
         .limit(q.limit + 1)
         .all();
-      return toPage(rows.map(toEvent), q);
+      return toPage(
+        rows.map((r) => toEvent(db, r)),
+        q,
+      );
     },
     prune: ({ before, keepNewest, limit }) =>
       db.run(sql`

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./GoogleSignupInfoRequest.json",
+  "type": "object",
+  "properties": {
+    "ticket": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 4096
+    }
+  },
+  "additionalProperties": false
+}

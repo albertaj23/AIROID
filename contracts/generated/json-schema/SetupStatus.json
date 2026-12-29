@@ -14,6 +14,15 @@
     },
     "signupOpen": {
       "type": "boolean"
+    },
+    "recovery": {
+      "type": "boolean"
+    },
+    "emailRequired": {
+      "type": "boolean"
+    },
+    "hosted": {
+      "type": "boolean"
     }
   },
   "required": [

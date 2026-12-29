@@ -1,0 +1,6 @@
+{
+  "idToken": "test.id.token",
+  "clientType": "android",
+  "nonce": "example-nonce-0123456789",
+  "offerSignup": true
+}

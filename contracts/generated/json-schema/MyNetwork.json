@@ -20,11 +20,17 @@
     "updatedAt": {
       "$ref": "./Timestamp.json"
     },
+    "activityAccess": {
+      "$ref": "./ActivityAccess.json"
+    },
     "role": {
       "$ref": "./NetworkRole.json"
     },
     "status": {
       "$ref": "./NetworkMemberStatus.json"
+    },
+    "canSeeActivity": {
+      "type": "boolean"
     }
   },
   "required": [

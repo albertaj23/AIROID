@@ -5,6 +5,7 @@
  */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createLocalJWKSet, errors, jwtVerify, type JSONWebKeySet } from 'jose';
+import { API_PREFIX } from '@nexus/contracts';
 import type { Clock } from '../../core/clock.js';
 import { NexusError } from '../../core/errors.js';
 import type { Logger } from '../../core/logger.js';
@@ -198,7 +199,11 @@ export const randomValue = () => randomBytes(32).toString('base64url');
 export const pkceChallenge = (verifier: string) =>
   createHash('sha256').update(verifier, 'ascii').digest('base64url');
 
+/** Both cookies of the Google flows are scoped to these routes. */
+export const GOOGLE_COOKIE_PATH = `${API_PREFIX}/auth/google`;
 export const STATE_COOKIE = 'nexus_oauth';
+/** The web's sign-up ticket (ADR-0019). */
+export const SIGNUP_COOKIE = 'nexus_signup';
 export const STATE_TTL_MS = 10 * 60_000;
 
 export interface OAuthState {
@@ -213,22 +218,31 @@ export interface OAuthState {
   link?: { userId: string; sessionId: string };
 }
 
-/** HMAC-signed cookie value. The key lives only in this process: a restart voids open flows. */
-export function createStateSigner(key: Buffer = randomBytes(32)) {
+/**
+ * HMAC-signed, expiring value. The key is random for each signer, so what one seals another
+ * refuses, and lives only in this process: a restart voids open flows.
+ */
+export function createSigner<T extends { expiresAt: number }>(key: Buffer = randomBytes(32)) {
   const mac = (data: string) => createHmac('sha256', key).update(data).digest();
+  /** The value if the signature is right, expired or not. */
+  const read = (sealed: string | undefined): T | undefined => {
+    const [data, signature, extra] = (sealed ?? '').split('.');
+    if (!data || !signature || extra !== undefined) return undefined;
+    const got = Buffer.from(signature, 'base64url');
+    const want = mac(data);
+    if (got.length !== want.length || !timingSafeEqual(got, want)) return undefined;
+    return JSON.parse(Buffer.from(data, 'base64url').toString('utf8')) as T;
+  };
   return {
-    seal(value: OAuthState): string {
+    seal(value: T): string {
       const data = Buffer.from(JSON.stringify(value)).toString('base64url');
       return `${data}.${mac(data).toString('base64url')}`;
     },
-    open(sealed: string | undefined, now: number): OAuthState | undefined {
-      const [data, signature, extra] = (sealed ?? '').split('.');
-      if (!data || !signature || extra !== undefined) return undefined;
-      const got = Buffer.from(signature, 'base64url');
-      const want = mac(data);
-      if (got.length !== want.length || !timingSafeEqual(got, want)) return undefined;
-      const value = JSON.parse(Buffer.from(data, 'base64url').toString('utf8')) as OAuthState;
-      return value.expiresAt > now ? value : undefined;
+    read,
+    open(sealed: string | undefined, now: number): T | undefined {
+      const value = read(sealed);
+      return value && value.expiresAt > now ? value : undefined;
     },
   };
 }
+export const createStateSigner = (key?: Buffer) => createSigner<OAuthState>(key);

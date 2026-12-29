@@ -6,7 +6,7 @@
  *    so clients keep working when the server adds fields.
  *  - Timestamps are ISO-8601 UTC with milliseconds. Ids are prefixed ULIDs.
  */
-export const CONTRACT_VERSION = '2.3.0';
+export const CONTRACT_VERSION = '2.4.0';
 
 export * from './registry.js';
 export * from './common.js';
@@ -17,6 +17,7 @@ export * from './device.js';
 export * from './udp.js';
 export * from './network.js';
 export * from './codes.js';
+export * from './bridge.js';
 export * from './command.js';
 export * from './auth.js';
 export * from './access.js';

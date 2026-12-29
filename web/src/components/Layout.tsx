@@ -15,6 +15,7 @@ import { useTheme } from '../lib/themeCore';
 import { deferred, useIdlePreload, useOnceWanted } from '../lib/deferred';
 import { ErrorBoundary } from './ErrorBoundary';
 import { SyncBanner } from './ConnectionIndicator';
+import { PendingEmail } from './accounts/PendingEmail';
 import { MAIN_NAV, NETWORKS_NAV, navFor } from './shell/nav';
 import { OrbitRail } from './shell/OrbitRail';
 import { RouteTransition } from './shell/RouteTransition';
@@ -133,6 +134,7 @@ export function Layout() {
           onSignOut={signOut}
         />
         <SyncBanner />
+        <PendingEmail />
         <main
           id="main"
           className={stale ? 'content content--stale' : 'content'}

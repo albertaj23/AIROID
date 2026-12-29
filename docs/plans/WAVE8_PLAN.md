@@ -1,6 +1,6 @@
 # Wave 8 plan: a real online service
 
-**Status:** Proposed 2026-12-29, waiting for the owner's approval. Nothing here is built yet.
+**Status:** Phase 1 approved by the owner on 2026-12-29 (Railway). Phases 2 and 3 each need their own approval.
 **Base:** `main` at `713c1d8` (`wave-7-green`), contract 2.3.0, migration 0008.
 
 **What the owner asked for**

@@ -42,6 +42,8 @@ export function GooglePanel() {
   if (!google || (!google.configured && !google.linked)) return null;
   const error = link.error ?? unlink.error;
   const web = setup.data?.google?.web === true;
+  // A hosted hub takes the Google trip from any address.
+  const canLink = setup.data?.hosted === true || canLinkGoogle();
   // Hubs before contract 2.1.0 do not say; they also do not ask.
   const needsPassword = google.hasPassword !== false;
   function onLink(e: FormEvent) {
@@ -71,7 +73,7 @@ export function GooglePanel() {
         >
           Unlink Google account
         </button>
-      ) : web && canLinkGoogle() ? (
+      ) : web && canLink ? (
         <form className="form" aria-label="Link Google account" onSubmit={onLink}>
           <p className="muted small">
             Link the Google account with the same email as this account to sign in with it.

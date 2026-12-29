@@ -16,7 +16,8 @@ import { PASSWORDS_DIFFER, PasswordFields } from '../components/PasswordFields';
 import { NavButton } from '../components/ui/NavButton';
 import { absoluteTime } from '../lib/format';
 import { formErrorText } from '../lib/formErrors';
-import { canStartGoogle, GOOGLE_ELSEWHERE } from '../lib/google';
+import { GoogleButton } from '../components/GoogleButton';
+import { GOOGLE_ELSEWHERE, offersGoogle } from '../lib/google';
 
 export const LINK_GONE = 'This link has expired or was used — ask your admin to resend it.';
 export const PASSWORD_RESET_DONE = 'Your password was changed and every session was signed out.';
@@ -157,15 +158,8 @@ function JoinGoogle({ token }: { token: string }) {
   if (!setup.data) return null;
   const google = setup.data.google;
   if (!google) return <p className="muted small">Google sign-in is not set up on this hub.</p>;
-  if (!google.web || !canStartGoogle()) return <p className="muted small">{GOOGLE_ELSEWHERE}</p>;
-  return (
-    <>
-      <p className="auth-or muted small">or</p>
-      <a className="btn auth-google" href={api.googleStartUrl(token)}>
-        Continue with Google
-      </a>
-    </>
-  );
+  if (!offersGoogle(setup.data)) return <p className="muted small">{GOOGLE_ELSEWHERE}</p>;
+  return <GoogleButton setup={setup.data} join={token} />;
 }
 
 export function JoinPage() {

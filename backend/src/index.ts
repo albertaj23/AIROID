@@ -3,6 +3,8 @@ import { renderStartupBanner, type NetworkModule } from './modules/network/index
 import { createNexusApp } from './server/app.js';
 import { loadConfig, loadDotEnv } from './server/config.js';
 
+// Before anything is written: the database, its copies and the key are for the hub's user only.
+process.umask(0o077);
 loadDotEnv();
 const config = loadConfig();
 const { app, modules } = await createNexusApp(config, { logger: true });
@@ -19,10 +21,18 @@ const shutdown = async (signal: string) => {
 process.on('SIGINT', () => void shutdown('SIGINT'));
 process.on('SIGTERM', () => void shutdown('SIGTERM'));
 
-await app.listen({ host: config.host, port: config.port });
+await app.listen({
+  host: config.host,
+  port: config.port,
+  // Fastify names every interface it listens on; the online hub names no address of its own.
+  ...(config.hosted ? { listenTextResolver: () => 'listening' } : {}),
+});
 
-// Human-readable printout (BE-010): hub URLs and, in LAN mode, URL-only pairing QR codes.
-process.stdout.write(`${renderStartupBanner(network.info(), { ansi: process.stdout.isTTY })}\n`);
+// Human-readable printout (BE-010): hub URLs and, in LAN mode, URL-only pairing QR codes. The
+// online hub has no one at its terminal: its log says enough.
+if (config.hosted) app.log.info({ url: config.hosted.publicUrl }, 'hosted hub is running');
+else
+  process.stdout.write(`${renderStartupBanner(network.info(), { ansi: process.stdout.isTTY })}\n`);
 
 // First run (ADR-0008): no account yet. The code goes to the terminal only, never to the log.
 const setupCode = auth.services.setupCode();

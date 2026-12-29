@@ -4,6 +4,7 @@
  *  - one error format { error: ErrorBody } for every failure (NexusError, validation, 404, 429, 500),
  *  - `route(scope, operationId, handler)`: registers a route exactly as declared in contracts ROUTES.
  */
+import { isIP } from 'node:net';
 import Fastify, {
   type FastifyError,
   type FastifyInstance,
@@ -20,6 +21,13 @@ import {
 import { API_PREFIX, ROUTES, type ErrorBody, type RouteDef } from '@nexus/contracts';
 import { isNexusError, NexusError } from '../core/errors.js';
 import { sessionOf, type AccessService } from '../modules/access/index.js';
+import type { HostedConfig } from './config.js';
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    nexusHosted: HostedConfig | undefined;
+  }
+}
 
 export type OperationId = (typeof ROUTES)[number]['operationId'];
 
@@ -32,6 +40,56 @@ export interface HttpServerOptions {
    * LAN mode adds the mDNS name; DNS names not listed are refused (DNS rebinding, TST-003-F12).
    */
   allowedHostNames?: () => Iterable<string>;
+  /** The online hub (ADR-0018): only its public host, HSTS, and the proxy's client address. */
+  hosted?: HostedConfig | undefined;
+}
+
+export const HSTS = 'max-age=31536000';
+/** Hosts that may ask for health and nothing else: the platform's check and the container. */
+const HEALTH_HOSTS = new Set(['healthcheck.railway.app', 'localhost']);
+
+/** The online rule: the public host, whatever its capitals or a spelled-out default port. */
+export function hostedHostAllowed(
+  req: { headers: { host?: string }; method: string; url: string },
+  publicHost: string,
+): boolean {
+  const { host } = req.headers;
+  if (!host || !/^[A-Za-z0-9.-]+(:\d{1,5})?$/.test(host)) return false;
+  const lower = host.toLowerCase();
+  if (lower === publicHost || lower === `${publicHost}:443`) return true;
+  return (
+    (req.method === 'GET' || req.method === 'HEAD') &&
+    req.url.split('?')[0] === `${API_PREFIX}/health` &&
+    HEALTH_HOSTS.has(hostNameOf(lower)!)
+  );
+}
+
+/** IPv6 by /64, which one home or phone holds whole; an IPv4-mapped address as its IPv4. */
+function addressBucket(address: string): string {
+  const bare = address.split('%')[0]!;
+  if (isIP(bare) !== 6) return bare;
+  const [head, tail] = new URL(`http://[${bare}]`).hostname.slice(1, -1).split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const zeros = tail === undefined ? 0 : 8 - left.length - right.length;
+  const groups = [...left, ...Array<string>(zeros).fill('0'), ...right];
+  if (groups.slice(0, 5).every((g) => g === '0') && groups[5] === 'ffff') {
+    const [a, b] = [parseInt(groups[6]!, 16), parseInt(groups[7]!, 16)];
+    return `${a >> 8}.${a & 255}.${b >> 8}.${b & 255}`;
+  }
+  return `${groups.slice(0, 4).join(':')}::/64`;
+}
+
+/**
+ * The key of every address limit. At home: the socket's address, and no header changes it. Online:
+ * the proxy's `X-Real-IP`; without a usable one, the proxy's own address, so that everyone shares
+ * one limit and no one gets none.
+ */
+export function clientIp(req: FastifyRequest): string {
+  const socket = req.socket.remoteAddress ?? '';
+  if (!req.server.nexusHosted) return socket;
+  const real = req.headers['x-real-ip'];
+  return addressBucket(typeof real === 'string' && isIP(real) !== 0 ? real : socket);
 }
 
 /**
@@ -80,16 +138,17 @@ const errorReply = (reply: FastifyReply, status: number, body: ErrorBody) =>
   reply.code(status).send({ error: body });
 
 export async function createHttpServer(opts: HttpServerOptions = {}): Promise<FastifyInstance> {
+  const { hosted } = opts;
   const app = Fastify({
     logger: opts.logger
       ? {
           ...(typeof opts.logger === 'object' ? opts.logger : {}),
           // Never log query strings: a token wrongly put in a URL must not reach the log (F10).
-          // Join and reset links carry their token in the path (ADR-0014): redact it too.
+          // Join, reset and verify links carry their token in the path (ADR-0014): redact it too.
           serializers: {
             req: (req: { method: string; url: string; id: string }) => ({
               method: req.method,
-              url: req.url.split('?')[0]!.replace(/^\/(join|reset)\/.*/, '/$1/[redacted]'),
+              url: req.url.split('?')[0]!.replace(/^\/(join|reset|verify)\/.*/, '/$1/[redacted]'),
               id: req.id,
             }),
           },
@@ -97,30 +156,45 @@ export async function createHttpServer(opts: HttpServerOptions = {}): Promise<Fa
       : false,
     trustProxy: opts.trustProxy ?? false,
     bodyLimit: 256 * 1024,
+    // A request whose head or body never ends is given up on. Not WebSockets, nor slow answers.
+    requestTimeout: 30_000,
     genReqId: (() => {
       let n = 0;
       return () => `req-${(++n).toString(36)}`;
     })(),
     // Router-level refusals (bad percent-encoding, …) use the contract envelope too (F3).
     frameworkErrors: (err, req, reply) =>
-      errorReply(reply, 400, {
+      // These skip every hook, so the header the online hub always sends is set here.
+      errorReply(hosted ? reply.header('strict-transport-security', HSTS) : reply, 400, {
         code: 'VALIDATION_FAILED',
         message: err.message || 'Bad request',
         requestId: String(req.id),
       }),
   });
+  app.decorate('nexusHosted', hosted);
   const extraHosts = opts.allowedHostNames ?? (() => []);
   app.addHook('onRequest', async (req, reply) => {
-    if (!hostAllowed(req.headers.host, extraHosts()))
+    const allowed = hosted
+      ? hostedHostAllowed(req, hosted.publicHost)
+      : hostAllowed(req.headers.host, extraHosts());
+    if (!allowed)
       return errorReply(reply, 403, {
         code: 'FORBIDDEN',
         message: 'Host not allowed',
         requestId: String(req.id),
       });
   });
+  // A refused WebSocket upgrade has no server left to close its socket: a caller could collect
+  // them on a public hub, and they hold up the shutdown.
+  if (hosted)
+    app.addHook('onResponse', async (req) => {
+      const { upgrade, socket } = req.raw as typeof req.raw & { upgrade?: boolean };
+      if (upgrade) socket.end(() => socket.destroy());
+    });
   app.addHook('onSend', async (req, reply, payload) => {
     for (const [k, v] of Object.entries(SECURITY_HEADERS))
       if (!reply.hasHeader(k)) reply.header(k, v);
+    if (hosted) reply.header('strict-transport-security', HSTS);
     if (req.url.startsWith(API_PREFIX) && !reply.hasHeader('cache-control'))
       reply.header('cache-control', 'no-store');
     return payload;
@@ -131,6 +205,7 @@ export async function createHttpServer(opts: HttpServerOptions = {}): Promise<Fa
   // Routes opt in with `config: { rateLimit: { max, timeWindow } }` (login uses it).
   await app.register(rateLimit, {
     global: false,
+    keyGenerator: clientIp,
     errorResponseBuilder: (_req, ctx) => ({
       statusCode: 429,
       error: {

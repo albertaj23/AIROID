@@ -5,6 +5,7 @@
   "enum": [
     "smtp",
     "file",
-    "none"
+    "none",
+    "brevo"
   ]
 }

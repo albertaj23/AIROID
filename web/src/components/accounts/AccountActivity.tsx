@@ -23,6 +23,8 @@ const EVENT_TEXT: Record<AccountEventType, string> = {
   'password.changed': 'Password changed',
   'google.linked': 'Google account linked',
   'google.unlinked': 'Google account unlinked',
+  'account.email_verified': 'Email verified',
+  'network.activity_access_changed': 'Who can see activity changed',
 };
 
 /** The hub's account log (admins only), newest first. `names` resolves who did it. */

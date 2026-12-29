@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "./DeleteAccountRequest.json",
+  "type": "object",
+  "properties": {
+    "currentPassword": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "idToken": {
+      "$ref": "./IdToken.json"
+    }
+  },
+  "additionalProperties": false
+}

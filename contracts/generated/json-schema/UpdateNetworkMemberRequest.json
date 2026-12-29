@@ -9,6 +9,9 @@
     "status": {
       "type": "string",
       "const": "active"
+    },
+    "canSeeActivity": {
+      "type": "boolean"
     }
   },
   "additionalProperties": false

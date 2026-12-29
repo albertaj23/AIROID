@@ -15,16 +15,11 @@
  */
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
-import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
-import {
-  CLIENT_ID,
-  CLIENT_SECRET,
-  startIssuer,
-  type Issuer,
-} from '../../../backend/tests/helpers/oidc-issuer.js';
+import { CLIENT_ID, CLIENT_SECRET } from '../../../backend/tests/helpers/oidc-issuer.js';
+import { startGoogle } from './google-issuer.js';
 import { startHub, type HubProcess } from '../../src/server.js';
 import { slideConfirm } from './support.js';
 
@@ -39,50 +34,6 @@ let base: string;
 let adminCtx: BrowserContext;
 let admin: Page;
 let google: Awaited<ReturnType<typeof startGoogle>>;
-
-/**
- * The hub redirects the browser to `<issuer>/authorize`, which the backend's issuer does not
- * serve: this front adds that page (instant consent as `who`) and passes /jwks and /token through.
- */
-async function startGoogle() {
-  const issuer: Issuer = await startIssuer();
-  const who = { sub: 'google-sub-kim', email: 'kim@example.com' };
-  let url = '';
-  const server = http.createServer((req, res) => {
-    let body = '';
-    req.on('data', (d) => (body += d));
-    req.on('end', () => {
-      void (async () => {
-        const at = new URL(req.url!, url);
-        if (at.pathname === '/authorize') {
-          const { code, state } = await issuer.authorize(at.href, { ...who, iss: url });
-          const back = new URL(at.searchParams.get('redirect_uri')!);
-          back.search = new URLSearchParams({ code, state }).toString();
-          res.writeHead(302, { location: back.href }).end();
-          return;
-        }
-        const through = await fetch(`${issuer.url}${at.pathname}`, {
-          method: req.method!,
-          ...(body ? { body, headers: { 'content-type': req.headers['content-type']! } } : {}),
-        });
-        res
-          .writeHead(through.status, { 'content-type': 'application/json' })
-          .end(await through.text());
-      })();
-    });
-  });
-  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
-  url = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-  return {
-    url,
-    who,
-    close: async () => {
-      server.closeAllConnections();
-      await new Promise((r) => server.close(r));
-      await issuer.close();
-    },
-  };
-}
 
 const seenTokens = new Set<string>();
 /** The token of the newest not-yet-returned join or reset mail in the hub's outbox. */
@@ -324,19 +275,26 @@ test.describe('Accounts (G8, WEB-007/008) @realtime', () => {
       await page.getByRole('link', { name: 'Continue with Google' }).click();
       await expect(overview(page)).toBeVisible();
 
-      // A Google account nobody invited.
+      // An unknown Google account may choose a username (ADR-0019); until then it is not signed in.
       await ctx.clearCookies();
       google.who.sub = 'google-sub-stranger';
       google.who.email = 'stranger@example.com';
       await page.goto('/login');
       await page.getByRole('link', { name: 'Continue with Google' }).click();
-      await expect(page).toHaveURL(/google_error=not_invited/);
-      await expect(page.getByRole('alert')).toContainText('Ask an admin to invite you');
-      await shot(page, '5-google-not-invited');
+      await expect(page).toHaveURL(/\/signup\/google$/);
+      expect((await page.request.get('/api/v1/auth/me')).status()).toBe(401);
 
-      // Linking from the Account page.
+      // D5: a Google account whose email already has an account is refused, never linked silently.
       google.who.sub = 'google-sub-sam';
       google.who.email = MEMBER.email;
+      await page.goto('/login');
+      await page.getByRole('link', { name: 'Continue with Google' }).click();
+      await expect(page).toHaveURL(/google_error=email_in_use/);
+      await expect(page.getByRole('alert')).toContainText('already');
+      expect((await page.request.get('/api/v1/auth/me')).status()).toBe(401);
+      await shot(page, '5-google-email-in-use');
+
+      // Linking that same Google account from the Account page.
       await fillSignIn(page, MEMBER);
       await expect(overview(page)).toBeVisible();
       await page.goto('/account');

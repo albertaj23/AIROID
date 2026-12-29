@@ -1,4 +1,5 @@
 /** Session lifetime rules (ADR-0003): 30-day sliding expiry, refreshed at most once a minute. */
+import { SESSION_COOKIE } from '@nexus/contracts';
 import type { SessionRecord } from '../../core/repositories.js';
 
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -15,3 +16,15 @@ export const isSessionActive = (s: SessionRecord, now: Date): boolean =>
 /** True when the last refresh is at least TOUCH_INTERVAL_MS old. */
 export const needsTouch = (s: SessionRecord, now: Date): boolean =>
   now.getTime() - Date.parse(s.lastSeenAt) >= TOUCH_INTERVAL_MS;
+
+/** Online, the `__Host-` prefix: the browser takes it only over HTTPS, for this host alone. */
+export const sessionCookieName = (hosted: object | undefined): string =>
+  hosted ? `__Host-${SESSION_COOKIE}` : SESSION_COOKIE;
+
+/** The same attributes to set and to clear it. */
+export const sessionCookieOptions = (hosted: object | undefined) => ({
+  httpOnly: true,
+  sameSite: 'strict' as const,
+  path: '/',
+  ...(hosted ? { secure: true } : {}),
+});
