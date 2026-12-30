@@ -155,7 +155,7 @@ try {
     p.locator('form').first().waitFor({ timeout: 10_000 }),
   );
   await visit('[AC-10] groups', '/groups', heading(/groups/i));
-  await visit('[AC-10] events', '/events', heading(/events/i));
+  await visit('[AC-10] activity', '/events', heading(/^activity$/i));
   await visit('[AC-10] not-found page', '/no-such-page', (p) =>
     p.locator('#root *').first().waitFor({ timeout: 10_000 }),
   );

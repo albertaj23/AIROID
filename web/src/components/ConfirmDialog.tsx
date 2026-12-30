@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { lockScroll } from '../lib/scroll';
 import { FormError } from './FormError';
-import { SlideToConfirm } from './ui/SlideToConfirm';
+import { SlideToConfirm, type SlideTone } from './ui/SlideToConfirm';
 import type { SlideIconName } from './ui/SlideIcon';
 import { useModalFocus } from './useModalFocus';
 
@@ -15,6 +15,8 @@ interface Props {
   /** Short text for the slider after a failure; the full message is `error`, above it. */
   errorLabel?: string;
   icon?: SlideIconName;
+  /** What the slide does; destructive unless said otherwise. */
+  tone?: SlideTone;
   busy?: boolean;
   error?: string | undefined;
   /** Rejecting shows the slider's error state and lets the person try again. */
@@ -34,6 +36,7 @@ export function ConfirmDialog({
   successLabel,
   errorLabel = 'Failed. Slide to retry',
   icon,
+  tone = 'danger',
   busy,
   error,
   onConfirm,
@@ -61,7 +64,7 @@ export function ConfirmDialog({
         <FormError message={error} />
         <div className="modal__actions modal__actions--slide">
           <SlideToConfirm
-            tone="danger"
+            tone={tone}
             label={confirmLabel}
             errorLabel={errorLabel}
             onConfirm={onConfirm}

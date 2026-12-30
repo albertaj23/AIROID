@@ -13,7 +13,9 @@ import com.nexus.android.ui.BaseActivity;
 import com.nexus.android.ui.TwoLineAdapter;
 import com.nexus.android.ui.UiText;
 import com.nexus.core.dto.CommandRecord;
+import com.nexus.core.DeviceStore;
 import com.nexus.core.dto.Device;
+import com.nexus.core.present.ActivityAccessRules;
 import com.nexus.core.present.ControlSpec;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -43,6 +45,15 @@ public class CommandHistoryActivity extends BaseActivity {
         repository().store().observe(this, s -> {
             Device d = s == null ? null : s.device(deviceId);
             if (d != null && getSupportActionBar() != null) getSupportActionBar().setSubtitle(d.name);
+        });
+        // Command history is activity: it closes at once if its network starts hiding activity.
+        repository().hiddenActivityNetworks().observe(this, hidden -> {
+            DeviceStore.Snapshot s = repository().store().getValue();
+            Device d = s == null ? null : s.device(deviceId);
+            if (!ActivityAccessRules.allowed(d == null ? null : d.networkId, hidden)) {
+                Toast.makeText(this, R.string.activity_history_hidden, Toast.LENGTH_LONG).show();
+                finish();
+            }
         });
         CommandHistoryViewModel vm = viewModel(CommandHistoryViewModel.class);
 

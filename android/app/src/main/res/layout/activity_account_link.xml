@@ -35,6 +35,15 @@
                 android:indeterminate="true"
                 android:visibility="gone" />
 
+            <TextView
+                    android:id="@+id/error"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:textColor="?attr/colorError"
+                    android:visibility="gone"
+                    android:textAppearance="?attr/textAppearanceBodyMedium" />
             <LinearLayout
                 android:id="@+id/form"
                 android:layout_width="match_parent"
@@ -92,15 +101,6 @@
                         android:inputType="textPassword"
                         android:saveEnabled="false" />
                 </com.google.android.material.textfield.TextInputLayout>
-                <TextView
-                    android:id="@+id/error"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:accessibilityLiveRegion="polite"
-                    android:textColor="?attr/colorError"
-                    android:visibility="gone"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/submit"
                     android:layout_width="match_parent"

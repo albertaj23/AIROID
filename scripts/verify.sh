@@ -31,6 +31,22 @@ has_android() { [[ "$SCOPE" == all || "$SCOPE" == android ]]; }
 pnpm_filter() { case "$SCOPE" in all) echo "-r" ;; devices) echo "--filter @nexus/device-node" ;; *) echo "--filter @nexus/$SCOPE" ;; esac; }
 gradlew()     { (cd android && JAVA_HOME="$JAVA17_HOME" ./gradlew --console=plain -q "$@"); }
 
+# Minutes a gate may take before it counts as stuck: well over twice its usual time.
+limit_of() { case "$1" in G8|G9|G10) echo 30 ;; *) echo 15 ;; esac; }
+# A gate runs in its own process group, so that stopping it stops everything it started.
+GATE_PID=""
+stop_gate() { kill -TERM -- "-$1" 2>/dev/null; sleep "${2:-5}"; kill -KILL -- "-$1" 2>/dev/null; }
+trap '[[ -n "$GATE_PID" ]] && stop_gate "$GATE_PID" 1; exit 130' INT TERM
+# Counts steps, not clock time: a Mac that slept meanwhile did not use up the limit.
+watch_gate() {
+  local pid="$1" steps=$(( ${NEXUS_GATE_LIMIT_SECONDS:-$(( $2 * 60 ))} / 5 )) i=0
+  while (( i++ < steps )); do sleep 5; kill -0 "$pid" 2>/dev/null || return 0; done
+  touch "$3.stuck"
+  printf '\nSTUCK: stopped at its time limit. What was still running:\n' >> "$3"
+  ps -axo pgid,pid,etime,time,command | awk -v g="$pid" '$1 == g' | cut -c1-200 >> "$3"
+  stop_gate "$pid"
+}
+
 # run_gate <id> <label> <command...> — runs the command, logs output, records status
 run_gate() {
   local id="$1" label="$2"; shift 2
@@ -38,8 +54,17 @@ run_gate() {
   [[ $QUIET == 1 ]] || printf '▶ %-4s %s ... ' "$id" "$label"
   # Run in a subshell, NOT in an `if` condition: bash ignores `set -e` inside functions
   # evaluated as conditions, which would let a failing step inside a gate pass silently.
-  ( "$@" ) >"$log" 2>&1
-  local rc=$?
+  set -m
+  ( "$@" ) >"$log" 2>&1 </dev/null &
+  GATE_PID=$!
+  watch_gate "$GATE_PID" "$(limit_of "$id")" "$log" >/dev/null 2>&1 </dev/null &
+  local watcher=$! rc
+  set +m
+  wait "$GATE_PID" 2>/dev/null; rc=$?
+  GATE_PID=""
+  # Stuck: let the watcher finish cleaning up. Otherwise it has nothing left to watch.
+  [[ -f "$log.stuck" ]] || kill -TERM -- "-$watcher" 2>/dev/null
+  wait "$watcher" 2>/dev/null
   if [[ $rc == 0 ]]; then status=pass; else status=fail; FAILED=1; fi
   local dt=$((SECONDS - t0))
   RESULTS+=("$id|$status|$dt|$label")

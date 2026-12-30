@@ -1,6 +1,12 @@
 package com.nexus.core;
 
 import com.google.gson.JsonParseException;
+import com.nexus.core.dto.DeleteAccountRequest;
+import com.nexus.core.dto.ForgotPasswordRequest;
+import com.nexus.core.dto.GoogleNonce;
+import com.nexus.core.dto.GoogleSignInResponse;
+import com.nexus.core.dto.GoogleSignupRequest;
+import com.nexus.core.dto.SetEmailRequest;
 import com.nexus.core.dto.AddNetworkAdminRequest;
 import com.nexus.core.dto.CreateNetworkRequest;
 import com.nexus.core.dto.CreateNetworkResponse;
@@ -133,7 +139,8 @@ public final class ApiClient {
         this.config = config;
         this.tokens = tokens;
         HttpUrl home = HttpUrl.get(config.baseUrl());
-        this.http = base.newBuilder().addInterceptor(chain -> {
+        // The API never redirects, and following one could leave https or leave the home network.
+        this.http = base.newBuilder().followRedirects(false).followSslRedirects(false).addInterceptor(chain -> {
             Request req = chain.request();
             if (req.header("Authorization") == null && sameHub(home, req.url())) {
                 String t = tokens.tokenFor(config);
@@ -152,6 +159,8 @@ public final class ApiClient {
     /** Timeouts sized for the contract: a command may hold the response for up to 8 s (then 202). */
     public static OkHttpClient defaultHttpClient() {
         return new OkHttpClient.Builder()
+                .followRedirects(false)
+                .followSslRedirects(false)
                 .connectTimeout(Duration.ofSeconds(5))
                 .readTimeout(Duration.ofSeconds(15))
                 .writeTimeout(Duration.ofSeconds(10))
@@ -356,11 +365,75 @@ public final class ApiClient {
      * {@code POST /auth/google/token}: signs in a linked account. 403 for an email that was not
      * invited or a disabled account, 401 for a token the hub cannot verify.
      */
-    public LoginResponse googleSignIn(String idToken) throws NexusException {
+    public GoogleSignInResponse googleSignIn(String idToken) throws NexusException {
+        return googleSignIn(idToken, null);
+    }
+
+    /**
+     * With the {@code nonce} the ID token carries, an unknown Google account is answered with an
+     * offer to create it. Without one (a hub before 2.4.0) neither field is sent.
+     */
+    public GoogleSignInResponse googleSignIn(String idToken, String nonce) throws NexusException {
         GoogleTokenRequest body = new GoogleTokenRequest();
         body.idToken = idToken;
         body.clientType = CLIENT_TYPE;
+        body.nonce = nonce;
+        body.offerSignup = nonce == null ? null : Boolean.TRUE;
         return execute(api.googleSignIn(body));
+    }
+
+    /** A single-use nonce for the next Google ID token; null from a hub that has none to give. */
+    public String googleNonce() throws NexusException {
+        try {
+            GoogleNonce n = execute(api.googleNonce());
+            return n == null ? null : n.nonce;
+        } catch (NexusApiException e) {
+            if (e.isNotFound()) return null;
+            throw e;
+        }
+    }
+
+    /** Creates the account a sign-up ticket offers, and signs in. 410 once the ticket is no good. */
+    public LoginResponse googleSignUp(String ticket, String username, String password) throws NexusException {
+        GoogleSignupRequest body = new GoogleSignupRequest();
+        body.ticket = ticket;
+        body.username = username;
+        body.password = password;
+        body.clientType = CLIENT_TYPE;
+        return execute(api.googleSignUp(body));
+    }
+
+    // ---- forgotten password, own email, deleting the account (contract 2.4.0) ----
+
+    /** Always accepted, whether or not an account matches; 409 when the hub cannot send mail. */
+    public void forgotPassword(String identifier) throws NexusException {
+        ForgotPasswordRequest body = new ForgotPasswordRequest();
+        body.identifier = identifier;
+        execute(api.forgotPassword(body));
+    }
+
+    public void setEmail(String email, String currentPassword) throws NexusException {
+        SetEmailRequest body = new SetEmailRequest();
+        body.email = email;
+        body.currentPassword = currentPassword;
+        execute(api.setEmail(body));
+    }
+
+    public void resendVerification() throws NexusException {
+        execute(api.resendVerification());
+    }
+
+    /** 410 for a link that was used, replaced or has expired. */
+    public void verifyEmail(String token) throws NexusException {
+        execute(api.verifyEmail(tokenRequest(token)));
+    }
+
+    /** Give the password, or a fresh Google ID token for an account without one. */
+    public void deleteAccount(String currentPassword, String idToken) throws NexusException {
+        DeleteAccountRequest body = new DeleteAccountRequest();
+        body.currentPassword = currentPassword;
+        body.idToken = idToken;
+        execute(api.deleteAccount(body));
     }
 
     private static AccountTokenRequest tokenRequest(String token) {
@@ -376,7 +449,13 @@ public final class ApiClient {
      * off; 429 with {@code retry-after}. Never retried: the password travels once per tap.
      */
     public LoginResponse signup(String username, String password) throws NexusException {
+        return signup(username, password, null);
+    }
+
+    /** {@code email} (may be null) waits as {@code pendingEmail} until its link is opened. */
+    public LoginResponse signup(String username, String password, String email) throws NexusException {
         SignupRequest body = new SignupRequest();
+        body.email = email;
         body.username = username;
         body.password = password;
         body.clientType = CLIENT_TYPE;

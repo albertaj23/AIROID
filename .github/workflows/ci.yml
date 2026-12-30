@@ -68,6 +68,15 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
+      # Maven Central sometimes refuses GitHub's shared machines (429). Only downloads are retried.
+      - name: Download the Android image for the tests
+        working-directory: android
+        run: |
+          for wait in 20 60 120 0; do
+            ./gradlew :app:prepareRobolectricSdk --no-configuration-cache && exit 0
+            sleep "$wait"
+          done
+          exit 1
       - name: Core and app unit tests, lint
         working-directory: android
         run: ./gradlew :core:test :app:testDebugUnitTest :app:lintDebug

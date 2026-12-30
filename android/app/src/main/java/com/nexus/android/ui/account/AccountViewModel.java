@@ -33,6 +33,7 @@ public final class AccountViewModel extends ViewModel {
     private final MutableLiveData<OneShot<UiText>> message = new MutableLiveData<>();
     private final MutableLiveData<OneShot<Boolean>> signedOut = new MutableLiveData<>();
     private final MutableLiveData<String> googleClientId = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> canSendMail = new MutableLiveData<>();
 
     public AccountViewModel(NexusRepository repository, Executor io) {
         this.repository = repository;
@@ -73,6 +74,32 @@ public final class AccountViewModel extends ViewModel {
     /** The hub's web client id, for "Link Google"; null until known. */
     public LiveData<String> googleClientId() {
         return googleClientId;
+    }
+
+    /** Whether the hub can send mail; null until it has said. */
+    public LiveData<Boolean> canSendMail() {
+        return canSendMail;
+    }
+
+    public void deleteWithPassword(String password) {
+        if (password == null || password.isEmpty()) {
+            error.setValue(UiText.res(R.string.delete_needs_password));
+            return;
+        }
+        delete(password, null);
+    }
+
+    public void deleteWithGoogle(String idToken) {
+        delete(null, idToken);
+    }
+
+    /** A refusal (the last admin of a network, say) stays on the screen, in the hub's words. */
+    private void delete(String password, String idToken) {
+        run(() -> {
+            repository.deleteAccount(password, idToken);
+            Live.set(signedOut, new OneShot<>(true));
+            return UiText.res(R.string.delete_done);
+        }, true);
     }
 
     public void load() {
@@ -146,6 +173,7 @@ public final class AccountViewModel extends ViewModel {
     private void loadGoogleClientId() {
         try {
             SetupStatus setup = repository.setupStatus();
+            Live.set(canSendMail, Boolean.TRUE.equals(setup.recovery));
             if (setup.google != null) Live.set(googleClientId, setup.google.clientId);
         } catch (NexusException ignored) {
             // Offline: the sessions call reports it.

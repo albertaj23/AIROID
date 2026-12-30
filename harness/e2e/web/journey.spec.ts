@@ -11,8 +11,8 @@ async function createGroup(page: Page, name: string, deviceIds: string[]): Promi
   return ((await res.json()) as { id: string }).id;
 }
 
-test.describe('Activity journey and groups (UI3-03, design 18.5 and 18.6)', () => {
-  test('[FR-LOG-04] @realtime a command from another tab becomes a new step in its group lane', async ({
+test.describe('The last hour and rooms (design 18.5 and 18.6)', () => {
+  test('[FR-LOG-04] @realtime a command from another tab becomes a new step in its room lane', async ({
     page,
   }) => {
     const device = unique('E2E Journey');
@@ -21,12 +21,10 @@ test.describe('Activity journey and groups (UI3-03, design 18.5 and 18.6)', () =
     await createGroup(page, group, [id]);
 
     await page.goto('/events');
-    const journey = page.getByRole('region', { name: 'Activity journey' });
-    await expect(journey.getByText("Lanes show each device's current group")).toBeVisible();
-    const lane = journey.getByRole('list', { name: `${group} activity` });
+    const hour = page.getByRole('region', { name: 'The last hour' });
+    const lane = hour.getByRole('list', { name: `${group} activity` });
     await expect(lane).toBeVisible();
     const before = await lane.getByRole('listitem').count();
-    await expect(lane.getByText(`${device}: set power to On`)).toHaveCount(0);
 
     // Another tab sends the command; this one is not touched and must update by itself.
     const other = await page.context().newPage();
@@ -35,12 +33,14 @@ test.describe('Activity journey and groups (UI3-03, design 18.5 and 18.6)', () =
     await power.getByRole('switch').click();
     await expect(power.getByText('Applied')).toBeVisible();
 
-    await expect(lane.getByText(`${device}: set power to On`)).toBeVisible();
-    expect(await lane.getByRole('listitem').count()).toBeGreaterThan(before);
+    // Whichever way the new lamp started, the step says where the switch ended up.
+    const now = (await power.getByRole('switch').isChecked()) ? 'on' : 'off';
+    await expect.poll(() => lane.getByRole('listitem').count()).toBeGreaterThan(before);
+    await expect(lane.getByRole('listitem').last()).toContainText(`${device} ${now}`);
     await other.close();
   });
 
-  test('[FR-LOG-04] the Group filter narrows the timeline to the group', async ({ page }) => {
+  test('[FR-LOG-04] the Room filter narrows the page to the room', async ({ page }) => {
     const inGroup = unique('E2E In');
     const outside = unique('E2E Out');
     const group = unique('E2E Filter');
@@ -49,21 +49,20 @@ test.describe('Activity journey and groups (UI3-03, design 18.5 and 18.6)', () =
     const gid = await createGroup(page, group, [inId]);
 
     await page.goto('/events');
-    const timeline = page.locator('ol.events');
-    await expect(timeline.getByText(`${outside} was registered`)).toBeVisible();
-    await expect(timeline.getByText(`${inGroup} was registered`)).toBeVisible();
+    const lines = page.locator('.activity-line');
+    const added = (name: string) => lines.filter({ hasText: `added ${name}` });
+    await expect(added(outside)).toHaveCount(1);
+    await expect(added(inGroup)).toHaveCount(1);
 
-    // The selects' label text includes their options, so pick them by position: Device, Type, Group.
-    const filters = page.getByRole('group', { name: 'Filter events' }).getByRole('combobox');
-    await filters.nth(2).selectOption({ label: group });
+    await page.getByRole('button', { name: 'Filter' }).click();
+    const room = page.getByRole('combobox', { name: 'Room' });
+    await room.selectOption({ label: group });
     await expect(page).toHaveURL(new RegExp(`group=${gid}`));
-    await expect(timeline.getByText(`${inGroup} was registered`)).toBeVisible();
-    await expect(timeline.getByText(`${outside} was registered`)).toHaveCount(0);
-    // Each row of that group carries the group tag.
-    await expect(timeline.locator('.event__group').first()).toHaveText(group);
+    await expect(added(inGroup)).toHaveCount(1);
+    await expect(added(outside)).toHaveCount(0);
 
-    await filters.nth(2).selectOption({ label: 'Ungrouped' });
-    await expect(timeline.getByText(`${outside} was registered`)).toBeVisible();
-    await expect(timeline.getByText(`${inGroup} was registered`)).toHaveCount(0);
+    await room.selectOption({ label: 'Not in a room' });
+    await expect(added(outside)).toHaveCount(1);
+    await expect(added(inGroup)).toHaveCount(0);
   });
 });

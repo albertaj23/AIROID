@@ -8,12 +8,12 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * A join or password-reset link (ADR-0014): the emailed {@code http(s)://hub/join/<token>} and
- * {@code /reset/<token>}, or {@code nexus://join?token=…} / {@code nexus://reset?token=…} with an
+ * A join, password-reset or email-confirmation link (ADR-0014, ADR-0019): the emailed
+ * {@code http(s)://hub/join/<token>}, {@code /reset/<token>} and {@code /verify/<token>}, or {@code nexus://join?token=…} / {@code nexus://reset?token=…} with an
  * optional {@code url=} naming the hub. Parsing sends nothing anywhere.
  */
 public final class AccountUrl {
-    public enum Kind { JOIN, RESET }
+    public enum Kind { JOIN, RESET, VERIFY }
 
     /** The contract's AccountToken. */
     private static final Pattern TOKEN = Pattern.compile("^[A-Za-z0-9_-]{20,128}$");
@@ -65,6 +65,8 @@ public final class AccountUrl {
 
     private static AccountUrl parseAppLink(URI uri) {
         Kind kind = kindOf(uri.getHost());
+        // Confirmation links are web addresses only; the app never had a nexus:// form of them.
+        if (kind == Kind.VERIFY) throw new IllegalArgumentException(INVALID);
         String token = null;
         String url = null;
         String query = uri.getRawQuery();
@@ -95,6 +97,7 @@ public final class AccountUrl {
     private static Kind kindOf(String word) {
         if ("join".equalsIgnoreCase(word)) return Kind.JOIN;
         if ("reset".equalsIgnoreCase(word)) return Kind.RESET;
+        if ("verify".equalsIgnoreCase(word)) return Kind.VERIFY;
         throw new IllegalArgumentException(INVALID);
     }
 

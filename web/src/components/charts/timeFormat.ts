@@ -3,6 +3,7 @@ export const hhmm = (ms: number): string => {
   const d = new Date(ms);
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
+export const hhmmss = (ms: number): string => `${hhmm(ms)}:${pad(new Date(ms).getSeconds())}`;
 export const dayLabel = (ms: number): string => {
   const d = new Date(ms);
   return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;

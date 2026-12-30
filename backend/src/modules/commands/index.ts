@@ -28,10 +28,11 @@ import type {
 } from '@nexus/contracts';
 import type { CommandResult, DeviceCommand } from '../../core/adapter.js';
 import { checkCapabilityValue, findCapability } from '../../core/capabilities.js';
+import { actingAs } from '../../core/actor.js';
 import { NexusError } from '../../core/errors.js';
 import type { CommandCompletion } from '../../core/repositories.js';
 import { route } from '../../server/http.js';
-import { createAccess, sessionOf } from '../access/index.js';
+import { createAccess, sessionOf, type AccessSession } from '../access/index.js';
 import type { ModuleDeps, NexusModule } from '../../server/deps.js';
 import type { StateService } from '../state/index.js';
 
@@ -53,11 +54,12 @@ export interface CommandSubmission {
 
 export interface CommandsService {
   /** Validates, persists and enqueues a command. Throws NexusError for 404 and validation failures. */
-  submit(deviceId: string, request: CommandRequest): CommandSubmission;
+  submit(deviceId: string, request: CommandRequest, actorId?: string): CommandSubmission;
   /** submit + wait up to config.commandWaitMs. `final` is false when the wait limit was hit. */
   execute(
     deviceId: string,
     request: CommandRequest,
+    actorId?: string,
   ): Promise<{ record: CommandRecord; final: boolean }>;
   /** Resolves when every queued command has finished (tests, shutdown). */
   idle(): Promise<void>;
@@ -89,6 +91,13 @@ export function createCommandsModule(
   /** `${deviceId}|${capability}` → id of the command whose value is currently in desired. */
   const desiredOwner = new Map<string, string>();
   const ownerKey = (deviceId: string, cap: string) => `${deviceId}|${cap}`;
+
+  /** A repeated key answers with the first record: its sender is named only to who may know. */
+  const forCaller = (session: AccessSession, record: CommandRecord): CommandRecord => {
+    if (!record.actor || access.canReadCommand(session, record)) return record;
+    const { actor: _actor, ...rest } = record;
+    return rest;
+  };
 
   const publishCompleted = (command: CommandRecord) =>
     bus.publish({ type: 'command.completed', command, at: clock.nowIso() });
@@ -158,10 +167,10 @@ export function createCommandsModule(
         state.clearDesired(record.deviceId, releaseDesired());
         completion = { status: 'failed', error: { code: result.code, message: result.message } };
       } else {
-        const res = state.apply(record.deviceId, {
-          reported: result.reported,
-          clearDesired: releaseDesired(),
-        });
+        const reported = result.reported;
+        const res = actingAs(record.actor?.id, () =>
+          state.apply(record.deviceId, { reported, clearDesired: releaseDesired() }),
+        );
         completion = res
           ? { status: 'succeeded', resultVersion: res.state.version }
           : { status: 'succeeded' };
@@ -196,7 +205,11 @@ export function createCommandsModule(
     throw new NexusError(code, message, { commandId: record.id });
   };
 
-  const submit = (deviceId: string, submitted: CommandRequest): CommandSubmission => {
+  const submit = (
+    deviceId: string,
+    submitted: CommandRequest,
+    actorId?: string,
+  ): CommandSubmission => {
     const { idempotencyKey, ...rest } = submitted;
     const request = rest as CommandRequest;
     const device = repos.devices.get(deviceId, { withState: true });
@@ -220,9 +233,11 @@ export function createCommandsModule(
         };
       }
     }
+    const user = actorId === undefined ? undefined : repos.users.get(actorId);
     const base: CommandRecord = {
       id: ids.next('command'),
       deviceId,
+      ...(user ? { actor: { id: user.id, username: user.username } } : {}),
       request,
       ...(idempotencyKey !== undefined ? { idempotencyKey } : {}),
       status: 'pending',
@@ -261,8 +276,8 @@ export function createCommandsModule(
     return { accepted: base, done };
   };
 
-  const execute = async (deviceId: string, request: CommandRequest) => {
-    const { accepted, done } = submit(deviceId, request);
+  const execute = async (deviceId: string, request: CommandRequest, actorId?: string) => {
+    const { accepted, done } = submit(deviceId, request, actorId);
     return new Promise<{ record: CommandRecord; final: boolean }>((resolve) => {
       const timer = clock.setTimeout(
         () => resolve({ record: repos.commands.get(accepted.id) ?? accepted, final: false }),
@@ -312,10 +327,11 @@ export function createCommandsModule(
     routes: (scope) => {
       route(scope, 'executeCommand', async (req, reply) => {
         const { id } = req.params as { id: string };
-        access.requireDevice(sessionOf(req), id);
-        const { record, final } = await execute(id, req.body as CommandRequest);
+        const session = sessionOf(req);
+        access.requireDevice(session, id);
+        const { record, final } = await execute(id, req.body as CommandRequest, session.user.id);
         reply.code(final ? 200 : 202);
-        return record;
+        return forCaller(session, record);
       });
 
       // ADR-0011: one set for every member of a group; each member gets its own command.
@@ -323,7 +339,8 @@ export function createCommandsModule(
         const { id } = req.params as { id: string };
         const body = req.body as GroupCommandRequest;
         // A group the caller was not granted looks exactly like an unknown one (ADR-0015).
-        const group = access.canControlGroup(sessionOf(req), id) ? repos.groups.get(id) : undefined;
+        const session = sessionOf(req);
+        const group = access.canControlGroup(session, id) ? repos.groups.get(id) : undefined;
         if (!group) throw new NexusError('NOT_FOUND', `Group ${id} not found`, { groupId: id });
         const items: GroupCommandResponse['items'] = [];
         for (const deviceId of group.deviceIds) {
@@ -349,7 +366,7 @@ export function createCommandsModule(
             items.push({
               deviceId,
               outcome: 'submitted',
-              command: submit(deviceId, request).accepted,
+              command: forCaller(session, submit(deviceId, request, session.user.id).accepted),
             });
           } catch (err) {
             // A value this member rejects (e.g. out of its range) is a rejected command on that member,
@@ -384,7 +401,11 @@ export function createCommandsModule(
       route(scope, 'listDeviceCommands', async (req) => {
         const { id } = req.params as { id: string };
         const { limit, before } = req.query as { limit: number; before?: string };
-        access.requireDevice(sessionOf(req), id);
+        const session = sessionOf(req);
+        access.requireDevice(session, id);
+        // ADR-0020: one device is in one network, so the whole history is seen or none of it.
+        const network = repos.devices.networkIdOf(id) ?? repos.commands.networkOfDevice(id);
+        if (!access.canSeeActivity(session, network)) return { items: [] };
         const page = repos.commands.listByDevice(id, {
           limit,
           ...(before !== undefined ? { before } : {}),
@@ -404,7 +425,10 @@ export function createCommandsModule(
           repos.devices.networkIdOf(deviceId) !== undefined
             ? access.canSeeDevice(session, deviceId)
             : access.managedNetworkIds(session).has(repos.commands.networkOf(id) ?? '');
-        const command = found && visible(found.deviceId) ? found : undefined;
+        const command =
+          found && visible(found.deviceId) && access.canReadCommand(session, found)
+            ? found
+            : undefined;
         if (!command)
           throw new NexusError('NOT_FOUND', `Command ${id} not found`, { commandId: id });
         return command;

@@ -5,6 +5,8 @@ import androidx.lifecycle.MutableLiveData;
 import com.nexus.core.dto.UdpDeviceCredentials;
 import com.nexus.core.dto.ServerUdpInfo;
 import com.nexus.core.dto.GoogleAccountStatus;
+import com.nexus.core.dto.GoogleSignInResponse;
+import com.nexus.core.dto.GoogleSignupOffer;
 import com.nexus.core.dto.Access;
 import com.nexus.core.AccountUrl;
 import com.nexus.core.ApiClient;
@@ -63,6 +65,7 @@ import com.nexus.core.present.MembershipMove;
 import com.nexus.core.ws.Payloads;
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -103,6 +106,7 @@ public final class DefaultRepository implements NexusRepository {
     private volatile String signOutReason;
 
     private final MutableLiveData<String> selectedLive = new MutableLiveData<>();
+    private final MutableLiveData<Set<String>> activityHiddenLive = new MutableLiveData<>(Collections.emptySet());
     /**
      * Guards the network selection. Never taken while holding the store's lock, and nothing under it
      * takes this object's monitor.
@@ -129,6 +133,12 @@ public final class DefaultRepository implements NexusRepository {
      *     stale marking (ADR-0008); timers run on {@code scheduler}.
      */
     public DefaultRepository(ServerPrefs prefs, TokenStore tokens, Scheduler scheduler, Executor realtimeIo, LongSupplier clock) {
+        this(prefs, tokens, scheduler, realtimeIo, clock, null);
+    }
+
+    /** @param onlineHub the hub this build opens to until the person chooses one; may be null. */
+    public DefaultRepository(ServerPrefs prefs, TokenStore tokens, Scheduler scheduler, Executor realtimeIo, LongSupplier clock,
+            ServerConfig onlineHub) {
         this.prefs = prefs;
         this.tokens = tokens;
         this.scheduler = scheduler;
@@ -136,6 +146,7 @@ public final class DefaultRepository implements NexusRepository {
         this.sync = new SyncMonitor(scheduler, clock, s -> Live.set(syncLive, s));
         this.config = prefs.load();
         tokens.migrateLegacy(config == null ? null : config.hubKey());
+        if (config == null) config = onlineHub; // not saved: a hub the person chooses always wins
         store.addListener(s -> Live.set(storeLive, s.only(selected)));
     }
 
@@ -221,6 +232,7 @@ public final class DefaultRepository implements NexusRepository {
                 @Override
                 public void onAccessChanged(Access access) {
                     applyAccess(access);
+                    refreshActivityAccessQuietly();
                 }
 
                 /** Access or role may have changed while disconnected (there is no message for that). */
@@ -314,9 +326,72 @@ public final class DefaultRepository implements NexusRepository {
     }
 
     @Override
-    public void googleSignIn(String idToken) throws NexusException {
+    public String googleNonce() throws NexusException {
+        return api().googleNonce();
+    }
+
+    @Override
+    public GoogleSignupOffer googleSignIn(String idToken, String nonce) throws NexusException {
         ApiClient a = api();
-        signedIn(a, a.googleSignIn(idToken));
+        GoogleSignInResponse r = a.googleSignIn(idToken, nonce);
+        if (r != null && r.signup != null) return r.signup;
+        signedIn(a, r);
+        return null;
+    }
+
+    @Override
+    public void googleSignUp(String ticket, String username, String password) throws NexusException {
+        ApiClient a = api();
+        signedIn(a, a.googleSignUp(ticket, username, password));
+    }
+
+    @Override
+    public void forgotPassword(String identifier) throws NexusException {
+        api().forgotPassword(identifier);
+    }
+
+    @Override
+    public void verifyEmail(String token) throws NexusException {
+        api().verifyEmail(token);
+        refreshMeQuietly(); // the banner goes, if it was this account's address
+    }
+
+    @Override
+    public void resendVerification() throws NexusException {
+        guard(() -> {
+            api().resendVerification();
+            return null;
+        });
+    }
+
+    @Override
+    public void setEmail(String email, String currentPassword) throws NexusException {
+        guard(() -> {
+            api().setEmail(email, currentPassword);
+            return null;
+        });
+        refreshMeQuietly();
+    }
+
+    @Override
+    public void deleteAccount(String currentPassword, String idToken) throws NexusException {
+        RealtimeClient open;
+        synchronized (this) {
+            open = realtime;
+        }
+        // The hub closes the socket as it deletes: stop first, so that is not read as being signed out.
+        if (open != null) open.stop();
+        try {
+            guard(() -> {
+                api().deleteAccount(currentPassword, idToken);
+                return null;
+            });
+        } catch (NexusException e) {
+            boolean ended = e instanceof NexusApiException api && api.isUnauthenticated();
+            if (open != null && !ended && isLoggedIn()) startRealtime();
+            throw e;
+        }
+        clearSession();
     }
 
     @Override
@@ -363,7 +438,28 @@ public final class DefaultRepository implements NexusRepository {
             Live.set(userLive, u);
             Live.set(googleLive, me == null ? null : me.google);
         }
+        refreshActivityAccessQuietly();
         return u;
+    }
+
+    /** Reads which networks hide their activity from this account; a failure keeps the last answer. */
+    private void refreshActivityAccessQuietly() {
+        realtimeIo.execute(() -> {
+            try {
+                if (!isLoggedIn()) return;
+                ApiClient a = api();
+                String asked = tokenFor(a.config());
+                Set<String> hidden = new HashSet<>();
+                for (MyNetwork n : guard(a::listNetworks)) if (Boolean.FALSE.equals(n.canSeeActivity)) hidden.add(n.id);
+                synchronized (this) {
+                    // As in refreshMe: an answer about a session that is gone says nothing about this one.
+                    if (!a.config().equals(config) || !Objects.equals(asked, tokenFor(config))) return;
+                    Live.set(activityHiddenLive, Collections.unmodifiableSet(hidden));
+                }
+            } catch (NexusException ignored) {
+                // The next access change or resync asks again.
+            }
+        });
     }
 
     private void forgetAccount() {
@@ -377,6 +473,7 @@ public final class DefaultRepository implements NexusRepository {
         Live.set(userLive, null);
         Live.set(accessLive, null);
         Live.set(googleLive, null);
+        Live.set(activityHiddenLive, Collections.emptySet());
     }
 
     /** {@code GET /auth/me} off the caller's thread; a failure here is not the user's problem. */
@@ -565,6 +662,11 @@ public final class DefaultRepository implements NexusRepository {
     }
 
     @Override
+    public LiveData<Set<String>> hiddenActivityNetworks() {
+        return activityHiddenLive;
+    }
+
+    @Override
     public LiveData<String> selectedNetwork() {
         return selectedLive;
     }
@@ -587,9 +689,9 @@ public final class DefaultRepository implements NexusRepository {
     }
 
     @Override
-    public void signup(String username, String password) throws NexusException {
+    public void signup(String username, String password, String email) throws NexusException {
         ApiClient a = api();
-        signedIn(a, a.signup(username, password));
+        signedIn(a, a.signup(username, password, email));
     }
 
     @Override

@@ -71,10 +71,13 @@ export function navFor(who: {
   noNetwork: boolean;
   /** Memberships are known and there is at least one. */
   networks: boolean;
+  /** False when no network in view shows this account its activity. */
+  activity?: boolean;
 }): Nav {
   const admin = [...(who.hubAdmin ? [HUB_NAV] : []), ...(who.manager ? [MANAGE_NAV] : [])];
   if (who.noNetwork) return { main: [WELCOME_NAV], admin };
-  return { main: who.networks ? [...NAV_ITEMS, NETWORKS_NAV] : NAV_ITEMS, admin };
+  const items = who.activity === false ? NAV_ITEMS.filter((i) => i.to !== '/events') : NAV_ITEMS;
+  return { main: who.networks ? [...items, NETWORKS_NAV] : items, admin };
 }
 
 /** Destinations for the command palette: every entry, including palette-only ones. */

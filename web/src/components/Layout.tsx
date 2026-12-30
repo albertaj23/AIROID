@@ -10,6 +10,7 @@ import {
   useSyncStatus,
 } from '../app/hooks';
 import { activeOf } from '../app/network';
+import { useActivityAccess, useForgetHiddenActivity } from '../app/useActivityAccess';
 import { AccessNotices } from './AccessNotices';
 import { useTheme } from '../lib/themeCore';
 import { deferred, useIdlePreload, useOnceWanted } from '../lib/deferred';
@@ -51,9 +52,11 @@ export function Layout() {
   const memberships = useMemberships();
   const noNetwork = memberships !== undefined && activeOf(memberships).length === 0;
   const networks = (memberships?.length ?? 0) > 0;
+  const activity = useActivityAccess().allowed;
+  useForgetHiddenActivity();
   const nav = useMemo(
-    () => navFor({ hubAdmin, manager, noNetwork, networks }),
-    [hubAdmin, manager, noNetwork, networks],
+    () => navFor({ hubAdmin, manager, noNetwork, networks, activity }),
+    [hubAdmin, manager, noNetwork, networks, activity],
   );
   const signOut = useCallback(() => void auth.logout(), [auth]);
 
@@ -74,7 +77,9 @@ export function Layout() {
     const main = noNetwork
       ? nav.main
       : [
-          ...MAIN_NAV.filter((p) => manager || p.to !== '/devices/new'),
+          ...MAIN_NAV.filter(
+            (p) => (manager || p.to !== '/devices/new') && (activity || p.to !== '/events'),
+          ),
           ...(networks ? [NETWORKS_NAV] : []),
         ];
     const pages = [
@@ -114,7 +119,7 @@ export function Layout() {
         run: signOut,
       },
     ];
-  }, [devices, manager, nav, navigate, networks, noNetwork, signOut, theme, toggleTheme]);
+  }, [activity, devices, manager, nav, navigate, networks, noNetwork, signOut, theme, toggleTheme]);
 
   const shellClass = phone ? 'app-shell app-shell--dock' : 'app-shell';
   return (

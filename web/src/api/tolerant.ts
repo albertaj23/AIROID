@@ -1,6 +1,7 @@
 import {
   Capability,
   DeviceType,
+  EventType,
   type Device,
   type DiscoveryCandidate,
   type ScalarValue,
@@ -50,6 +51,8 @@ const KNOWN_TYPES: ReadonlySet<string> = new Set(
 );
 /** Device types this contract version defines. */
 const KNOWN_DEVICE_TYPES: ReadonlySet<string> = new Set(DeviceType.options);
+
+const KNOWN_EVENT_TYPES: ReadonlySet<string> = new Set(EventType.options);
 
 type Path = (string | number)[];
 /** A value to put at `path` in the parsed result. */
@@ -101,6 +104,19 @@ function prepare(node: unknown, path: Path, swaps: Swap[]): void {
     return;
   }
   if (!isRecord(node)) return;
+  // An event of a newer kind is shown in general words rather than emptying the whole page.
+  if (
+    typeof node.id === 'string' &&
+    node.id.startsWith('evt_') &&
+    typeof node.type === 'string' &&
+    typeof node.timestamp === 'string' &&
+    isRecord(node.payload) &&
+    !KNOWN_EVENT_TYPES.has(node.type)
+  ) {
+    swaps.push({ path: [...path, 'type'], value: node.type });
+    node.type = 'server.started';
+    return;
+  }
   const caps = node.capabilities;
   if (Array.isArray(caps)) {
     const names = new Set<string>();

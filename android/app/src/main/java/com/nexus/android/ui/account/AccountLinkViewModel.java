@@ -20,7 +20,7 @@ import com.nexus.core.dto.SetupStatus;
 import java.util.concurrent.Executor;
 
 /**
- * Join and password reset from a link (ADR-0014). Nothing is sent to a hub other than the
+ * Join, password reset and email confirmation from a link (ADR-0014, ADR-0019). Nothing is sent to a hub other than the
  * configured one until the user confirms it (as with pairing links, AND-003). The token stays in
  * memory and is only ever sent in request bodies.
  */
@@ -37,7 +37,10 @@ public final class AccountLinkViewModel extends ViewModel {
         FAILED,
         FORM,
         /** The password was reset. */
-        RESET_DONE
+        RESET_DONE,
+        /** Confirm an email address: nothing is sent until the button (mail scanners open links). */
+        VERIFY,
+        VERIFY_DONE
     }
 
     public static final class Screen {
@@ -129,6 +132,10 @@ public final class AccountLinkViewModel extends ViewModel {
     public void load() {
         if (link == null) return;
         AccountUrl current = link;
+        if (current.kind() == AccountUrl.Kind.VERIFY) {
+            show(Stage.VERIFY, UiText.res(R.string.verify_ask));
+            return;
+        }
         show(Stage.LOADING, null);
         io.execute(() -> {
             String clientId = null;
@@ -150,9 +157,18 @@ public final class AccountLinkViewModel extends ViewModel {
         });
     }
 
+    public void verifyEmail() {
+        if (Boolean.TRUE.equals(busy.getValue()) || link == null || link.kind() != AccountUrl.Kind.VERIFY) return;
+        AccountUrl current = link;
+        attempt(() -> {
+            repository.verifyEmail(current.token());
+            Live.set(screen, new Screen(Stage.VERIFY_DONE, current.kind(), UiText.res(R.string.verify_done), null, null));
+        });
+    }
+
     /** Join: set the password and sign in. Reset: set the new password. */
     public void submit(String password, String confirm) {
-        if (Boolean.TRUE.equals(busy.getValue()) || link == null) return;
+        if (Boolean.TRUE.equals(busy.getValue()) || link == null || link.kind() == AccountUrl.Kind.VERIFY) return;
         UiText problem = AccountForm.checkPassword(password, confirm);
         if (problem != null) {
             error.setValue(problem);
@@ -221,7 +237,8 @@ public final class AccountLinkViewModel extends ViewModel {
     }
 
     private static Screen expired(AccountUrl.Kind kind) {
-        int text = kind == AccountUrl.Kind.JOIN ? R.string.link_join_expired : R.string.link_reset_expired;
+        int text = kind == AccountUrl.Kind.JOIN ? R.string.link_join_expired
+                : kind == AccountUrl.Kind.VERIFY ? R.string.verify_gone : R.string.link_reset_expired;
         return new Screen(Stage.EXPIRED, kind, UiText.res(text), null, null);
     }
 

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { groups } from '../mocks/factories';
 import { api, http, HttpResponse } from '../mocks/handlers';
@@ -45,12 +45,16 @@ describe('Activity page', () => {
     server.use(http.get(api('/events'), () => HttpResponse.json({ items })));
     renderApp('/events');
     await connectRealtime();
-    await waitFor(() => expect(fake.instance.setOption).toHaveBeenCalled());
-    const options = fake.instance.setOption.mock.calls.map(
-      (c) => c[0] as { series: { data: unknown[] }[] },
-    );
-    const all = JSON.stringify(options);
-    expect(all).toContain('Commands done');
+    // The charts are behind "Trends", which starts closed.
+    const trends = await screen.findByText('Trends');
+    expect(fake.init).not.toHaveBeenCalled();
+    act(() => trends.click());
+    const drawn = () =>
+      fake.instance.setOption.mock.calls.map((c) => c[0] as { series: { data: unknown[] }[] });
+    // Each chart draws when its own code has loaded.
+    await waitFor(() => expect(JSON.stringify(drawn())).toContain('Commands done'));
+    await waitFor(() => expect(drawn().some((o) => o.series.length >= 5)).toBe(true));
+    const options = drawn();
     // 2 succeeded, 1 failed, 1 state change in the hourly buckets: counts add up to 4.
     const stacked = options.find((o) => o.series.length >= 5)!;
     const total = stacked.series.reduce(
@@ -65,7 +69,7 @@ describe('Activity page', () => {
     server.use(http.get(api('/events'), () => HttpResponse.json({ items: [] })));
     renderApp('/events');
     await connectRealtime();
-    expect(await screen.findByText(/Events appear here/)).toBeInTheDocument();
+    expect(await screen.findByText(/to your devices appear here/)).toBeInTheDocument();
     expect(fake.init).not.toHaveBeenCalled();
   });
 

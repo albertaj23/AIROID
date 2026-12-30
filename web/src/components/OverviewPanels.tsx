@@ -2,13 +2,15 @@ import { useQuery } from '@tanstack/react-query';
 import { errorMessage } from '../api/errors';
 import { useNetworkScope, useServices, useSyncStatus } from '../app/hooks';
 import { queryKeys } from '../app/services';
+import { useActivityAccess } from '../app/useActivityAccess';
+import { withoutEchoes } from '../lib/activity/feed';
 import { isLoopbackUrl } from '../lib/connectLink';
 import { absoluteTime, durationText } from '../lib/format';
 import { SYNC_TEXT } from '../realtime/syncStatus';
 import { STALE_TEXT } from './ConnectionIndicator';
 import { Journey } from './journey/Journey';
 import { PANEL_EVENTS, PANEL_WINDOW_MS } from './journey/journeyModel';
-import { useLiveRefetch } from './journey/useJourneyData';
+import { useJourneyNames, useLiveRefetch } from './journey/useJourneyData';
 import { CopyButton } from './widgets/CopyButton';
 import { NavButton } from './ui/NavButton';
 
@@ -114,6 +116,14 @@ export function HubCard() {
  * compact into each lane's trail. Refetches (throttled) when the realtime store reports a change.
  */
 export function RecentActivity() {
+  const access = useActivityAccess();
+  // Someone who may not see activity does not get the card, or the request behind it.
+  return access.ready && access.allowed ? <RecentActivityCard /> : null;
+}
+
+function RecentActivityCard() {
+  const names = useJourneyNames();
+  const visible = useActivityAccess().visible;
   const { api, now } = useServices();
   const networkId = useNetworkScope();
   const q = useQuery({
@@ -127,7 +137,7 @@ export function RecentActivity() {
       <div className="overview-card__head">
         <h2 id="recent-title">Recent activity</h2>
         <NavButton to="/events" size="sm">
-          All events
+          All activity
         </NavButton>
       </div>
       {q.isPending ? (
@@ -143,7 +153,7 @@ export function RecentActivity() {
         <p className="muted">No events recorded yet.</p>
       ) : (
         <Journey
-          events={q.data!.items}
+          events={withoutEchoes(visible(q.data!.items), names.context)}
           now={now()}
           windowMs={PANEL_WINDOW_MS}
           laneHref={(lane) => `/events?group=${encodeURIComponent(lane)}`}

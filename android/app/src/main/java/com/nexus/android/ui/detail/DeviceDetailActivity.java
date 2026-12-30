@@ -22,11 +22,13 @@ import com.nexus.android.ui.history.CommandHistoryActivity;
 import com.nexus.android.ui.groups.GroupChoice;
 import com.nexus.android.ui.groups.MoveConfirm;
 import com.nexus.core.dto.Device;
+import com.nexus.core.present.ActivityAccessRules;
 import com.nexus.core.dto.Group;
 import com.nexus.core.present.DeviceForms;
 import com.nexus.core.present.DevicePresenter;
 import com.nexus.core.present.GroupMoves;
 import java.util.List;
+import java.util.Set;
 
 /** Device detail: status, generated controls, edit / remove / simulator online toggle. */
 public class DeviceDetailActivity extends BaseActivity {
@@ -70,6 +72,7 @@ public class DeviceDetailActivity extends BaseActivity {
             bindUdp(d);
             invalidateOptionsMenu();
         });
+        repository().hiddenActivityNetworks().observe(this, h -> invalidateOptionsMenu());
         vm.udpInfo().observe(this, info -> bindUdp(vm.device().getValue()));
         observeAccess(() -> {
             bindUdp(vm.device().getValue());
@@ -105,6 +108,9 @@ public class DeviceDetailActivity extends BaseActivity {
         boolean manage = manages(d);
         sim.setVisible(simulated && manage);
         menu.findItem(R.id.action_edit).setVisible(manage);
+        // A device's history is activity: hidden where its network hides activity from this account.
+        Set<String> hidden = repository().hiddenActivityNetworks().getValue();
+        menu.findItem(R.id.action_history).setVisible(d != null && ActivityAccessRules.allowed(d.networkId, hidden));
         menu.findItem(R.id.action_remove).setVisible(manage);
         if (simulated) sim.setTitle("offline".equals(d.status) ? R.string.menu_sim_online : R.string.menu_sim_offline);
         return super.onPrepareOptionsMenu(menu);

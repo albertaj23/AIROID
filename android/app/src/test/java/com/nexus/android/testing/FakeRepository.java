@@ -245,10 +245,64 @@ public final class FakeRepository implements NexusRepository {
     }
 
     @Override
-    public void googleSignIn(String idToken) throws NexusException {
+    public com.nexus.core.dto.GoogleSignupOffer googleSignIn(String idToken, String nonce) throws NexusException {
         calls.add("googleSignIn " + idToken);
+        googleNonces.add(String.valueOf(nonce));
         accountFail();
+        if (signupOffer != null) return signupOffer;
         signIn("sam");
+        return null;
+    }
+
+    // ---- accounts on the online hub (AND-010) ----
+    public String nonce = "test-nonce-0123456789";
+    public NexusException nonceError;
+    public final List<String> googleNonces = new CopyOnWriteArrayList<>();
+    public com.nexus.core.dto.GoogleSignupOffer signupOffer;
+
+    @Override
+    public String googleNonce() throws NexusException {
+        calls.add("googleNonce");
+        if (nonceError != null) throw nonceError;
+        return nonce;
+    }
+
+    @Override
+    public void googleSignUp(String ticket, String username, String password) throws NexusException {
+        calls.add("googleSignUp " + ticket + " " + username + " " + password);
+        accountFail();
+        signIn(username);
+    }
+
+    @Override
+    public void forgotPassword(String identifier) throws NexusException {
+        calls.add("forgot " + identifier);
+        accountFail();
+    }
+
+    @Override
+    public void verifyEmail(String token) throws NexusException {
+        calls.add("verifyEmail " + token);
+        accountFail();
+    }
+
+    @Override
+    public void resendVerification() throws NexusException {
+        calls.add("resend");
+        accountFail();
+    }
+
+    @Override
+    public void setEmail(String email, String currentPassword) throws NexusException {
+        calls.add("setEmail " + email + " " + currentPassword);
+        accountFail();
+    }
+
+    @Override
+    public void deleteAccount(String currentPassword, String idToken) throws NexusException {
+        calls.add("deleteAccount " + currentPassword + " " + idToken);
+        accountFail();
+        clearSession();
     }
 
     @Override
@@ -776,6 +830,7 @@ public final class FakeRepository implements NexusRepository {
     public CreateNetworkResponse created;
     /** Passwords received, to prove they are passed through once. */
     public final List<String> signups = new CopyOnWriteArrayList<>();
+    public final List<String> signupEmails = new CopyOnWriteArrayList<>();
 
     private void maybeFailNetwork() throws NexusException {
         NexusException e = networkError;
@@ -783,7 +838,8 @@ public final class FakeRepository implements NexusRepository {
         if (e != null) throw e;
     }
 
-    @Override public void signup(String username, String password) throws NexusException {
+    @Override public void signup(String username, String password, String email) throws NexusException {
+        signupEmails.add(String.valueOf(email));
         calls.add("signup " + username);
         signups.add(password);
         if (signupError != null) throw signupError;
@@ -791,6 +847,9 @@ public final class FakeRepository implements NexusRepository {
     }
 
     @Override public LiveData<String> selectedNetwork() { return selected; }
+    /** Networks whose activity the hub hides from the account (contract 2.4.0); tests set it. */
+    public final MutableLiveData<java.util.Set<String>> activityHidden = new MutableLiveData<>(java.util.Collections.emptySet());
+    @Override public LiveData<java.util.Set<String>> hiddenActivityNetworks() { return activityHidden; }
 
     @Override public void selectNetwork(String networkId) {
         calls.add("select " + networkId);

@@ -76,6 +76,7 @@ describe('the network switcher (FR-UI-01)', () => {
     await user.selectOptions(switcher(), LAKE);
     await waitFor(() => expect(lastQuery('/events').get('networkId')).toBe(LAKE));
     // The charts read the log in pages of 200; those are narrowed too.
+    await user.click(await screen.findByText('Trends'));
     await waitFor(() =>
       expect(
         calls('GET', '/events').some(
@@ -83,7 +84,8 @@ describe('the network switcher (FR-UI-01)', () => {
         ),
       ).toBe(true),
     );
-    const groups = screen.getByRole('combobox', { name: /group/i });
+    await user.click(screen.getByRole('button', { name: 'Filter' }));
+    const groups = screen.getByRole('combobox', { name: 'Room' });
     expect(within(groups).queryByRole('option', { name: /Bedroom/ })).toBeNull();
     expect(within(groups).getByRole('option', { name: /Empty/ })).toBeInTheDocument();
   });

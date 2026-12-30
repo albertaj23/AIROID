@@ -63,6 +63,7 @@ public class DefaultRepositoryTest {
     private final List<RecordedRequest> requests = new CopyOnWriteArrayList<>();
     private final String issuedToken = "test-" + UUID.randomUUID();
     private volatile int devicesStatus = 200;
+    private volatile MockResponse deleteAnswer;
     /** The member's access lost: the hub lists nothing any more. */
     private volatile boolean hidden;
     private DefaultRepository repo;
@@ -119,7 +120,7 @@ public class DefaultRepositoryTest {
                             + "\"createdAt\":\"2026-12-23T10:15:01.123Z\"},\"session\":{\"id\":\"ses_01JF8Z3W5Q9V2K7M4N6P8R0001\","
                             + "\"clientType\":\"android\",\"expiresAt\":\"2027-01-22T10:15:30.123Z\"},\"token\":\"" + issuedToken + "\"}");
                 }
-                if (t.equals("/api/v1/auth/me")) {
+                if (t.equals("/api/v1/auth/me") && r.getMethod().equals("GET")) {
                     CountDownLatch gate = meGate;
                     if (gate != null) {
                         meAsked.countDown();
@@ -153,6 +154,14 @@ public class DefaultRepositoryTest {
                     return json(200, membership(false));
                 }
                 if (t.equals("/api/v1/groups")) return json(200, "{\"items\":[" + Json.toJson(TestData.group()) + "]}");
+                if (t.equals("/api/v1/networks")) {
+                    CountDownLatch gate = networksGate;
+                    if (gate != null) {
+                        networksAsked.countDown();
+                        gate.await(5, TimeUnit.SECONDS);
+                    }
+                    return json(200, networksBody);
+                }
                 if (t.endsWith("/commands")) return json(200, "{\"id\":\"cmd_01JF8Z3W5Q9V2K7M4N6P8R0001\",\"deviceId\":\"" + TestData.LIGHT
                         + "\",\"request\":{\"type\":\"set\",\"capability\":\"power\",\"value\":true},\"status\":\"succeeded\","
                         + "\"createdAt\":\"2026-12-23T10:15:01.123Z\"}");
@@ -161,6 +170,14 @@ public class DefaultRepositoryTest {
                 if (t.equals("/api/v1/devices") && r.getMethod().equals("POST")) {
                     return json(201, Json.toJson(TestData.sensor()));
                 }
+                if (t.equals("/api/v1/auth/google/nonce")) {
+                    return json(200, "{\"nonce\":\"test-nonce-0123456789\",\"expiresAt\":\"2026-12-29T10:15:30.123Z\"}");
+                }
+                if (t.equals("/api/v1/auth/google/token")) {
+                    return json(200, "{\"signup\":{\"ticket\":\"test-ticket-0123456789012345\",\"email\":\"meera@example.com\","
+                            + "\"suggestedUsername\":\"meera\",\"expiresAt\":\"2026-12-29T10:15:30.123Z\"}}");
+                }
+                if (t.equals("/api/v1/auth/me") && r.getMethod().equals("DELETE")) return deleteAnswer;
                 return json(404, "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no route\"}}");
             }
         });
@@ -197,6 +214,57 @@ public class DefaultRepositoryTest {
         idle();
         assertEquals(List.of(TestData.GROUP), repo.store().getValue().device(TestData.LIGHT).groupIds);
         assertTrue(requests.get(requests.size() - 1).getBody().utf8().contains(TestData.LIGHT));
+    }
+
+    /** What GET /networks answers; tests set it. */
+    private volatile String networksBody = "{\"items\":[]}";
+    /** While set, GET /networks answers only after it opens. */
+    private volatile CountDownLatch networksGate;
+    private final CountDownLatch networksAsked = new CountDownLatch(1);
+
+    @Test
+    public void FR_LOG_04_networksThatHideActivityAreReadFromGetNetworks() throws Exception {
+        networksBody = "{\"items\":["
+                + "{\"id\":\"net_hidden\",\"name\":\"Home\",\"role\":\"member\",\"status\":\"active\",\"canSeeActivity\":false},"
+                + "{\"id\":\"net_shown\",\"name\":\"Office\",\"role\":\"member\",\"status\":\"active\",\"canSeeActivity\":true},"
+                + "{\"id\":\"net_absent\",\"name\":\"Club\",\"role\":\"member\",\"status\":\"active\"}]}";
+        repo.login("admin", "pw-" + UUID.randomUUID());
+        assertTrue(repo.hiddenActivityNetworks().getValue().isEmpty());
+        repo.refreshMe();
+        // Only an explicit false hides; a field the hub does not send hides nothing.
+        awaitHidden(java.util.Set.of("net_hidden"));
+        // An empty answer decides nothing new: the hub still refuses what it must.
+        networksBody = "{\"items\":[]}";
+        repo.refreshMe();
+        awaitHidden(java.util.Set.of());
+    }
+
+    @Test
+    public void FR_AUTH_01_whoSeesActivityThatArrivesAfterSignOutIsDropped() throws Exception {
+        networksBody = "{\"items\":[{\"id\":\"net_hidden\",\"name\":\"Home\",\"role\":\"member\","
+                + "\"status\":\"active\",\"canSeeActivity\":false}]}";
+        repo.login("sam", "pw-" + UUID.randomUUID());
+        CountDownLatch gate = new CountDownLatch(1);
+        networksGate = gate;
+        repo.refreshMe();
+        assertTrue(networksAsked.await(5, TimeUnit.SECONDS));
+
+        repo.clearSession();
+        gate.countDown();
+        io.submit(() -> { }).get(10, TimeUnit.SECONDS); // the late answer has been handled
+        idle();
+
+        assertTrue(repo.hiddenActivityNetworks().getValue().isEmpty());
+    }
+
+    /** The refresh runs off the main thread: wait for the answer, with a deadline. */
+    private void awaitHidden(java.util.Set<String> want) throws InterruptedException {
+        long deadline = System.nanoTime() + 5_000_000_000L;
+        while (!want.equals(repo.hiddenActivityNetworks().getValue())) {
+            idle();
+            if (System.nanoTime() > deadline) fail("hidden networks " + repo.hiddenActivityNetworks().getValue());
+            Thread.sleep(10);
+        }
     }
 
     private static void idle() {
@@ -478,5 +546,51 @@ public class DefaultRepositoryTest {
         assertNull(repo.user().getValue());
         assertNull(repo.access().getValue());
         assertNull(repo.google().getValue());
+    }
+
+    @Test
+    public void theBuildsOnlineHubIsUsedUntilThePersonChoosesAnother() {
+        ServerConfig online = ServerConfig.parse("https://hub.example.com", "");
+        ServerPrefs fresh = new ServerPrefs(ApplicationProvider.<Context>getApplicationContext()
+                .getSharedPreferences("repo-test-" + UUID.randomUUID(), Context.MODE_PRIVATE));
+        DefaultRepository first = new DefaultRepository(fresh, tokens, (task, delay) -> () -> {}, io, () -> SYNC_CLOCK, online);
+        assertEquals(online, first.server());
+        assertNull("nothing was chosen", fresh.load());
+
+        ServerConfig own = ServerConfig.of("192.168.1.20", 3000);
+        first.saveServer(own);
+        DefaultRepository next = new DefaultRepository(fresh, tokens, (task, delay) -> () -> {}, io, () -> SYNC_CLOCK, online);
+        assertEquals("a chosen hub is kept", own, next.server());
+    }
+
+    @Test
+    public void NFR_SEC_01_anUnknownGoogleAccountGetsAnOfferAndNoSession() throws Exception {
+        String nonce = repo.googleNonce();
+        assertEquals("test-nonce-0123456789", nonce);
+        com.nexus.core.dto.GoogleSignupOffer offer = repo.googleSignIn("test.id.token", nonce);
+        assertEquals("meera", offer.suggestedUsername);
+        assertFalse(repo.isLoggedIn());
+        String body = requests.get(requests.size() - 1).getBody().utf8();
+        assertTrue(body.contains("\"nonce\":\"" + nonce + "\""));
+        assertTrue(body.contains("\"offerSignup\":true"));
+    }
+
+    @Test
+    public void NFR_SEC_01_aRefusedDeletionKeepsTheSessionAndAnAcceptedOneEndsIt() throws Exception {
+        repo.login("sam", "pw");
+        deleteAnswer = json(409, "{\"error\":{\"code\":\"CONFLICT\",\"message\":\"You are the last admin\","
+                + "\"details\":{\"reason\":\"last_network_admin\"}}}");
+        try {
+            repo.deleteAccount("pw", null);
+            fail("expected the refusal");
+        } catch (com.nexus.core.NexusApiException e) {
+            assertEquals("last_network_admin", e.reason());
+        }
+        assertTrue(repo.isLoggedIn());
+
+        deleteAnswer = new MockResponse.Builder().code(204).build();
+        repo.deleteAccount("pw", null);
+        assertFalse(repo.isLoggedIn());
+        assertEquals("{\"currentPassword\":\"pw\"}", requests.get(requests.size() - 1).getBody().utf8());
     }
 }

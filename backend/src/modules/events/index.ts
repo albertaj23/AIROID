@@ -14,6 +14,7 @@
  */
 import type { EventRecord, EventType } from '@nexus/contracts';
 import type { DomainEvent, Unsubscribe } from '../../core/bus.js';
+import { actingNow } from '../../core/actor.js';
 import { route } from '../../server/http.js';
 import { createAccess, sessionOf } from '../access/index.js';
 import type { ModuleDeps, NexusModule } from '../../server/deps.js';
@@ -35,6 +36,16 @@ export interface EventsModule extends NexusModule {
   /** Resolves when no retention pass is running. */
   retentionIdle(): Promise<void>;
 }
+
+/** Logged with the person who was acting; the rest comes from devices or the hub itself. */
+const CAUSED_BY_PEOPLE: ReadonlySet<EventType> = new Set<EventType>([
+  'device.registered',
+  'device.updated',
+  'device.removed',
+  'device.moved',
+  'device.state_changed',
+  'discovery.approved',
+]);
 
 export function createEventsModule(deps: ModuleDeps, opts: EventsOptions = {}): EventsModule {
   const { repos, bus, clock, ids, log, config } = deps;
@@ -77,9 +88,15 @@ export function createEventsModule(deps: ModuleDeps, opts: EventsOptions = {}): 
       const mapped = mapDomainEvent(e, ctx);
       if (e.type === 'device.deleted') writable.delete(e.deviceId);
       if (!mapped) return;
+      const actorId = CAUSED_BY_PEOPLE.has(mapped.type) ? actingNow() : undefined;
+      const user = actorId === undefined ? undefined : repos.users.get(actorId);
       // A removed device is gone from storage, so its event carries the network itself.
       repos.events.append(
-        { id: ids.next('event'), ...mapped },
+        {
+          id: ids.next('event'),
+          ...(user ? { actor: { id: user.id, username: user.username } } : {}),
+          ...mapped,
+        },
         e.type === 'device.deleted' ? e.device.networkId : undefined,
       );
     } catch (err) {
@@ -129,9 +146,10 @@ export function createEventsModule(deps: ModuleDeps, opts: EventsOptions = {}): 
           ...(members !== undefined ? { deviceIds: members } : {}),
           ...(q.type !== undefined ? { type: q.type } : {}),
           ...(q.networkId !== undefined ? { networkId: q.networkId } : {}),
+          // ADR-0020: decided before the query, so pages stay full and cursors name nothing hidden.
           visible: {
             networkIds: [...access.managedNetworkIds(session)],
-            deviceIds: [...granted],
+            deviceIds: [...access.activityDeviceIds(session)],
             hub: access.isHubAdmin(session),
           },
         });

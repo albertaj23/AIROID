@@ -60,7 +60,7 @@ describe('Lazy routes that fail to load (UI6-02)', () => {
 
     hub.up = true;
     await user.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByRole('heading', { name: 'Events', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Activity', level: 1 })).toBeInTheDocument();
     expect(screen.queryByRole('heading', title)).not.toBeInTheDocument();
   });
 

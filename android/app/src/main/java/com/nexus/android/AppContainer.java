@@ -12,6 +12,9 @@ import com.nexus.android.system.GoogleIdTokens;
 import com.nexus.android.system.MainThreadScheduler;
 import com.nexus.android.ui.ViewModelFactory;
 import com.nexus.core.ExecutorScheduler;
+import com.nexus.core.HubLink;
+import com.nexus.core.ServerConfig;
+import com.nexus.core.dto.GoogleSignupOffer;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -29,6 +32,10 @@ public final class AppContainer {
     public GoogleIdTokens google = new CredentialManagerGoogle();
     /** A join or reset link opened before a hub was configured; sign-in picks it up. Never persisted. */
     public String pendingLink;
+    /** The hub this build opens to, or null. */
+    public ServerConfig onlineHub;
+    /** A Google sign-up waiting for a username. Holds a secret ticket: memory only. */
+    public GoogleSignupOffer googleSignup;
 
     /** A container whose hub scanner finds nothing (tests). */
     public AppContainer(NexusRepository repository, Executor io) {
@@ -44,16 +51,20 @@ public final class AppContainer {
 
     static AppContainer create(Context context) {
         Context app = context.getApplicationContext();
+        ServerConfig onlineHub = BuildConfig.HUB_URL.isEmpty() ? null : HubLink.parseHubUrl(BuildConfig.HUB_URL);
         NexusRepository repo = new DefaultRepository(
                 new ServerPrefs(app.getSharedPreferences("nexus_server", Context.MODE_PRIVATE)),
                 new KeystoreTokenStore(app.getSharedPreferences("nexus_session", Context.MODE_PRIVATE),
                         KeystoreTokenStore.androidKeystore()),
                 new ExecutorScheduler("nexus-realtime-timers"),
                 daemonPool("nexus-realtime-io", 1),
-                System::currentTimeMillis); // the wall clock, injected here only (sync indicator times)
+                System::currentTimeMillis, // the wall clock, injected here only (sync indicator times)
+                onlineHub);
         HubScanner scanner = new HubScanner(new AndroidHubBrowser(app), AndroidHubBrowser.multicastLock(app),
                 new MainThreadScheduler(), AndroidHubBrowser::localSubnets);
-        return new AppContainer(repo, daemonPool("nexus-io", 3), scanner);
+        AppContainer container = new AppContainer(repo, daemonPool("nexus-io", 3), scanner);
+        container.onlineHub = onlineHub;
+        return container;
     }
 
     private static ExecutorService daemonPool(String name, int threads) {

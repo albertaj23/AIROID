@@ -3,6 +3,9 @@ package com.nexus.android.ui.setup;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import java.util.Locale;
 import android.view.View;
 import android.widget.TextView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -43,6 +46,26 @@ public class ServerSetupActivity extends BaseActivity {
                 port.setText(String.valueOf(ServerConfig.DEFAULT_PORT));
             }
         }
+
+        // Typing https:// moves the port from the home hub's default to 443, and back.
+        host.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                boolean https = s.toString().trim().toLowerCase(Locale.ROOT).startsWith("https://");
+                String typed = port.getText().toString();
+                if (https && typed.equals(String.valueOf(ServerConfig.DEFAULT_PORT))) {
+                    port.setText(String.valueOf(ServerConfig.HTTPS_PORT));
+                } else if (!https && typed.equals(String.valueOf(ServerConfig.HTTPS_PORT))) {
+                    port.setText(String.valueOf(ServerConfig.DEFAULT_PORT));
+                }
+            }
+        });
 
         vm.status().observe(this, s -> {
             progress.setVisibility(s.busy ? View.VISIBLE : View.GONE);

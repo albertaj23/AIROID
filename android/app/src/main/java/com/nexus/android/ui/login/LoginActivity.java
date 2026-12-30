@@ -11,9 +11,12 @@ import com.nexus.android.ui.BaseActivity;
 import com.nexus.android.ui.account.FirstRunSetupActivity;
 import com.nexus.android.ui.account.AccountLinkActivity;
 import com.nexus.android.ui.account.SignupActivity;
+import com.nexus.android.ui.account.ChooseUsernameActivity;
+import com.nexus.android.ui.account.ForgotPasswordActivity;
 import com.nexus.android.ui.Secure;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.nexus.android.system.GoogleIdTokens;
+import com.nexus.core.ServerConfig;
+import com.nexus.core.dto.GoogleSignupOffer;
 import com.nexus.android.ui.setup.ServerSetupActivity;
 
 /**
@@ -95,17 +98,13 @@ public class LoginActivity extends BaseActivity {
         google.setOnClickListener(v -> {
             String clientId = vm.googleClientId().getValue();
             if (clientId == null || !vm.startGoogle()) return;
-            container().google.request(this, clientId, new GoogleIdTokens.Callback() {
-                @Override
-                public void onToken(String idToken) {
-                    vm.googleToken(idToken);
-                }
-
-                @Override
-                public void onFailure(GoogleIdTokens.Failure failure) {
-                    vm.googleFailed(failure);
-                }
-            });
+            askGoogle(clientId, vm::googleToken, vm::googleFailed);
+        });
+        vm.chooseUsername().observe(this, shot -> {
+            GoogleSignupOffer offer = shot == null ? null : shot.take();
+            if (offer == null) return;
+            container().googleSignup = offer;
+            startActivity(new Intent(this, ChooseUsernameActivity.class));
         });
         View signup = findViewById(R.id.signup);
         View inviteOnly = findViewById(R.id.invite_only);
@@ -116,15 +115,44 @@ public class LoginActivity extends BaseActivity {
         });
         signup.setOnClickListener(v -> startActivity(new Intent(this, SignupActivity.class)));
         findViewById(R.id.use_link).setOnClickListener(v -> pasteLink());
-        findViewById(R.id.change_server).setOnClickListener(v -> {
-            startActivity(new Intent(this, ServerSetupActivity.class));
-            finish();
-        });
+        findViewById(R.id.forgot).setOnClickListener(v -> startActivity(new Intent(this, ForgotPasswordActivity.class)));
+        bindHubChoice(server);
         vm.checkSetup();
     }
 
     /**
-     * Emailed links open in the browser on most phones (the hub's address is not a verified app
+     * A build with an online hub opens straight to sign-in and keeps other hubs under "Advanced";
+     * one without shows the hub and "Change hub" as before.
+     */
+    private void bindHubChoice(TextView server) {
+        View change = findViewById(R.id.change_server);
+        View advanced = findViewById(R.id.advanced);
+        View ownHub = findViewById(R.id.own_hub);
+        View useOnline = findViewById(R.id.online_hub);
+        ServerConfig online = container().onlineHub;
+        boolean onOnline = online != null && online.equals(repository().server());
+        server.setVisibility(onOnline ? View.GONE : View.VISIBLE);
+        change.setVisibility(online == null ? View.VISIBLE : View.GONE);
+        advanced.setVisibility(online == null ? View.GONE : View.VISIBLE);
+        change.setOnClickListener(v -> {
+            startActivity(new Intent(this, ServerSetupActivity.class));
+            finish();
+        });
+        advanced.setOnClickListener(v -> {
+            int show = ownHub.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE;
+            ownHub.setVisibility(show);
+            useOnline.setVisibility(onOnline ? View.GONE : show);
+        });
+        // Not finished: Back returns to the sign-in that was there.
+        ownHub.setOnClickListener(v -> startActivity(new Intent(this, ServerSetupActivity.class)));
+        useOnline.setOnClickListener(v -> {
+            repository().saveServer(online);
+            startActivity(intent(this, false, null));
+        });
+    }
+
+    /**
+     * Emailed links open in the browser on many phones (a home hub's address is not a verified app
      * link), so the link can also be pasted here.
      */
     private void pasteLink() {

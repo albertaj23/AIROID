@@ -50,90 +50,86 @@ const serve = (items: EventRecord[]) =>
     }),
   );
 const eventsRequests = () => requests.filter((r) => r.path === '/api/v1/events');
-const timeline = async () =>
-  (await screen.findAllByRole('list')).find((l) => l.classList.contains('events'))!;
+const picture = () => screen.findByRole('region', { name: 'The last hour' });
+/** The lines of the list, without the picture above it. */
+const lines = () => [...document.querySelectorAll<HTMLElement>('.activity-line')];
+const loaded = () => waitFor(() => expect(lines().length).toBeGreaterThan(0));
+const openFilter = async (user: ReturnType<typeof renderApp>['user']) => {
+  await user.click(await screen.findByRole('button', { name: 'Filter' }));
+  return screen.getByRole('combobox', { name: 'Room' });
+};
 
 describe('Activity follows groups (design 18.6)', () => {
-  it('shows the journey above the timeline, one lane per current group', async () => {
+  it('shows the last hour above the list, one lane per current group', async () => {
     serve(events);
     renderApp('/events');
     await connectRealtime();
-    const journey = await screen.findByRole('region', { name: 'Activity journey' });
-    expect(within(journey).getByRole('list', { name: 'Bedroom activity' })).toBeInTheDocument();
-    expect(within(journey).getByRole('list', { name: 'Ungrouped activity' })).toBeInTheDocument();
-    expect(within(journey).getByRole('list', { name: 'Hub activity' })).toBeInTheDocument();
-    expect(within(journey).getByText("Lanes show each device's current group")).toBeInTheDocument();
-    // The journey precedes the precise record in the document.
-    const tl = await timeline();
-    expect(journey.compareDocumentPosition(tl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await loaded();
+    const hour = await picture();
+    expect(within(hour).getByRole('list', { name: 'Bedroom activity' })).toBeInTheDocument();
+    expect(within(hour).getByRole('list', { name: 'Ungrouped activity' })).toBeInTheDocument();
+    expect(within(hour).getByRole('list', { name: 'Hub activity' })).toBeInTheDocument();
+    // The picture precedes the precise record in the document.
+    expect(
+      hour.compareDocumentPosition(lines()[0]!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
-  it('describes device.moved with group names and tags each row with the current group', async () => {
+  it('describes device.moved with group names', async () => {
     serve(events);
     renderApp('/events');
     await connectRealtime();
-    const tl = await timeline();
-    const row = within(tl)
-      .getByRole('link', { name: 'Bedroom Light moved to Bedroom' })
-      .closest('li')!;
-    expect(row.querySelector('.event__group')).toHaveTextContent('Bedroom');
-    const sensorRow = within(tl)
-      .getByRole('link', { name: /Hall Sensor: temperature c 21/ })
-      .closest('li')!;
-    expect(sensorRow.querySelector('.event__group')).toBeNull();
+    await loaded();
+    await waitFor(() => expect(lines()[0]).toHaveTextContent('Bedroom Light moved to Bedroom'));
+    expect(within(lines()[0]!).getByRole('link', { name: 'Bedroom Light' })).toHaveAttribute(
+      'href',
+      `/devices/${LIGHT_ID}`,
+    );
   });
 
-  it('a group filter is sent as groupId and narrows the timeline and the journey', async () => {
+  it('a room filter is sent as groupId and narrows the list and the picture', async () => {
     serve(events);
     const { user } = renderApp('/events');
     await connectRealtime();
-    await screen.findByRole('region', { name: 'Activity journey' });
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Group' }), 'Bedroom');
+    await loaded();
+    await user.selectOptions(await openFilter(user), 'Bedroom');
     await waitFor(() =>
       expect(eventsRequests().at(-1)!.search).toBe(`?limit=50&groupId=${GROUP_ID}`),
     );
-    await waitFor(() =>
-      expect(
-        within(screen.getByRole('region', { name: 'Activity journey' })).queryByRole('list', {
-          name: 'Hub activity',
-        }),
-      ).toBeNull(),
+    await waitFor(async () =>
+      expect(within(await picture()).queryByRole('list', { name: 'Hub activity' })).toBeNull(),
     );
-    const tl = await timeline();
-    expect(within(tl).getAllByRole('listitem')).toHaveLength(1);
+    await waitFor(() => expect(lines()).toHaveLength(1));
   });
 
-  it('Ungrouped is filtered from the loaded events and sends no groupId', async () => {
+  it('"Not in a room" is filtered from the loaded events and sends no groupId', async () => {
     serve(events);
     const { user } = renderApp('/events');
     await connectRealtime();
-    await screen.findByRole('region', { name: 'Activity journey' });
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Group' }), 'Ungrouped');
-    await waitFor(() =>
-      expect(screen.getByRole('combobox', { name: 'Group' })).toHaveValue('ungrouped'),
-    );
+    await loaded();
+    const room = await openFilter(user);
+    await user.selectOptions(room, 'Not in a room');
+    await waitFor(() => expect(room).toHaveValue('ungrouped'));
     expect(eventsRequests().every((r) => !r.search.includes('groupId'))).toBe(true);
-    await waitFor(async () => {
-      const rows = within(await timeline()).getAllByRole('listitem');
-      expect(rows).toHaveLength(1);
-      expect(rows[0]).toHaveTextContent('Hall Sensor');
-    });
+    await waitFor(() => expect(lines()).toHaveLength(1));
+    expect(lines()[0]).toHaveTextContent('Hall Sensor');
   });
 
-  it('the lane summary link opens the Activity page filtered to that lane', async () => {
+  it('a link with a lane in its address opens the page filtered, with the filter shown', async () => {
     serve(events);
     renderApp('/events?group=hub');
     await connectRealtime();
-    const tl = await timeline();
-    expect(within(tl).getAllByRole('listitem')).toHaveLength(1);
-    expect(within(tl).getByText('The hub started')).toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Group' })).toHaveValue('hub');
+    await loaded();
+    expect(lines()).toHaveLength(1);
+    expect(lines()[0]).toHaveTextContent('The hub started');
+    expect(screen.getByRole('combobox', { name: 'Room' })).toHaveValue('hub');
   });
 
   it('the chart toggles between By type and By group, stacked by lane', async () => {
     serve(events);
     const { user } = renderApp('/events');
     await connectRealtime();
+    await user.click(await screen.findByText('Trends'));
     await waitFor(() => expect(fake.instance.setOption).toHaveBeenCalled());
     expect(screen.getByRole('button', { name: 'By type' })).toHaveAttribute('aria-pressed', 'true');
     fake.instance.setOption.mockClear();

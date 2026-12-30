@@ -5,7 +5,7 @@ Scope: ADR-0018 (the hub on the internet) and ADR-0019 (verified email, recovery
 ## Result
 
 - The seven findings of this review, and F-15 (filling the hub, T15), are fixed on `feature/SEC-W8` (card SEC-W8). Each has a test, listed under [Findings](#findings). The fixes were not reviewed by anyone outside the project.
-- **Before sharing the address**, run the `X-Real-IP` check below. It was not tried, and every limit by address depends on it.
+- The `X-Real-IP` check below passed on the real service on 2026-12-30 (result in ADR-0018): a visitor cannot pretend to be another address. Its second half, a try from another network within the same minute, is still to do.
 - What is left: someone with many addresses can still use up the day's verification mail, the public reset mail or the 50 places. See T15 and T16.
 - In what was tried, a stranger could not claim a new hub, forge a session, get another site to act with the owner's cookie, or make the hub log a password or link token.
 - Cross-network access was not attacked again: the Wave 7 tests still cover it, and the Wave 8 routes name no network.

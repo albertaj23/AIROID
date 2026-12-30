@@ -7,6 +7,8 @@ export interface NexusConfig {
   host: string;
   port: number;
   lan: boolean;
+  /** Set: /.well-known/assetlinks.json names the Android app with these certificates. */
+  androidCerts?: string[];
   dataDir: string;
   logLevel: string;
   webDistDir: string;
@@ -166,6 +168,19 @@ const SETUP_CODE_LENGTH = 10;
 /** A setup code without spaces, hyphens or capitals: how two are compared. */
 export const foldSetupCode = (code: string): string => code.replace(/[\s-]/g, '').toLowerCase();
 
+/** Public fingerprints of the Android app's signing certificates, for app links. */
+function androidCerts(env: NodeJS.ProcessEnv): string[] {
+  const raw = env.NEXUS_ANDROID_CERT_SHA256?.trim() ?? '';
+  if (raw === '') return [];
+  const certs = raw.split(',').map((c) => c.trim().toUpperCase());
+  if (!certs.every((c) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(c)))
+    throw new Error(
+      'NEXUS_ANDROID_CERT_SHA256 must be SHA-256 certificate fingerprints (32 pairs such as ' +
+        'AB:CD, with colons between them), with a comma between two fingerprints',
+    );
+  return certs;
+}
+
 function hostedFlag(env: NodeJS.ProcessEnv): boolean {
   const raw = env.NEXUS_HOSTED?.trim() ?? '';
   if (raw === '' || raw === '0' || raw === 'false') return false;
@@ -239,7 +254,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): NexusConfig {
   const udp = udpConfig(env);
   if (online) refuseForHosted(env, lan, udp);
   const hosted = online ? hostedConfig(env) : undefined;
+  const certs = androidCerts(env);
   return {
+    ...(certs.length ? { androidCerts: certs } : {}),
     ...(udp ? { udp } : {}),
     ...(hosted ? { hosted } : {}),
     host: hosted ? '0.0.0.0' : bindHost(env, lan),

@@ -3,7 +3,7 @@
 import type { EventRecord } from '@nexus/contracts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDevices, useGroups, useServices } from '../../app/hooks';
-import { describeEvent } from '../../lib/format';
+import { describeActivity, type SentenceContext } from '../../lib/activity/sentence';
 import {
   freshEventIds,
   laneIndex,
@@ -17,6 +17,8 @@ export interface JourneyNames {
   index: LaneIndex;
   deviceNames: ReadonlyMap<string, string>;
   groupNames: ReadonlyMap<string, string>;
+  /** What the words for an event need: its device's names now. */
+  context: (e: EventRecord) => SentenceContext;
   /** One line of text for an event, with device and group names when known. */
   line: (e: EventRecord) => string;
 }
@@ -28,12 +30,23 @@ export function useJourneyNames(): JourneyNames {
     const index = laneIndex(devices, groups);
     const deviceNames = new Map(devices.map((d) => [d.id, d.name]));
     const groupNames = new Map(groups.map((g) => [g.id, g.name]));
+    const byId = new Map(devices.map((d) => [d.id, d]));
+    const context = (e: EventRecord): SentenceContext => {
+      const device = e.deviceId ? byId.get(e.deviceId) : undefined;
+      const room = e.deviceId ? index.deviceGroup.get(e.deviceId) : undefined;
+      return {
+        deviceName: device?.name,
+        capabilities: device?.capabilities,
+        room: room ? groupNames.get(room) : undefined,
+        rooms: groupNames,
+      };
+    };
     return {
       index,
       deviceNames,
       groupNames,
-      line: (e) =>
-        describeEvent(e, e.deviceId ? deviceNames.get(e.deviceId) : undefined, groupNames),
+      context,
+      line: (e) => describeActivity(e, context(e)).text,
     };
   }, [devices, groups]);
 }

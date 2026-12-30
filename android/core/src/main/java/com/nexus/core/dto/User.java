@@ -8,6 +8,8 @@ public class User {
     /** invited | active | disabled */
     public String status;
     public String email;
+    /** An address waiting for its confirmation link (2.4.0). */
+    public String pendingEmail;
     public AccountLink invitation;
     public String createdAt;
 }

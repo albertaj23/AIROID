@@ -1,6 +1,6 @@
 # Wave 8 plan: a real online service
 
-**Status:** Phase 1 approved by the owner on 2026-12-29 (Railway). Phases 2 and 3 each need their own approval.
+**Status:** Phase 1 approved by the owner on 2026-12-29 (Railway). The hub went live on Railway the same day. Phase 2 approved and built on 2026-12-30. Phase 3 needs its own approval.
 **Base:** `main` at `713c1d8` (`wave-7-green`), contract 2.3.0, migration 0008.
 
 **What the owner asked for**

@@ -66,12 +66,13 @@ public final class HubLink {
         }
         if (uri.getRawUserInfo() != null) throw new IllegalArgumentException("The hub address must not contain credentials");
         if (uri.getHost() == null || uri.getHost().isEmpty()) throw new IllegalArgumentException("The hub address has no host");
-        if (uri.getPort() < 0) throw new IllegalArgumentException("The hub address has no port");
+        int port = uri.getPort() >= 0 ? uri.getPort() : scheme.equals("https") ? ServerConfig.HTTPS_PORT : -1;
+        if (port < 0) throw new IllegalArgumentException("The hub address has no port");
         String path = uri.getRawPath();
         if ((path != null && !path.isEmpty() && !path.equals("/")) || uri.getRawQuery() != null || uri.getRawFragment() != null) {
             throw new IllegalArgumentException("The hub address must be just http(s)://host:port");
         }
-        return ServerConfig.of(scheme.equals("https"), uri.getHost(), uri.getPort());
+        return ServerConfig.of(scheme.equals("https"), uri.getHost(), port);
     }
 
     private static String decode(String s) {

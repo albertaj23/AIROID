@@ -6,6 +6,12 @@ import com.nexus.core.dto.NetworkMembership;
 import com.nexus.core.NexusException;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.nexus.android.system.GoogleIdTokens;
+import com.nexus.android.ui.account.EmailViewModel;
+import com.nexus.core.dto.GoogleAccountStatus;
+import java.util.function.Consumer;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModel;
@@ -31,6 +37,104 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     protected <T extends ViewModel> T viewModel(Class<T> type) {
         return new ViewModelProvider(this, container().viewModels).get(type);
+    }
+
+    /** What Google's answer is handed to: the ID token and the hub's nonce it carries. */
+    protected interface GoogleResult {
+        void onToken(String idToken, String nonce);
+    }
+
+    /** Asks the hub for a nonce, then the phone for a Google ID token carrying it. */
+    protected void askGoogle(String clientId, GoogleResult result, Consumer<GoogleIdTokens.Failure> failed) {
+        AppContainer container = container();
+        container.io.execute(() -> {
+            String nonce;
+            try {
+                nonce = container.repository.googleNonce();
+            } catch (NexusException e) {
+                runOnUiThread(() -> failed.accept(GoogleIdTokens.Failure.HUB_UNREACHABLE));
+                return;
+            }
+            runOnUiThread(() -> {
+                if (isDestroyed()) {
+                    failed.accept(GoogleIdTokens.Failure.CANCELLED); // the screen went: free its buttons
+                    return;
+                }
+                container.google.request(this, clientId, nonce, new GoogleIdTokens.Callback() {
+                    @Override
+                    public void onToken(String idToken) {
+                        result.onToken(idToken, nonce);
+                    }
+
+                    @Override
+                    public void onFailure(GoogleIdTokens.Failure failure) {
+                        failed.accept(failure);
+                    }
+                });
+            });
+        });
+    }
+
+    private boolean showsEmailBanner;
+
+    /**
+     * "Confirm your email" while an address waits for its link (ADR-0019). It blocks nothing; the
+     * layout includes {@code view_email_banner}.
+     */
+    protected void bindEmailBanner() {
+        showsEmailBanner = true;
+        View banner = findViewById(R.id.email_banner);
+        TextView text = findViewById(R.id.email_banner_text);
+        EmailViewModel vm = viewModel(EmailViewModel.class);
+        repository().user().observe(this, u -> {
+            String pending = u == null ? null : u.pendingEmail;
+            banner.setVisibility(pending == null ? View.GONE : View.VISIBLE);
+            if (pending != null) text.setText(getString(R.string.email_banner, pending));
+        });
+        vm.message().observe(this, shot -> {
+            UiText m = shot == null ? null : shot.take();
+            if (m != null) Toast.makeText(this, m.resolve(this), Toast.LENGTH_LONG).show();
+        });
+        findViewById(R.id.email_resend).setOnClickListener(v -> vm.resend());
+        findViewById(R.id.email_change).setOnClickListener(v -> changeEmail());
+    }
+
+    /** New address and current password; the hub mails the link there. */
+    protected void changeEmail() {
+        EmailViewModel vm = viewModel(EmailViewModel.class);
+        GoogleAccountStatus google = repository().google().getValue();
+        if (google != null && Boolean.FALSE.equals(google.hasPassword)) {
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.email_change)
+                    .setMessage(R.string.email_needs_password)
+                    .setPositiveButton(R.string.link_close, null)
+                    .show();
+            return;
+        }
+        View form = getLayoutInflater().inflate(R.layout.dialog_email, null);
+        TextView email = form.findViewById(R.id.new_email);
+        TextView password = form.findViewById(R.id.current);
+        Secure.show(new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.email_change)
+                .setView(form)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.email_send_link, (d, w) -> vm.change(text(email), text(password))));
+    }
+
+    /** The link is often opened elsewhere: ask again on coming back. */
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        if (!showsEmailBanner) return;
+        User user = repository().user().getValue();
+        if (user == null || user.pendingEmail == null) return;
+        container().io.execute(() -> {
+            try {
+                repository().refreshMe();
+            } catch (NexusException ignored) {
+                // Offline: the banner stays until the next look.
+            }
+        });
     }
 
     /** Installs the layout's MaterialToolbar as the action bar. */

@@ -127,7 +127,7 @@ test.describe('Smooth scrolling (UI8-01)', () => {
 
     // Leave for another page, wheel there and go back while that glide is still running.
     await page.getByRole('link', { name: 'Activity' }).first().click();
-    await expect(page.getByRole('heading', { name: 'Events', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Activity', level: 1 })).toBeVisible();
     await expect.poll(() => scrollY(page)).toBe(0);
     await wheel(page, 600);
     await page.waitForTimeout(40);
@@ -141,7 +141,7 @@ test.describe('Smooth scrolling (UI8-01)', () => {
     await wheel(page, 500);
     await page.waitForTimeout(80);
     await page.getByRole('link', { name: 'Activity' }).first().click();
-    await expect(page.getByRole('heading', { name: 'Events', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Activity', level: 1 })).toBeVisible();
     await page.waitForTimeout(600);
     expect(await scrollY(page), 'the glide does not carry on over the next page').toBe(0);
     await page.goBack();
@@ -263,7 +263,7 @@ test.describe('Smooth scrolling (UI8-01)', () => {
     await openOverview(page);
     await page.waitForLoadState('networkidle');
     await page.getByRole('link', { name: 'Activity' }).first().click();
-    await expect(page.getByRole('heading', { name: 'Events', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Activity', level: 1 })).toBeVisible();
     expect(os.scripts.filter((u) => /\/lenis-/.test(u))).toEqual([]);
     await expect(html(page)).not.toHaveClass(/\blenis\b/);
 

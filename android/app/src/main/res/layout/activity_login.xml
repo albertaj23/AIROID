@@ -96,6 +96,13 @@
                 android:text="@string/login_submit" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/forgot"
+                style="?attr/borderlessButtonStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/forgot_link" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/google"
                 style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="match_parent"
@@ -130,6 +137,30 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="@string/login_use_link" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/advanced"
+                style="?attr/borderlessButtonStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/login_advanced"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/own_hub"
+                style="?attr/borderlessButtonStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/login_own_hub"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/online_hub"
+                style="?attr/borderlessButtonStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/login_online_hub"
+                android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

@@ -36,6 +36,7 @@ import com.nexus.android.ui.admin.UserGroupsActivity;
 import com.nexus.android.ui.detail.DeviceDetailActivity;
 import com.nexus.android.ui.events.EventsActivity;
 import com.nexus.android.ui.groups.GroupsActivity;
+import com.nexus.android.ui.history.CommandHistoryActivity;
 import com.nexus.android.ui.login.LoginActivity;
 import com.nexus.android.ui.network.CreateNetworkActivity;
 import com.nexus.android.ui.network.HubCodesActivity;
@@ -46,6 +47,7 @@ import com.nexus.core.Json;
 import com.nexus.core.NexusApiException;
 import com.nexus.core.dto.Access;
 import com.nexus.core.dto.CreateNetworkResponse;
+import com.nexus.core.dto.Device;
 import com.nexus.core.dto.HubCode;
 import com.nexus.core.dto.IssuedHubCode;
 import com.nexus.core.dto.IssuedJoinCode;
@@ -58,6 +60,7 @@ import com.nexus.core.dto.SetupStatus;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.shadows.ShadowDialog;
@@ -588,6 +591,48 @@ public class NetworkScreensTest {
                 assertEquals(ctx.getString(R.string.network_switcher, "Cabin"), textOf(a, R.id.network_switcher));
                 assertEquals(View.GONE, visibility(a, R.id.add_device));
                 assertFalse(shows(a, R.id.action_discovery));
+            });
+        }
+    }
+
+    @Test
+    public void FR_AUTH_01_theWaysIntoActivityFollowTheNetworksSwitch() {
+        FakeRepository repo = repo("member", membership(HOME, "Home", "member", "active"));
+        Device light = TestData.light();
+        light.networkId = HOME;
+        light.rev = 3; // newer than the one the store holds, which it would keep otherwise
+        repo.store.applySnapshot(List.of(light), repo.store.snapshotMarker());
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+            idle();
+            s.onActivity(a -> {
+                assertTrue(shows(a, R.id.action_events));
+                repo.activityHidden.setValue(Set.of(HOME));
+                idle();
+                assertFalse("gone at once", shows(a, R.id.action_events));
+                repo.activityHidden.setValue(Set.of(CABIN));
+                idle();
+                assertTrue("another network's switch does not matter", shows(a, R.id.action_events));
+            });
+        }
+        try (ActivityScenario<DeviceDetailActivity> s =
+                ActivityScenario.launch(DeviceDetailActivity.intent(ctx, TestData.LIGHT))) {
+            idle();
+            s.onActivity(a -> {
+                assertTrue(shows(a, R.id.action_history));
+                repo.activityHidden.setValue(Set.of(HOME));
+                idle();
+                assertFalse(shows(a, R.id.action_history));
+            });
+        }
+        repo.activityHidden.setValue(Set.of());
+        try (ActivityScenario<CommandHistoryActivity> s =
+                ActivityScenario.launch(CommandHistoryActivity.intent(ctx, TestData.LIGHT))) {
+            idle();
+            s.onActivity(a -> {
+                assertFalse(a.isFinishing());
+                repo.activityHidden.setValue(Set.of(HOME));
+                idle();
+                assertTrue("an open history closes", a.isFinishing());
             });
         }
     }

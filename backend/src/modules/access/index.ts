@@ -9,7 +9,7 @@
  * accounts, hub events and the list of networks.
  */
 import type { FastifyRequest } from 'fastify';
-import type { Access, User } from '@nexus/contracts';
+import type { Access, CommandRecord, User } from '@nexus/contracts';
 import { NexusError } from '../../core/errors.js';
 import type { NetworkMemberRecord, Repositories } from '../../core/repositories.js';
 
@@ -38,6 +38,15 @@ export interface AccessService {
   canControlGroup(session: AccessSession, groupId: string): boolean;
   /** The body of `access` in GET /auth/me and `access.changed`. */
   accessOf(session: AccessSession): Access;
+  /**
+   * ADR-0020: the one answer to "may this account see this network's activity". Admins may; other
+   * active members as the network's switch says. Whatever shows history asks here.
+   */
+  canSeeActivity(session: AccessSession, networkId: string | undefined): boolean;
+  /** `grantedDeviceIds` whose history may be read. */
+  activityDeviceIds(session: AccessSession): ReadonlySet<string>;
+  /** A command record is history, except to the person who sent it. */
+  canReadCommand(session: AccessSession, command: CommandRecord): boolean;
   /**
    * 404 exactly like an unknown device, so hidden ids are not revealed. A removed device passes for
    * the admins of the network its command history belongs to.
@@ -115,14 +124,34 @@ export function createAccess(repos: Repositories): AccessService {
     if (!managedNetworkIds(session).has(networkId)) throw forbidden();
   };
 
+  const canSeeActivity = (session: AccessSession, networkId: string | undefined) => {
+    const mine = reachOf(session).memberships.find((m) => m.networkId === networkId);
+    if (!mine || mine.status !== 'active') return false;
+    if (mine.role === 'admin') return true;
+    const who = repos.networks.get(mine.networkId)?.activityAccess ?? 'members';
+    return who === 'members' || (who === 'chosen' && mine.canSeeActivity);
+  };
+  const grantedDeviceIds = (session: AccessSession) =>
+    new Set([...groupsOf(session).granted].flatMap((id) => repos.groups.get(id)?.deviceIds ?? []));
+
   return {
+    canSeeActivity,
+    activityDeviceIds: (session) =>
+      new Set(
+        [...grantedDeviceIds(session)].filter((id) =>
+          canSeeActivity(session, repos.devices.networkIdOf(id)),
+        ),
+      ),
+    canReadCommand: (session, command) =>
+      command.actor?.id === session.user.id ||
+      canSeeActivity(
+        session,
+        repos.commands.networkOf(command.id) ?? repos.devices.networkIdOf(command.deviceId),
+      ),
     isHubAdmin: (session) => session.user.role === 'admin',
     managedNetworkIds,
     visibleGroupIds: (session) => groupsOf(session).all,
-    grantedDeviceIds: (session) =>
-      new Set(
-        [...groupsOf(session).granted].flatMap((id) => repos.groups.get(id)?.deviceIds ?? []),
-      ),
+    grantedDeviceIds,
     canSeeDevice,
     canControlGroup: (session, groupId) => groupsOf(session).all.has(groupId),
     accessOf: (session) => ({

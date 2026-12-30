@@ -5,6 +5,7 @@ import com.nexus.core.dto.UserGroup;
 import com.nexus.core.dto.UdpDeviceCredentials;
 import com.nexus.core.dto.ServerUdpInfo;
 import com.nexus.core.dto.GoogleAccountStatus;
+import com.nexus.core.dto.GoogleSignupOffer;
 import com.nexus.core.dto.Access;
 import com.nexus.core.AccountUrl;
 import com.nexus.core.dto.AccountLink;
@@ -93,7 +94,24 @@ public interface NexusRepository {
     // ------------------------------------------------------------------ join, reset, Google (ADR-0014)
 
     /** Signs in with a Google ID token (POST /auth/google/token). */
-    void googleSignIn(String idToken) throws NexusException;
+    /** A nonce for the next Google ID token; null from a hub that has none to give. */
+    String googleNonce() throws NexusException;
+
+    /** Signs in, or returns the offer to create the account (then nothing is signed in). */
+    GoogleSignupOffer googleSignIn(String idToken, String nonce) throws NexusException;
+
+    void googleSignUp(String ticket, String username, String password) throws NexusException;
+
+    void forgotPassword(String identifier) throws NexusException;
+
+    void verifyEmail(String token) throws NexusException;
+
+    void resendVerification() throws NexusException;
+
+    void setEmail(String email, String currentPassword) throws NexusException;
+
+    /** With the password, or a Google ID token for an account without one; signs this phone out. */
+    void deleteAccount(String currentPassword, String idToken) throws NexusException;
 
     /** Who a join or reset link is for; 410 once used or expired. */
     AccountTokenInfo accountLinkInfo(AccountUrl.Kind kind, String token) throws NexusException;
@@ -161,7 +179,7 @@ public interface NexusRepository {
 
     // ---- sign-up and networks (ADR-0016) ----
     /** Creates an account in no network and keeps its session (like {@link #login}). */
-    void signup(String username, String password) throws NexusException;
+    void signup(String username, String password, String email) throws NexusException;
 
     /**
      * The network every list and every create request is about: remembered per account and hub.
@@ -341,6 +359,13 @@ public interface NexusRepository {
     Device approveCandidate(String candidateId, String name) throws NexusException;
 
     void rejectCandidate(String candidateId) throws NexusException;
+
+    /**
+     * Networks whose activity the hub hides from this account (canSeeActivity false in GET /networks,
+     * contract 2.4.0). Empty until known, and when the hub says nothing: activity then shows as it did.
+     * The hub still refuses what it must.
+     */
+    LiveData<java.util.Set<String>> hiddenActivityNetworks();
 
     // ---- events ----
     /** One page of the event log, newest first; {@code before} is the previous page's cursor. */

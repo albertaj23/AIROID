@@ -159,7 +159,7 @@ describe('Page transitions (UI2-04)', () => {
     await screen.findByRole('heading', { name: 'Devices' });
     expect(document.querySelector('[data-route-transition]')).toBeNull();
     await user.click(within(await rail()).getByRole('link', { name: 'Activity' }));
-    expect(await screen.findByRole('heading', { name: 'Events', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Activity', level: 1 })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Devices' })).not.toBeInTheDocument();
   });
 

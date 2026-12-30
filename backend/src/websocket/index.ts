@@ -96,7 +96,9 @@ interface View {
   own: Set<string>;
   /** Devices seen through a grant, in networks it does not administer. */
   devices: Set<string>;
-  /** Account role and network names, roles and states, as last told to the client. */
+  /** Networks whose activity it may see (ADR-0020). */
+  activity: Set<string>;
+  /** Account role, network names, roles, states and activity switches, as last told the client. */
   memberships: string;
 }
 
@@ -209,15 +211,25 @@ export function createWebSocketHub(
   const viewOf = (userId: string): View => {
     const session = sessionFor(userId);
     const managed = new Set(access.managedNetworkIds(session));
-    const { networks } = access.accessOf(session);
+    const { networks = [] } = access.accessOf(session);
     const groups = new Set(access.visibleGroupIds(session));
     return {
       managed,
       groups,
       own: new Set([...groups].filter((g) => managed.has(repos.groups.get(g)!.networkId!))),
       devices: new Set(access.grantedDeviceIds(session)),
+      activity: new Set(
+        networks.map((n) => n.id).filter((id) => access.canSeeActivity(session, id)),
+      ),
       // The account role grants nothing here, but a client re-reads /auth/me when it changes.
-      memberships: JSON.stringify([session.user.role, networks]),
+      memberships: JSON.stringify([
+        session.user.role,
+        networks.map((n) => [
+          n,
+          repos.networks.get(n.id)?.activityAccess,
+          access.canSeeActivity(session, n.id),
+        ]),
+      ]),
     };
   };
 
@@ -283,6 +295,13 @@ export function createWebSocketHub(
       return c.view.devices.delete(out.deviceId) || c.view.managed.has(e.device.networkId!);
     const network = where.network();
     if (network !== undefined && c.view.managed.has(network)) return true;
+    // ADR-0020: another person's result is history; your own is not.
+    if (
+      e.type === 'command.completed' &&
+      e.command.actor?.id !== c.userId &&
+      !(network !== undefined && c.view.activity.has(network))
+    )
+      return false;
     const groupId = where.group();
     const visible = groupId !== undefined && c.view.groups.has(groupId);
     if (visible && e.type === 'device.created') c.view.devices.add(out.deviceId);

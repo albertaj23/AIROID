@@ -15,6 +15,7 @@ import {
   useServices,
 } from '../app/hooks';
 import { CapabilityControl } from '../components/CapabilityControl';
+import { useActivityAccess } from '../app/useActivityAccess';
 import { CommandHistory } from '../components/CommandHistory';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { DevicePager } from '../components/shell/DevicePager';
@@ -117,6 +118,8 @@ function readingCapabilities(device: Device): string[] {
 export function DeviceDetailPage() {
   const { id } = useParams();
   const device = useDevice(id);
+  const activity = useActivityAccess();
+  const showActivity = activity.ready && activity.networkAllowed(device?.networkId);
   const loaded = useDevicesLoaded();
   const groups = useGroups();
   const [charts] = useState(canDraw);
@@ -219,12 +222,12 @@ export function DeviceDetailPage() {
             <h2 id="state-title">State</h2>
             <ReportedDesired device={device} />
           </section>
-          {charts && <CommandLatency deviceId={device.id} />}
+          {charts && showActivity && <CommandLatency deviceId={device.id} />}
           {charts &&
             readings.map((name) => (
               <LiveReadings key={name} deviceId={device.id} capability={name} />
             ))}
-          <CommandHistory device={device} />
+          {showActivity && <CommandHistory device={device} />}
         </div>
       </div>
 

@@ -8,6 +8,8 @@
 
     <include layout="@layout/view_connection_banner" />
 
+    <include layout="@layout/view_email_banner" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -57,6 +59,28 @@
                 android:text="@string/menu_user_groups"
                 android:visibility="gone" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/email"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+        <TextView
+            android:id="@+id/email_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/account_email_no_mail"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/email_set"
+            style="?attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/google_note"
@@ -111,6 +135,15 @@
         android:textAppearance="?attr/textAppearanceBodyMedium"
         android:textColor="?attr/colorError"
         android:visibility="gone" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/delete_account"
+        style="?attr/borderlessButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        android:text="@string/delete_account"
+        android:textColor="?attr/colorError" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/sign_out_others"

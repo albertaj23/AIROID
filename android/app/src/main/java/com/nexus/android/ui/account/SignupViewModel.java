@@ -11,6 +11,7 @@ import com.nexus.android.ui.OneShot;
 import com.nexus.android.ui.UiText;
 import com.nexus.core.NexusApiException;
 import com.nexus.core.NexusException;
+import com.nexus.core.dto.SetupStatus;
 import java.util.concurrent.Executor;
 
 /** Open sign-up: the hub judges the username and password; the password is not kept here. */
@@ -20,6 +21,7 @@ public final class SignupViewModel extends ViewModel {
     private final MutableLiveData<Boolean> busy = new MutableLiveData<>(false);
     private final MutableLiveData<UiText> error = new MutableLiveData<>();
     private final MutableLiveData<OneShot<Boolean>> done = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> emailRequired = new MutableLiveData<>();
 
     public SignupViewModel(NexusRepository repository, Executor io) {
         this.repository = repository;
@@ -42,9 +44,30 @@ public final class SignupViewModel extends ViewModel {
         return repository.server() == null ? "" : repository.server().display();
     }
 
-    public void submit(String username, String password, String confirm) {
+    /** True when the hub sends mail and wants an address with a new account. */
+    public LiveData<Boolean> emailRequired() {
+        return emailRequired;
+    }
+
+    /** Asks once; if the hub cannot be asked, sign-up stays without the field and it judges. */
+    public void load() {
+        if (emailRequired.getValue() != null) return;
+        io.execute(() -> {
+            try {
+                SetupStatus s = repository.setupStatus();
+                Live.set(emailRequired, s != null && Boolean.TRUE.equals(s.emailRequired));
+            } catch (NexusException ignored) {
+                // Submitting will explain an unreachable hub.
+            }
+        });
+    }
+
+    public void submit(String username, String email, String password, String confirm) {
         if (Boolean.TRUE.equals(busy.getValue())) return;
         UiText problem = AccountForm.check(username, password, confirm);
+        boolean wantsEmail = Boolean.TRUE.equals(emailRequired.getValue());
+        String address = email == null ? "" : email.trim();
+        if (problem == null && wantsEmail && address.isEmpty()) problem = UiText.res(R.string.signup_email_missing);
         if (problem != null) {
             error.setValue(problem);
             return;
@@ -53,7 +76,7 @@ public final class SignupViewModel extends ViewModel {
         error.setValue(null);
         io.execute(() -> {
             try {
-                repository.signup(username.trim(), password);
+                repository.signup(username.trim(), password, wantsEmail ? address : null);
                 repository.startRealtime();
                 try {
                     repository.refreshMe(); // so the next screen knows there is no network yet
@@ -69,7 +92,7 @@ public final class SignupViewModel extends ViewModel {
         });
     }
 
-    private static UiText message(NexusException e) {
+    static UiText message(NexusException e) {
         if (!(e instanceof NexusApiException)) return Errors.of(e);
         NexusApiException api = (NexusApiException) e;
         if (api.isRateLimited()) {

@@ -51,7 +51,7 @@
     <string name="devices_empty">No devices yet. Add a simulated device to get started.</string>
     <string name="devices_add">Add device</string>
     <string name="menu_groups">Groups</string>
-    <string name="menu_events">Events</string>
+    <string name="menu_events">Activity</string>
     <string name="menu_server">Change hub</string>
     <string name="menu_discovery">Discover devices</string>
     <string name="menu_logout">Sign out</string>
@@ -153,10 +153,31 @@
     <string name="groups_result_skipped_read_only">%1$s: skipped (read-only)</string>
     <string name="groups_result_skipped_other">%1$s: skipped</string>
 
-    <!-- events -->
-    <string name="events_title">Events</string>
-    <string name="events_empty">No events yet.</string>
+    <!-- activity (FR-LOG-04, FR-CMD-05): the words come from contracts/fixtures/activity -->
+    <string name="events_title">Activity</string>
+    <string name="events_empty">Quiet so far. Things that happen to your devices appear here.</string>
     <string name="events_load_more">Load more</string>
+    <string name="activity_chip_all">All</string>
+    <string name="activity_chip_devices">Devices</string>
+    <string name="activity_chip_problems">Problems</string>
+    <string name="activity_chip_people">By people</string>
+    <string name="activity_filtered_empty">Nothing like this has happened.</string>
+    <string name="activity_filtered_more">Nothing like this in what is loaded so far.</string>
+    <string name="activity_problem">Problem</string>
+    <string name="activity_error">Activity could not be loaded.</string>
+    <string name="activity_try_again">Try again</string>
+    <string name="activity_access_removed">Only some people can see activity on this network. Ask an admin of the network if you need it.</string>
+    <string name="activity_details">Details</string>
+    <string name="activity_tech">Event type: %1$s\nEvent: %2$s\nTime: %3$s\nInformation: %4$s</string>
+    <string name="activity_tech_none">none</string>
+    <string name="activity_sent_again">Sent again. Pull down to see the result.</string>
+    <string name="activity_retry_done">Done.</string>
+    <string name="activity_retry_failed">That didn\'t work either. Try again in a moment.</string>
+    <string name="activity_unlock_title">Unlock %1$s?</string>
+    <string name="activity_unlock_message">This asks %1$s to unlock now.</string>
+    <string name="activity_unlock_confirm">Unlock</string>
+    <string name="activity_this_device">this device</string>
+    <string name="activity_history_hidden">You can no longer see activity for this network.</string>
 
     <!-- discovery (FR-DISC-05) -->
     <string name="discovery_title">Discover devices</string>
@@ -490,4 +511,54 @@
     <string name="hub_codes_note">Shown only now. Works once, until %1$s.</string>
     <string name="hub_codes_revoke">Revoke</string>
     <string name="hub_codes_revoke_confirm">This code will stop working.</string>
+    <!-- accounts on the online hub (ADR-0019) -->
+    <string name="error_redirected">The hub tried to send the app to another address, so nothing more was sent. Check the hub address.</string>
+    <string name="login_advanced">Advanced</string>
+    <string name="login_own_hub">Use my own hub</string>
+    <string name="login_online_hub">Use the online hub</string>
+    <string name="google_hub_unreachable">The hub could not start Google sign-in. Check your connection and try again.</string>
+    <string name="google_email_in_use">You already have an account. Sign in, then link Google.</string>
+    <string name="google_signup_title">Choose your username</string>
+    <string name="google_signup_confirmed">Google confirmed %1$s</string>
+    <string name="google_signup_password">Password (optional)</string>
+    <string name="google_signup_password_why">It also lets you sign in with your username. At least 10 characters.</string>
+    <string name="google_signup_expired">This Google sign-up has expired. Start again with Google.</string>
+    <string name="google_signup_back">Back to sign in</string>
+    <string name="signup_email">Email</string>
+    <string name="signup_email_missing">Enter your email address.</string>
+    <string name="signup_have_account">Already have an account? Sign in or reset your password</string>
+    <string name="forgot_link">Forgot password?</string>
+    <string name="forgot_title">Forgot your password?</string>
+    <string name="forgot_identifier">Username or email</string>
+    <string name="forgot_missing">Enter your username or email.</string>
+    <string name="forgot_submit">Send link</string>
+    <string name="forgot_sent">If an account matches, we\'ve sent a link.</string>
+    <string name="forgot_sent_detail">It works once and lasts 1 hour. Check your spam folder too. No email on your account? Ask the hub\'s owner.</string>
+    <string name="forgot_no_mail">This hub cannot send email. Ask the hub\'s owner to reset your password.</string>
+    <string name="email_banner">Confirm your email. Open the link we sent to %1$s.</string>
+    <string name="email_resend">Send again</string>
+    <string name="email_resent">Sent again.</string>
+    <string name="email_add">Add email</string>
+    <string name="email_change">Change email</string>
+    <string name="email_new">New email</string>
+    <string name="email_send_link">Send link</string>
+    <string name="email_sent">We\'ve sent a link to %1$s. Open it to confirm the address.</string>
+    <string name="email_needs_password">To change your email, first set a password with \"Forgot password?\" on the sign-in screen.</string>
+    <string name="account_email">Email: %1$s</string>
+    <string name="account_email_none">No email address.</string>
+    <string name="account_email_pending">Waiting for confirmation: %1$s</string>
+    <string name="account_email_no_mail">This hub cannot send email, so an address cannot be confirmed here.</string>
+    <string name="verify_title">Confirm your email</string>
+    <string name="verify_ask">Press the button to confirm this address for your account.</string>
+    <string name="verify_submit">Confirm my email</string>
+    <string name="verify_done">Your email is confirmed.</string>
+    <string name="verify_gone">This link has expired or was already used. If your address is not confirmed yet, sign in and send a new link.</string>
+    <string name="delete_account">Delete my account</string>
+    <string name="delete_title">Delete your account?</string>
+    <string name="delete_body">You are signed out on every browser and phone. You leave every network; their devices stay for the other people. Activity already recorded can still show your username until it expires. This cannot be undone.</string>
+    <string name="delete_needs_password">Enter your password to delete your account.</string>
+    <string name="delete_needs_password_first">You sign in with Google only. To delete the account, first set a password with \"Forgot password?\" on the sign-in screen, then come back here.</string>
+    <string name="delete_confirm">Delete my account</string>
+    <string name="delete_with_google">Confirm with Google</string>
+    <string name="delete_done">Your account is deleted.</string>
 </resources>

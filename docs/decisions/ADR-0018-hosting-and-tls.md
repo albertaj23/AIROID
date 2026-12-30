@@ -25,7 +25,7 @@ The Mac hub behaves as ADR-0006 says, including its host allowlist.
 
 Online, address limits use `X-Real-IP`. They are only worth something if a visitor cannot set it.
 
-> **X-Real-IP test result (OPS-001):** _blank until tried against the real service._
+> **X-Real-IP test result (OPS-001):** passed on Railway, 2026-12-30. Twelve wrong sign-ins from one computer, a new account name each time. With a fake `X-Real-IP` on each: ten `401`, then `429`. With a fake `X-Forwarded-For` on each: the same. With two fake `X-Real-IP` headers on each, sent while that computer was already limited: twelve `429`. Not tried yet: a second network at the same time (does every visitor get their own limit?) and IPv6.
 
 ## Consequences
 

@@ -3,13 +3,20 @@
  * comes in through `MappingContext`. The payload keys per type are documented in README.md and are
  * part of what both clients render, so change them only together with the README.
  */
-import type { CommandRecord, EventType, ScalarValue, StateMap } from '@nexus/contracts';
+import type {
+  CommandRecord,
+  EventRecord,
+  EventType,
+  ScalarValue,
+  StateMap,
+} from '@nexus/contracts';
 import type { DomainEvent } from '../../core/bus.js';
 
 /** An event ready to persist, minus id (assigned by the module). */
 export interface MappedEvent {
   type: EventType;
   deviceId?: string;
+  actor?: EventRecord['actor'];
   payload: Record<string, unknown>;
   timestamp: string;
 }
@@ -38,6 +45,7 @@ function commandEvent(c: CommandRecord, at: string, ctx: MappingContext): Mapped
     capability: req.capability,
   };
   if (req.type === 'set') payload.value = req.value;
+  const who = c.actor ? { actor: c.actor } : {};
   if (c.status === 'succeeded') {
     if (req.type === 'toggle') {
       // The bus is synchronous and the command manager publishes right after applying the result,
@@ -46,13 +54,13 @@ function commandEvent(c: CommandRecord, at: string, ctx: MappingContext): Mapped
       if (v !== undefined) payload.value = v;
     }
     if (c.resultVersion !== undefined) payload.resultVersion = c.resultVersion;
-    return { type: 'command.succeeded', deviceId: c.deviceId, payload, timestamp: at };
+    return { type: 'command.succeeded', deviceId: c.deviceId, ...who, payload, timestamp: at };
   }
   payload.status = c.status;
   payload.error = c.error
     ? { code: c.error.code, message: c.error.message }
     : { code: 'INTERNAL', message: c.status };
-  return { type: 'command.failed', deviceId: c.deviceId, payload, timestamp: at };
+  return { type: 'command.failed', deviceId: c.deviceId, ...who, payload, timestamp: at };
 }
 
 /**

@@ -404,7 +404,7 @@ public class AccessScreensTest {
         SetupStatus setup = new SetupStatus();
         setup.google = Json.fromJson("{\"clientId\":\"web-client\"}", com.nexus.core.dto.GoogleConfig.class);
         repo.setupStatus = setup;
-        AppContainer.from(ctx).google = (activity, clientId, callback) -> callback.onToken("id-" + clientId);
+        AppContainer.from(ctx).google = (activity, clientId, nonce, callback) -> callback.onToken("id-" + clientId);
         try (ActivityScenario<AccountActivity> s = ActivityScenario.launch(AccountActivity.class)) {
             idle();
             s.onActivity(a -> {

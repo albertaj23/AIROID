@@ -2,4 +2,6 @@
     <color name="status_online">#FF81C784</color>
     <color name="status_offline">#FFEF9A9A</color>
     <color name="status_unknown">#FFBDBDBD</color>
+    <!-- A problem in Activity, lighter on the dark theme. -->
+    <color name="activity_problem">#FFF2B8B5</color>
 </resources>

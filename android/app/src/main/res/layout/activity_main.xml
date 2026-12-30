@@ -14,6 +14,8 @@
 
         <include layout="@layout/view_connection_banner" />
 
+        <include layout="@layout/view_email_banner" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/network_switcher"
             style="?attr/materialButtonOutlinedStyle"

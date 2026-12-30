@@ -51,7 +51,7 @@ public class AccountLinkScreensTest {
         final List<String> clientIds = new ArrayList<>();
 
         @Override
-        public void request(Activity activity, String serverClientId, Callback callback) {
+        public void request(Activity activity, String serverClientId, String nonce, Callback callback) {
             clientIds.add(serverClientId);
             if (failure != null) callback.onFailure(failure);
             else callback.onToken(token);
@@ -148,6 +148,7 @@ public class AccountLinkScreensTest {
                     button.performClick();
                     idle();
                     int expected = f == GoogleIdTokens.Failure.CANCELLED ? R.string.google_cancelled
+                            : f == GoogleIdTokens.Failure.HUB_UNREACHABLE ? R.string.google_hub_unreachable
                             : f == GoogleIdTokens.Failure.NO_ACCOUNT ? R.string.google_no_account : R.string.google_failed;
                     assertEquals(a.getString(expected), textOf(a, R.id.error));
                     assertTrue(button.isEnabled());

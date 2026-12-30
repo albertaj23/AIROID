@@ -396,8 +396,10 @@ public class GroupsScreensTest {
                 layout(list);
                 List<String> all = new ArrayList<>();
                 for (TextView t : find(list, TextView.class)) all.add(t.getText().toString());
-                assertTrue(all.toString(), all.contains("Hall Sensor moved from Kitchen to Bedroom"));
-                assertTrue(all.toString(), all.contains("Hall Sensor moved between groups"));
+                // Activity words (contracts/fixtures/activity): "moved to", the old room on the second line.
+                assertTrue(all.toString(), all.contains("Hall Sensor moved to Bedroom"));
+                assertTrue(all.toString(), all.stream().anyMatch(t -> t.startsWith("It was in Kitchen")));
+                assertEquals(all.toString(), 2, all.stream().filter("Hall Sensor moved to Bedroom"::equals).count());
             });
         }
     }

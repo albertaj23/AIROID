@@ -80,7 +80,10 @@ The coordinator owns this file. Workers never edit it; they write `docs/ledger-n
 | OPS-001 | Docker image, CI, Railway guide | 8 | ops | M | wave-7-green | merged | feature/OPS-001 | w8-OPS-001-green |
 | QA-004 | Security check of the hosted build | 8 | testing | M | all of the above | merged | feature/QA-004 | w8-QA-004-green |
 | SEC-W8 | Fix QA-004 findings F-1 to F-7 | 8 | backend | M | QA-004 | merged | feature/SEC-W8 | w8-SEC-W8-green |
-| BE-019, WEB-012, AND-010, AND-011 | Phase 2 (needs its own approval) | 8 | — | — | go-live | todo | — | — |
+| BE-019 | Who can see activity, and who did it | 8 | backend | M | go-live | merged | feature/BE-019 | — |
+| WEB-012 | Activity page for ordinary people | 8 | web | L | mock-up approved by the owner 2026-12-30 | merged | feature/WEB-012 | — |
+| AND-010 | Android: online hub, account pages, Google sign-up | 8 | android | L | go-live | merged | feature/AND-010 | — |
+| AND-011 | Android: Activity | 8 | android | M | WEB-012, AND-010 | merged | feature/AND-011 | — |
 | DOC-001b, QA-005; optional BE-021, DEV-001 | Phase 3 (needs its own approval) | 8 | — | — | phase 2 | todo | — | — |
 | NET-001 | Shared Wi-Fi validation | 5 | coordinator + owner | M | M5 | todo | — | — |
 | NET-002 | Mobile hotspot validation | 5 | coordinator + owner | M | M5 | todo | — | — |
@@ -784,6 +787,23 @@ Plan: `docs/plans/WAVE8_PLAN.md`. Phase 1 only; the later cards are added when t
 
 **SEC-W8 Fix the QA-004 findings** — `docs/security/WAVE8_THREAT_MODEL.md`
 - Allowed: `backend/**`, `harness/**`, `docs/security/**`, `docs/{API_GUIDE,HANDBOOK,DEPLOY}.md`, `web/tests/mocks/**`
+
+Phase 2 (approved by the owner on 2026-12-30)
+
+**BE-019 Who can see activity, and who did it** — §6.1, §7, D7, D8, ADR-0020
+- Allowed: `backend/**`, `web/tests/mocks/**`, `harness/tests/**`, `docs/{API_GUIDE,HANDBOOK,DEPLOY}.md`, `.env.example`
+- Also here: `/.well-known/assetlinks.json`, so links to the online hub can open the Android app
+
+**WEB-012 Activity page** — §6 and the approved mock-up
+- Allowed: `web/src/**`, `web/tests/**`, `harness/e2e/**`, `contracts/fixtures/**`, `contracts/CONTRACT.lock`, `docs/FRONTEND_ARCHITECTURE.md`
+- Also here: the table of sentences that web and Android share
+- Mock-up: `docs/design/mockups/activity.html`
+
+**AND-010 Android accounts on the online hub** — §5, and the first paragraph of §4.5
+- Allowed: `android/**`, `harness/**`, `docs/HANDBOOK.md`
+
+**AND-011 Android Activity** — §6
+- Allowed: `android/**`, `harness/**`
 
 ### Wave 5 — Network validation (needs the owner's phone)
 

@@ -17,7 +17,6 @@ import com.nexus.core.dto.GroupMembershipChange;
 import com.nexus.core.dto.SetGroupMembersRequest;
 import com.nexus.core.dto.SimulatorProfile;
 import com.nexus.core.present.DeviceForms;
-import com.nexus.core.present.EventText;
 import com.nexus.core.present.GroupMoves;
 import com.nexus.core.present.GroupRun;
 import com.nexus.core.testing.Await;
@@ -120,9 +119,13 @@ class GroupsIT {
         EventRecord last = moved.get(0);
         assertThat(last.payload.get("fromGroupId")).isEqualTo(kitchen.id);
         assertThat(last.payload.get("toGroupId")).isEqualTo(living.id);
-        String text = EventText.describe(last, id -> id.equals(hall.id) ? hall.name : null,
-                id -> id.equals(kitchen.id) ? kitchen.name : id.equals(living.id) ? living.name : null);
-        assertThat(text).isEqualTo(hall.name + " moved from " + kitchen.name + " to " + living.name);
+        com.nexus.core.present.ActivityWords.Context ctx = new com.nexus.core.present.ActivityWords.Context();
+        ctx.deviceName = hall.name;
+        ctx.rooms = java.util.Map.of(kitchen.id, kitchen.name, living.id, living.name);
+        assertThat(last.actor.username).as("the hub names who moved it").isEqualTo(Hub.USER);
+        // Activity words (contracts/fixtures/activity): "moved to", with the old room as the second line.
+        assertThat(com.nexus.core.present.ActivityWords.describe(last, ctx).text)
+                .isEqualTo(last.actor.username + " moved " + hall.name + " to " + living.name);
 
         List<EventRecord> inLiving = session.api.listEvents(50, null, null, null, living.id).items;
         assertThat(inLiving).extracting(e -> e.deviceId).contains(hall.id);

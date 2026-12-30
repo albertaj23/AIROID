@@ -21,7 +21,7 @@ test.describe('Offline assets (G8, AC10, NFR offline)', () => {
     for (const [link, heading] of [
       ['Add device', 'Add a device'],
       ['Groups', 'Groups'],
-      ['Activity', 'Events'],
+      ['Activity', 'Activity'],
       ['Connect a phone', 'Connect a phone'],
       ['Overview', 'Devices'],
     ] as const) {

@@ -6,6 +6,14 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
+import com.nexus.core.dto.DeleteAccountRequest;
+import com.nexus.core.dto.ForgotPasswordRequest;
+import com.nexus.core.dto.GoogleNonce;
+import com.nexus.core.dto.GoogleSignupInfoRequest;
+import com.nexus.core.dto.GoogleSignupOffer;
+import com.nexus.core.dto.GoogleSignupRequest;
+import com.nexus.core.dto.GoogleSignupRequired;
+import com.nexus.core.dto.SetEmailRequest;
 import com.nexus.core.dto.*;
 import com.nexus.core.ws.ClientMessage;
 import com.nexus.core.ws.ServerMessage;
@@ -146,21 +154,26 @@ class ContractFixturesTest {
             TYPES.put(c, ServerMessage.class);
         }
         for (String c : List.of("ClientMessage", "ClientSubscribe", "ClientPing")) TYPES.put(c, ClientMessage.class);
-        // Contract 2.4.0 schemas the app does not use yet: AND-010 gives them DTOs.
-        for (String c : List.of("Actor", "AcceptedResponse", "ForgotPasswordRequest", "SetEmailRequest", "DeleteAccountRequest",
-                "GoogleNonce", "GoogleSignupOffer", "GoogleSignupRequired", "GoogleSignupInfoRequest", "GoogleSignupRequest",
-                "Bridge", "BridgeList", "CreateBridgeRequest", "IssuedBridge")) {
+        TYPES.put("ForgotPasswordRequest", ForgotPasswordRequest.class);
+        TYPES.put("SetEmailRequest", SetEmailRequest.class);
+        TYPES.put("DeleteAccountRequest", DeleteAccountRequest.class);
+        TYPES.put("GoogleNonce", GoogleNonce.class);
+        TYPES.put("GoogleSignupOffer", GoogleSignupOffer.class);
+        TYPES.put("GoogleSignupRequired", GoogleSignupRequired.class);
+        TYPES.put("GoogleSignupInfoRequest", GoogleSignupInfoRequest.class);
+        TYPES.put("GoogleSignupRequest", GoogleSignupRequest.class);
+        // Contract 2.4.0 schemas the app does not use yet.
+        for (String c : List.of("Actor", "AcceptedResponse", "Bridge", "BridgeList", "CreateBridgeRequest", "IssuedBridge")) {
             TYPES.put(c, MAP);
         }
     }
 
     /**
-     * 2.4.0 fixtures of older schemas with fields the DTOs do not have yet (AND-010, AND-011). Until
+     * 2.4.0 fixtures of older schemas with fields the DTOs do not have yet (AND-011). Until
      * then the app must read them and ignore what it does not know, as a 2.3.0 app does.
      */
     private static final Set<String> AHEAD_OF_APP = Set.of(
-            "SetupStatus.hosted.json", "SignupRequest.email.json", "User.pending_email.json",
-            "GoogleTokenRequest.signup.json", "Network.viewers.json", "MyNetwork.viewers.json",
+            "Network.viewers.json", "MyNetwork.viewers.json",
             "NetworkMember.viewer.json", "UpdateNetworkRequest.viewers.json",
             "UpdateNetworkMemberRequest.viewer.json", "EventRecord.viewer.json", "CommandRecord.viewer.json");
 

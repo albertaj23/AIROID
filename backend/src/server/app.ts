@@ -237,6 +237,22 @@ export async function createNexusApp(
   });
   for (const m of ordered) if (m.publicRoutes) await m.publicRoutes(app);
 
+  // Lets links to this hub open the Android app. No sign-in: Android asks before anyone has.
+  const certs = config.androidCerts;
+  if (certs)
+    app.get('/.well-known/assetlinks.json', async (_req, reply) =>
+      reply.type('application/json').send([
+        {
+          relation: ['delegate_permission/common.handle_all_urls'],
+          target: {
+            namespace: 'android_app',
+            package_name: 'com.nexus.android',
+            sha256_cert_fingerprints: certs,
+          },
+        },
+      ]),
+    );
+
   // ---- authenticated scope (NFR-SEC-01) ----
   await app.register(async (scope) => {
     scope.addHook('onRequest', auth.requireAuth);

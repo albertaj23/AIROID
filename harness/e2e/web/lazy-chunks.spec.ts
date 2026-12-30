@@ -71,7 +71,7 @@ test.describe('Lazy chunks while the hub is away (UI6-02)', () => {
     await openActivityWithoutHub(page, hub);
 
     await hub.restart();
-    await expect(page.getByRole('heading', { name: 'Events', level: 1 })).toBeVisible({
+    await expect(page.getByRole('heading', { name: 'Activity', level: 1 })).toBeVisible({
       timeout: BACK_ONLINE_MS,
     });
     await expect(page.getByRole('heading', { name: TITLE })).toHaveCount(0);
@@ -94,7 +94,7 @@ test.describe('Lazy chunks while the hub is away (UI6-02)', () => {
 
     await hub.restart();
     await page.getByRole('button', { name: 'Try again' }).click();
-    await expect(page.getByRole('heading', { name: 'Events', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Activity', level: 1 })).toBeVisible();
     expect(await lazyStylesApplied(page)).toBe(true);
   });
 

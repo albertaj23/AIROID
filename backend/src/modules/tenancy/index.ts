@@ -145,8 +145,20 @@ export function createTenancyModule(deps: ModuleDeps, collab: { master: MasterKe
       role: m.role,
       status: m.status,
       joinedAt: m.joinedAt,
+      canSeeActivity: m.canSeeActivity,
     };
   };
+
+  /** ADR-0020: a change to who may see activity is kept in account activity. */
+  const recordActivityChange = (userId: string, actorId: string) =>
+    repos.accountEvents.append({
+      id: ids.next('event'),
+      type: 'network.activity_access_changed',
+      userId,
+      username: repos.users.get(userId)!.username,
+      ...(actorId !== userId ? { actorId } : {}),
+      timestamp: clock.nowIso(),
+    });
 
   /** An admin who can actually sign in. */
   const activeAdmin = (m: NetworkMemberRecord) =>
@@ -199,10 +211,8 @@ export function createTenancyModule(deps: ModuleDeps, collab: { master: MasterKe
         return {
           items: repos.networks.list().flatMap((n) => {
             const m = mine.get(n.id);
-            // ADR-0020: until the switch works, every active member may see activity.
-            return m
-              ? [{ ...n, role: m.role, status: m.status, canSeeActivity: m.status === 'active' }]
-              : [];
+            const canSeeActivity = access.canSeeActivity(sessionOf(req), n.id);
+            return m ? [{ ...n, role: m.role, status: m.status, canSeeActivity }] : [];
           }),
         };
       });
@@ -348,18 +358,24 @@ export function createTenancyModule(deps: ModuleDeps, collab: { master: MasterKe
         'updateNetwork',
         async (req) => {
           const { id } = params(req);
-          access.requireManageNetwork(sessionOf(req), id);
-          const body = req.body as UpdateNetworkRequest;
-          // Refused, not ignored: an admin must not believe activity is restricted when it is not.
-          if (body.activityAccess !== undefined) throw notAvailable();
-          const network = repos.networks.update(
-            id,
-            {
-              ...(body.name !== undefined ? { name: body.name } : {}),
-              ...(body.approveJoins !== undefined ? { approveJoins: body.approveJoins } : {}),
-            },
-            clock.nowIso(),
-          );
+          const session = sessionOf(req);
+          access.requireManageNetwork(session, id);
+          const { name, approveJoins, activityAccess } = req.body as UpdateNetworkRequest;
+          const network = repos.transaction(() => {
+            const was = repos.networks.get(id)?.activityAccess;
+            const updated = repos.networks.update(
+              id,
+              {
+                ...(name !== undefined ? { name } : {}),
+                ...(approveJoins !== undefined ? { approveJoins } : {}),
+                ...(activityAccess !== undefined ? { activityAccess } : {}),
+              },
+              clock.nowIso(),
+            );
+            if (updated && activityAccess !== undefined && activityAccess !== was)
+              recordActivityChange(session.user.id, session.user.id);
+            return updated;
+          });
           if (!network) throw notFound(id);
           changed(memberIds(id));
           return network;
@@ -408,20 +424,24 @@ export function createTenancyModule(deps: ModuleDeps, collab: { master: MasterKe
         'updateNetworkMember',
         async (req) => {
           const { id, userId } = params(req);
-          access.requireManageNetwork(sessionOf(req), id);
+          const session = sessionOf(req);
+          access.requireManageNetwork(session, id);
           const body = req.body as UpdateNetworkMemberRequest;
-          if (body.canSeeActivity !== undefined) throw notAvailable();
           const member = repos.transaction(() => {
             const current = repos.networks.member(id, userId);
             if (!current) throw memberNotFound(userId);
             if (body.role === 'member') lastAdminGuard(current);
-            return repos.networks.putMember({
+            const updated = repos.networks.putMember({
               networkId: id,
               userId,
               role: body.role ?? current.role,
               status: body.status ?? current.status,
+              ...(body.canSeeActivity !== undefined ? { canSeeActivity: body.canSeeActivity } : {}),
               at: clock.nowIso(),
             });
+            if (updated.canSeeActivity !== current.canSeeActivity)
+              recordActivityChange(userId, session.user.id);
+            return updated;
           });
           log.info(
             { networkId: id, userId, role: member.role, actorId: req.auth?.user.id },

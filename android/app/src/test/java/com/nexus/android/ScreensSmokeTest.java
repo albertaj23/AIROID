@@ -240,10 +240,11 @@ public class ScreensSmokeTest {
             s.onActivity(a -> {
                 RecyclerView list = a.findViewById(R.id.events);
                 View more = a.findViewById(R.id.load_more);
-                assertEquals(3, list.getAdapter().getItemCount());
+                // One day heading, then one row per event.
+                assertEquals(4, list.getAdapter().getItemCount());
                 assertEquals(View.VISIBLE, more.getVisibility());
                 more.performClick();
-                awaitMain("second page", () -> list.getAdapter().getItemCount() == 5);
+                awaitMain("second page", () -> list.getAdapter().getItemCount() == 6);
                 assertEquals(View.GONE, more.getVisibility());
             });
         }

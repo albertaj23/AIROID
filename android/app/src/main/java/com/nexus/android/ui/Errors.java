@@ -17,6 +17,7 @@ public final class Errors {
                 // CCR-REV-001: the idempotency key already belongs to a different command.
                 return UiText.res(R.string.error_command_conflict);
             }
+            if (api.status() >= 300 && api.status() < 400) return UiText.res(R.string.error_redirected);
             if (NexusApiException.UNKNOWN.equals(api.code()) || NexusApiException.INVALID_RESPONSE.equals(api.code())) {
                 return UiText.res(R.string.error_unexpected, api.status());
             }

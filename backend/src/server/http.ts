@@ -19,6 +19,7 @@ import {
   isResponseSerializationError,
 } from 'fastify-type-provider-zod';
 import { API_PREFIX, ROUTES, type ErrorBody, type RouteDef } from '@nexus/contracts';
+import { actingAs } from '../core/actor.js';
 import { isNexusError, NexusError } from '../core/errors.js';
 import { sessionOf, type AccessService } from '../modules/access/index.js';
 import type { HostedConfig } from './config.js';
@@ -329,6 +330,8 @@ export function route(
           },
         }
       : {}),
-    handler: handler as never,
+    // What a signed-in person causes while the handler starts is logged with their name.
+    handler: ((req: FastifyRequest, reply: FastifyReply) =>
+      actingAs(req.auth?.user.id, () => handler(req, reply))) as never,
   });
 }

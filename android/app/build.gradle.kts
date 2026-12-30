@@ -1,8 +1,28 @@
+import java.net.URI
 import java.time.Duration
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
 }
+
+// Both files stay on the builder's computer: the repository is public.
+fun privateProperties(name: String) = Properties().apply {
+    val file = rootProject.file(name)
+    if (file.isFile) file.inputStream().use { load(it) }
+}
+
+// The online hub the app opens to: -Pnexus.hubUrl=https://… or the same line in local.properties.
+// Empty: the app asks for a hub first.
+val hubUrl = (providers.gradleProperty("nexus.hubUrl").orNull
+    ?: privateProperties("local.properties").getProperty("nexus.hubUrl") ?: "").trim()
+require(hubUrl.isEmpty() || (hubUrl.startsWith("https://") && URI(hubUrl).host != null)) {
+    "nexus.hubUrl must be an https:// address"
+}
+// The host whose links open the app. ".invalid" never resolves, so without a hub nothing matches.
+val hubHost: String = if (hubUrl.isEmpty()) "hub.invalid" else URI(hubUrl).host
+
+val keystore = privateProperties("keystore.properties")
 
 android {
     namespace = "com.nexus.android"
@@ -15,16 +35,33 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "HUB_URL", "\"$hubUrl\"")
+        manifestPlaceholders["hubHost"] = hubHost
     }
+
+    buildFeatures { buildConfig = true }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Signed only with the owner's own key (docs/HANDBOOK.md); without it the release APK is unsigned.
+    signingConfigs {
+        if (!keystore.isEmpty) {
+            create("release") {
+                storeFile = rootProject.file(keystore.getProperty("storeFile"))
+                storePassword = keystore.getProperty("storePassword")
+                keyAlias = keystore.getProperty("keyAlias")
+                keyPassword = keystore.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 

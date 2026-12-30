@@ -404,7 +404,7 @@ describe('Overview panels (UI-001)', () => {
     await connectRealtime();
     const recent = await screen.findByRole('region', { name: 'Recent activity' });
     expect(await within(recent).findByText('Command succeeded')).toBeInTheDocument();
-    expect(within(recent).getByRole('link', { name: 'All events' })).toHaveAttribute(
+    expect(within(recent).getByRole('link', { name: 'All activity' })).toHaveAttribute(
       'href',
       '/events',
     );

@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { errorMessage } from '../api/errors';
 import { useAuth, useCanManage, useMemberships, useServices } from '../app/hooks';
 import { queryKeys } from '../app/services';
+import { WhoCanSeeSetting } from '../components/activity/WhoCanSeeSetting';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { FormError } from '../components/FormError';
 import { CodeDialog, IssuedCode } from '../components/networks/IssuedCode';
@@ -19,6 +20,13 @@ import '../styles/networks.css';
 export const MEMBERS_REFRESH_MS = 5000;
 export const REMOVE_CANCELS_CODE = 'This also cancels the current join code, which they may know.';
 
+/** The last answer about `key`, while a newer one is on its way. */
+function useLastKnown<T>(key: string, value: T | undefined): T | undefined {
+  const [last, setLast] = useState<{ key: string; value: T } | undefined>(undefined);
+  if (value !== undefined && (last?.key !== key || last.value !== value)) setLast({ key, value });
+  return value ?? (last?.key === key ? last.value : undefined);
+}
+
 export function NetworkPage() {
   const { id = '' } = useParams();
   const list = useMemberships();
@@ -30,6 +38,12 @@ export function NetworkPage() {
     queryFn: ({ signal }) => api.listNetworks({ signal }),
     enabled: membership !== undefined,
   });
+  // Saving "who can see activity" empties every cache (`access.changed`); the panels stay put
+  // while the answer is asked again, so the page does not jump under the admin's hand.
+  const network = useLastKnown(
+    id,
+    networks.data?.items.find((n) => n.id === id),
+  );
   if (!membership) {
     return list ? (
       <div className="empty">
@@ -42,7 +56,6 @@ export function NetworkPage() {
       <p role="status">Loading…</p>
     );
   }
-  const network = networks.data?.items.find((n) => n.id === id);
   return (
     <section className="page-b page-network" aria-labelledby="network-title">
       <p className="crumb">
@@ -197,6 +210,7 @@ function Members({ network }: { network: MyNetwork }) {
           ))}
         </ul>
       </section>
+      <WhoCanSeeSetting network={network} />
       {removing && (
         <ConfirmDialog
           title={

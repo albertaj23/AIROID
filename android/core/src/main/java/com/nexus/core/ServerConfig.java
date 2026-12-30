@@ -1,13 +1,16 @@
 package com.nexus.core;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
  * A manually entered hub address (SRS §8.2: dynamic IPs, manual configuration). Immutable and
- * validated on construction. Plain HTTP/WS on the LAN per ADR-0006; an {@code https://} hub (a
- * {@code nexus://connect} link may carry one) uses HTTPS/WSS.
+ * validated on construction. An {@code https://} hub uses HTTPS/WSS. Plain HTTP/WS (ADR-0006) is
+ * allowed only to a hub at home: a private or loopback address or a {@code .local} name. Android's
+ * network config cannot express address ranges, so the rule is here, where every hub is made.
  *
  * <p>Accepted hosts: an IPv4 literal ({@code 192.168.1.20}), a hostname ({@code nexus.local}), or
  * an IPv6 literal, with or without brackets ({@code [fe80::1]} / {@code fe80::1}); IPv6 is always
@@ -15,6 +18,10 @@ import java.util.regex.Pattern;
  */
 public final class ServerConfig {
     public static final int DEFAULT_PORT = 3000;
+    public static final int HTTPS_PORT = 443;
+
+    private static final String NOT_HOME =
+            "This address needs https://. Without it, the app only connects to a hub on your home network.";
 
     private static final Pattern IPV4_SHAPE = Pattern.compile("^[0-9]{1,3}(\\.[0-9]{1,3}){3}$");
     private static final Pattern HOST_LABEL = Pattern.compile("^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$");
@@ -46,6 +53,7 @@ public final class ServerConfig {
         if (hostError != null) throw new IllegalArgumentException(hostError);
         String portError = portError(port);
         if (portError != null) throw new IllegalArgumentException(portError);
+        if (!secure && !isHomeHost(h)) throw new IllegalArgumentException(NOT_HOME);
         return new ServerConfig(secure, h, port);
     }
 
@@ -54,12 +62,6 @@ public final class ServerConfig {
      * port typed by the user, then validates like {@link #of(boolean, String, int)}.
      */
     public static ServerConfig parse(String host, String port) {
-        int p;
-        try {
-            p = Integer.parseInt(port == null ? "" : port.trim());
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Port must be a number between 1 and 65535");
-        }
         String h = host == null ? "" : host.trim();
         boolean secure = false;
         String lower = h.toLowerCase(Locale.ROOT);
@@ -72,7 +74,13 @@ public final class ServerConfig {
             throw new IllegalArgumentException("Only http:// and https:// hub addresses are supported");
         }
         if (h.endsWith("/")) h = h.substring(0, h.length() - 1);
-        return of(secure, h, p);
+        String typed = port == null ? "" : port.trim();
+        if (secure && typed.isEmpty()) return of(true, h, HTTPS_PORT);
+        try {
+            return of(secure, h, Integer.parseInt(typed));
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Port must be a number between 1 and 65535");
+        }
     }
 
     /** Null when the host is valid, otherwise a short reason (for form hints). */
@@ -89,6 +97,41 @@ public final class ServerConfig {
     /** Null when the port is valid, otherwise a short reason. */
     public static String portError(int port) {
         return port >= 1 && port <= 65535 ? null : "Port must be between 1 and 65535";
+    }
+
+    /**
+     * Whether a host may be reached without encryption: {@code localhost}, a {@code .local} name, or
+     * a loopback, private or link-local address. Anything that would need a name lookup to judge is
+     * not.
+     */
+    public static boolean isHomeHost(String host) {
+        String h = normalizeHost(host);
+        if (h.startsWith("[")) {
+            if (h.length() < 3 || !h.endsWith("]") || !isIpv6(h.substring(1, h.length() - 1))) return false;
+            try {
+                // A literal, so nothing is looked up. An IPv4-mapped one comes back as four bytes.
+                byte[] a = InetAddress.getByName(h.substring(1, h.length() - 1)).getAddress();
+                if (a.length == 4) return isHomeIpv4(a[0] & 0xff, a[1] & 0xff);
+                boolean loopback = a[15] == 1;
+                for (int i = 0; i < 15; i++) loopback &= a[i] == 0;
+                boolean linkLocal = (a[0] & 0xff) == 0xfe && (a[1] & 0xc0) == 0x80;
+                boolean uniqueLocal = (a[0] & 0xfe) == 0xfc;
+                return loopback || linkLocal || uniqueLocal;
+            } catch (UnknownHostException e) {
+                return false;
+            }
+        }
+        if (IPV4_SHAPE.matcher(h).matches()) {
+            if (!isIpv4(h)) return false;
+            String[] parts = h.split("\\.");
+            return isHomeIpv4(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
+        }
+        if (h.endsWith(".")) h = h.substring(0, h.length() - 1);
+        return isHostname(h) && (h.equals("localhost") || h.endsWith(".local"));
+    }
+
+    private static boolean isHomeIpv4(int a, int b) {
+        return a == 127 || a == 10 || (a == 172 && b >= 16 && b <= 31) || (a == 192 && b == 168) || (a == 169 && b == 254);
     }
 
     /** {@code http://host:port/api/v1/} — the Retrofit base URL (trailing slash required). */
@@ -129,7 +172,8 @@ public final class ServerConfig {
 
     /** {@code host:port} for display ({@code https://host:port} for a secure hub). */
     public String display() {
-        return (secure ? "https://" : "") + host + ":" + port;
+        if (!secure) return host + ":" + port;
+        return "https://" + host + (port == HTTPS_PORT ? "" : ":" + port);
     }
 
     /** The host as the setup form shows it: prefixed {@code https://} for a secure hub. */

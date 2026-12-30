@@ -23,7 +23,7 @@ class ServerConfigTest {
     void hostnames() {
         assertThat(ServerConfig.of("Nexus.local", 8080).baseUrl()).isEqualTo("http://nexus.local:8080/api/v1/");
         assertThat(ServerConfig.of("localhost", 1).host()).isEqualTo("localhost");
-        assertThat(ServerConfig.of("my-hub", 65535).wsUrl()).isEqualTo("ws://my-hub:65535/api/v1/ws");
+        assertThat(ServerConfig.of("my-hub.local", 65535).wsUrl()).isEqualTo("ws://my-hub.local:65535/api/v1/ws");
     }
 
     @Test
@@ -32,7 +32,7 @@ class ServerConfigTest {
         assertThat(ServerConfig.of("[fe80::1]", 3000).baseUrl()).isEqualTo("http://[fe80::1]:3000/api/v1/");
         assertThat(ServerConfig.of("FE80::1", 3000).host()).isEqualTo("[fe80::1]");
         assertThat(ServerConfig.of("[::1]", 3000).wsUrl()).isEqualTo("ws://[::1]:3000/api/v1/ws");
-        assertThat(ServerConfig.of("2001:db8:0:0:0:0:2:1", 3000).host()).isEqualTo("[2001:db8:0:0:0:0:2:1]");
+        assertThat(ServerConfig.of(true, "2001:db8:0:0:0:0:2:1", 3000).host()).isEqualTo("[2001:db8:0:0:0:0:2:1]");
         assertThat(ServerConfig.of("[::ffff:192.168.1.2]", 3000).host()).isEqualTo("[::ffff:192.168.1.2]");
     }
 

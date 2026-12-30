@@ -1,0 +1,2070 @@
+{
+  "about": "Words for activity events, shared by the web and Android tests. Each case: the event as the hub sends it, what the client knows (names, capabilities), and the words to show.",
+  "cases": [
+    {
+      "name": "turned on",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "type": "command.succeeded",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Priya turned on Desk lamp",
+        "detail": "Office",
+        "categories": ["device", "people"]
+      }
+    },
+    {
+      "name": "turned off by toggle",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0002",
+        "type": "command.succeeded",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "toggle",
+          "capability": "power",
+          "value": false
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Priya turned off Desk lamp",
+        "detail": "Office",
+        "categories": ["device", "people"]
+      }
+    },
+    {
+      "name": "locked",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0003",
+        "type": "command.succeeded",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "locked",
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Front door",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "locked",
+          "type": "boolean",
+          "writable": true,
+          "label": "Lock"
+        }
+      ],
+      "expect": {
+        "sentence": "Priya locked Front door",
+        "detail": "Office",
+        "categories": ["device", "people"]
+      }
+    },
+    {
+      "name": "unlocked",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0004",
+        "type": "command.succeeded",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "locked",
+          "value": false
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Front door",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "locked",
+          "type": "boolean",
+          "writable": true,
+          "label": "Lock"
+        }
+      ],
+      "expect": {
+        "sentence": "Priya unlocked Front door",
+        "detail": "Office",
+        "categories": ["device", "people"]
+      }
+    },
+    {
+      "name": "number with unit",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0005",
+        "type": "command.succeeded",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "brightness",
+          "value": 70
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "brightness",
+          "type": "integer",
+          "writable": true,
+          "label": "Brightness",
+          "min": 0,
+          "max": 100,
+          "unit": "%"
+        }
+      ],
+      "expect": {
+        "sentence": "Priya changed Desk lamp brightness to 70 %",
+        "detail": "Office",
+        "categories": ["device", "people"]
+      }
+    },
+    {
+      "name": "enum",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0006",
+        "type": "command.succeeded",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "mode",
+          "value": "cool"
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Thermostat",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "mode",
+          "type": "enum",
+          "writable": true,
+          "label": "Mode",
+          "values": ["heat", "cool", "off"]
+        }
+      ],
+      "expect": {
+        "sentence": "Priya changed Thermostat mode to cool",
+        "detail": "Office",
+        "categories": ["device", "people"]
+      }
+    },
+    {
+      "name": "another switch",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0007",
+        "type": "command.succeeded",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "night_mode",
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "night_mode",
+          "type": "boolean",
+          "writable": true,
+          "label": "Night mode"
+        }
+      ],
+      "expect": {
+        "sentence": "Priya changed Desk lamp night mode to on",
+        "detail": "Office",
+        "categories": ["device", "people"]
+      }
+    },
+    {
+      "name": "capability not known",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0008",
+        "type": "command.succeeded",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "fan_speed",
+          "value": 3
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Priya changed Desk lamp fan speed to 3",
+        "detail": "Office",
+        "categories": ["device", "people"]
+      }
+    },
+    {
+      "name": "no room",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0009",
+        "type": "command.succeeded",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Priya turned on Desk lamp",
+        "detail": "",
+        "categories": ["device", "people"]
+      }
+    },
+    {
+      "name": "command, no actor",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0010",
+        "type": "command.succeeded",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001"
+      },
+      "names": {
+        "device": "Hall light",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Someone turned on Hall light",
+        "detail": "It isn’t known who",
+        "categories": ["device"]
+      }
+    },
+    {
+      "name": "changed at the device",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0011",
+        "type": "device.state_changed",
+        "payload": {
+          "changed": ["power"],
+          "values": {
+            "power": false
+          },
+          "version": 3
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001"
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Desk lamp turned off",
+        "detail": "Changed at the device, not from the app",
+        "categories": ["device"]
+      }
+    },
+    {
+      "name": "locked at the device",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0012",
+        "type": "device.state_changed",
+        "payload": {
+          "changed": ["locked"],
+          "values": {
+            "locked": true
+          },
+          "version": 3
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001"
+      },
+      "names": {
+        "device": "Front door",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "locked",
+          "type": "boolean",
+          "writable": true,
+          "label": "Lock"
+        }
+      ],
+      "expect": {
+        "sentence": "Front door locked",
+        "detail": "Changed at the device, not from the app",
+        "categories": ["device"]
+      }
+    },
+    {
+      "name": "number at the device",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0013",
+        "type": "device.state_changed",
+        "payload": {
+          "changed": ["brightness"],
+          "values": {
+            "brightness": 40
+          },
+          "version": 3
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001"
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "brightness",
+          "type": "integer",
+          "writable": true,
+          "label": "Brightness",
+          "min": 0,
+          "max": 100,
+          "unit": "%"
+        }
+      ],
+      "expect": {
+        "sentence": "Desk lamp brightness changed to 40 %",
+        "detail": "Changed at the device, not from the app",
+        "categories": ["device"]
+      }
+    },
+    {
+      "name": "state change by a person",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0014",
+        "type": "device.state_changed",
+        "payload": {
+          "changed": ["power"],
+          "values": {
+            "power": true
+          },
+          "version": 3
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Priya turned on Desk lamp",
+        "detail": "Office",
+        "categories": ["device", "people"]
+      }
+    },
+    {
+      "name": "reading alongside a switch is left out",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0015",
+        "type": "device.state_changed",
+        "payload": {
+          "changed": ["power", "power_w"],
+          "values": {
+            "power": true,
+            "power_w": 12
+          },
+          "version": 3
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001"
+      },
+      "names": {
+        "device": "Printer",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        },
+        {
+          "name": "power_w",
+          "type": "number",
+          "writable": false,
+          "label": "Power draw",
+          "min": 0,
+          "max": 5000,
+          "unit": "W"
+        }
+      ],
+      "expect": {
+        "sentence": "Printer turned on",
+        "detail": "Changed at the device, not from the app",
+        "categories": ["device"]
+      }
+    },
+    {
+      "name": "two things at once",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0016",
+        "type": "device.state_changed",
+        "payload": {
+          "changed": ["brightness", "power"],
+          "values": {
+            "brightness": 70,
+            "power": true
+          },
+          "version": 3
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001"
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        },
+        {
+          "name": "brightness",
+          "type": "integer",
+          "writable": true,
+          "label": "Brightness",
+          "min": 0,
+          "max": 100,
+          "unit": "%"
+        }
+      ],
+      "expect": {
+        "sentence": "Desk lamp changed",
+        "detail": "Brightness 70 %, power on",
+        "categories": ["device"]
+      }
+    },
+    {
+      "name": "moved",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0017",
+        "type": "device.moved",
+        "payload": {
+          "fromGroupId": "grp_01JF8Z3W5Q9V2K7M4N6P8R0002",
+          "toGroupId": "grp_01JF8Z3W5Q9V2K7M4N6P8R0001"
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Printer",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Priya moved Printer to Office",
+        "detail": "It was in Hallway",
+        "categories": ["device", "people"]
+      }
+    },
+    {
+      "name": "moved in, no actor",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0018",
+        "type": "device.moved",
+        "payload": {
+          "toGroupId": "grp_01JF8Z3W5Q9V2K7M4N6P8R0001"
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001"
+      },
+      "names": {
+        "device": "Printer",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Printer moved to Office",
+        "detail": "",
+        "categories": ["device"]
+      }
+    },
+    {
+      "name": "moved out of a room",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0019",
+        "type": "device.moved",
+        "payload": {
+          "fromGroupId": "grp_01JF8Z3W5Q9V2K7M4N6P8R0002"
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Printer",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Priya took Printer out of Hallway",
+        "detail": "",
+        "categories": ["device", "people"]
+      }
+    },
+    {
+      "name": "moved to a room not known",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0020",
+        "type": "device.moved",
+        "payload": {
+          "toGroupId": "grp_01JF8Z3W5Q9V2K7M4N6P8R0009"
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001"
+      },
+      "names": {
+        "device": "Printer",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Printer moved to another room",
+        "detail": "",
+        "categories": ["device"]
+      }
+    },
+    {
+      "name": "added",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0021",
+        "type": "device.registered",
+        "payload": {
+          "name": "Desk lamp",
+          "type": "light"
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Priya added Desk lamp",
+        "detail": "Office",
+        "categories": ["device", "people"]
+      }
+    },
+    {
+      "name": "added, no actor",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0022",
+        "type": "device.registered",
+        "payload": {
+          "name": "Desk lamp",
+          "type": "light"
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001"
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Desk lamp was added",
+        "detail": "Office",
+        "categories": ["device"]
+      }
+    },
+    {
+      "name": "found and added",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0023",
+        "type": "discovery.approved",
+        "payload": {
+          "candidateId": "x"
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Priya added Desk lamp",
+        "detail": "Found on your network",
+        "categories": ["device", "people"]
+      }
+    },
+    {
+      "name": "edited",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0024",
+        "type": "device.updated",
+        "payload": {
+          "name": "Desk lamp"
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Priya edited Desk lamp",
+        "detail": "Office",
+        "categories": ["device", "people"]
+      }
+    },
+    {
+      "name": "removed",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0025",
+        "type": "device.removed",
+        "payload": {
+          "name": "Printer",
+          "type": "plug"
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Priya removed Printer",
+        "detail": "",
+        "categories": ["device", "people"]
+      }
+    },
+    {
+      "name": "went offline",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0026",
+        "type": "device.status_changed",
+        "payload": {
+          "status": "offline"
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001"
+      },
+      "names": {
+        "device": "Garden sensor",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Garden sensor went offline",
+        "detail": "Office",
+        "categories": ["device", "problem"]
+      }
+    },
+    {
+      "name": "came back",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0027",
+        "type": "device.status_changed",
+        "payload": {
+          "status": "online"
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001"
+      },
+      "names": {
+        "device": "Garden sensor",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Garden sensor came online",
+        "detail": "Office",
+        "categories": ["device"]
+      }
+    },
+    {
+      "name": "status not known",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0028",
+        "type": "device.status_changed",
+        "payload": {
+          "status": "unknown"
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001"
+      },
+      "names": {
+        "device": "Garden sensor",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Garden sensor may be offline",
+        "detail": "Office",
+        "categories": ["device"]
+      }
+    },
+    {
+      "name": "failed: ADAPTER_TIMEOUT",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0029",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "status": "failed",
+          "error": {
+            "code": "ADAPTER_TIMEOUT",
+            "message": "x"
+          },
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Desk lamp didn’t respond",
+        "detail": "Priya tried to turn it on",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed: TIMEOUT",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0030",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "status": "failed",
+          "error": {
+            "code": "TIMEOUT",
+            "message": "x"
+          },
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Desk lamp didn’t respond",
+        "detail": "Priya tried to turn it on",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed: DEVICE_OFFLINE",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0031",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "status": "failed",
+          "error": {
+            "code": "DEVICE_OFFLINE",
+            "message": "x"
+          },
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Desk lamp was offline",
+        "detail": "Priya tried to turn it on",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed: ADAPTER_UNAVAILABLE",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0032",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "status": "failed",
+          "error": {
+            "code": "ADAPTER_UNAVAILABLE",
+            "message": "x"
+          },
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Desk lamp couldn’t be reached",
+        "detail": "Priya tried to turn it on",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed: ADAPTER_ERROR",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0033",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "status": "failed",
+          "error": {
+            "code": "ADAPTER_ERROR",
+            "message": "x"
+          },
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Desk lamp reported a problem",
+        "detail": "Priya tried to turn it on",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed: CAPABILITY_UNSUPPORTED",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0034",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "status": "failed",
+          "error": {
+            "code": "CAPABILITY_UNSUPPORTED",
+            "message": "x"
+          },
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Desk lamp can’t do that",
+        "detail": "Priya tried to turn it on",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed: CAPABILITY_READ_ONLY",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0035",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "status": "failed",
+          "error": {
+            "code": "CAPABILITY_READ_ONLY",
+            "message": "x"
+          },
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Desk lamp can’t be changed that way",
+        "detail": "Priya tried to turn it on",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed: VALUE_OUT_OF_RANGE",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0036",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "status": "failed",
+          "error": {
+            "code": "VALUE_OUT_OF_RANGE",
+            "message": "x"
+          },
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Desk lamp can’t be set that high or low",
+        "detail": "Priya tried to turn it on",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed: VALIDATION_FAILED",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0037",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "status": "failed",
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "message": "x"
+          },
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Desk lamp didn’t understand the request",
+        "detail": "Priya tried to turn it on",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed: FORBIDDEN",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0038",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "status": "failed",
+          "error": {
+            "code": "FORBIDDEN",
+            "message": "x"
+          },
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Changing Desk lamp wasn’t allowed",
+        "detail": "Priya tried to turn it on",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed: NOT_FOUND",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0039",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "status": "failed",
+          "error": {
+            "code": "NOT_FOUND",
+            "message": "x"
+          },
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Desk lamp couldn’t be found",
+        "detail": "Priya tried to turn it on",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed: CONFLICT",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0040",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "status": "failed",
+          "error": {
+            "code": "CONFLICT",
+            "message": "x"
+          },
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Desk lamp was busy with another request",
+        "detail": "Priya tried to turn it on",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed: RATE_LIMITED",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0041",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "status": "failed",
+          "error": {
+            "code": "RATE_LIMITED",
+            "message": "x"
+          },
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Too many requests for Desk lamp",
+        "detail": "Priya tried to turn it on",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed: INTERNAL",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0042",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "status": "failed",
+          "error": {
+            "code": "INTERNAL",
+            "message": "x"
+          },
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "The hub had a problem with Desk lamp",
+        "detail": "Priya tried to turn it on",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed: SOMETHING_NEW",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0043",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "status": "failed",
+          "error": {
+            "code": "SOMETHING_NEW",
+            "message": "x"
+          },
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Something went wrong with Desk lamp",
+        "detail": "Priya tried to turn it on",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed unlock",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0044",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "locked",
+          "status": "failed",
+          "error": {
+            "code": "ADAPTER_TIMEOUT",
+            "message": "x"
+          },
+          "value": false
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Front door",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "locked",
+          "type": "boolean",
+          "writable": true,
+          "label": "Lock"
+        }
+      ],
+      "expect": {
+        "sentence": "Front door didn’t respond",
+        "detail": "Priya tried to unlock it",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed number",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0045",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "brightness",
+          "status": "failed",
+          "error": {
+            "code": "DEVICE_OFFLINE",
+            "message": "x"
+          },
+          "value": 70
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "brightness",
+          "type": "integer",
+          "writable": true,
+          "label": "Brightness",
+          "min": 0,
+          "max": 100,
+          "unit": "%"
+        }
+      ],
+      "expect": {
+        "sentence": "Desk lamp was offline",
+        "detail": "Priya tried to set its brightness to 70 %",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed number, one decimal",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0046",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "target_c",
+          "status": "failed",
+          "error": {
+            "code": "ADAPTER_ERROR",
+            "message": "x"
+          },
+          "value": 21.5
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Thermostat",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "target_c",
+          "type": "number",
+          "writable": true,
+          "label": "Target",
+          "min": 5,
+          "max": 30,
+          "unit": "°C"
+        }
+      ],
+      "expect": {
+        "sentence": "Thermostat reported a problem",
+        "detail": "Priya tried to set its target to 21.5 °C",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed toggle",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0047",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "toggle",
+          "capability": "power",
+          "status": "failed",
+          "error": {
+            "code": "ADAPTER_TIMEOUT",
+            "message": "x"
+          }
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Desk lamp didn’t respond",
+        "detail": "Priya tried to turn it on or off",
+        "categories": ["device", "problem", "people"]
+      }
+    },
+    {
+      "name": "failed, no actor",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0048",
+        "type": "command.failed",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "status": "failed",
+          "error": {
+            "code": "ADAPTER_TIMEOUT",
+            "message": "x"
+          },
+          "value": false
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001"
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "capabilities": [
+        {
+          "name": "power",
+          "type": "boolean",
+          "writable": true,
+          "label": "Power"
+        }
+      ],
+      "expect": {
+        "sentence": "Desk lamp didn’t respond",
+        "detail": "Someone tried to turn it off",
+        "categories": ["device", "problem"]
+      }
+    },
+    {
+      "name": "connection failure",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0049",
+        "type": "connection.failure",
+        "payload": {
+          "adapter": "udp",
+          "error": {
+            "message": "x"
+          }
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001"
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Desk lamp lost its connection",
+        "detail": "Office",
+        "categories": ["device", "problem"]
+      }
+    },
+    {
+      "name": "connection failure, no device",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0050",
+        "type": "connection.failure",
+        "payload": {
+          "adapter": "udp",
+          "error": {
+            "message": "x"
+          }
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z"
+      },
+      "names": {
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "The hub had a connection problem",
+        "detail": "",
+        "categories": ["problem"]
+      }
+    },
+    {
+      "name": "hub started",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0051",
+        "type": "server.started",
+        "payload": {
+          "version": "0.1.0"
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z"
+      },
+      "names": {
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "The hub started",
+        "detail": "",
+        "categories": []
+      }
+    },
+    {
+      "name": "device not known",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0052",
+        "type": "command.succeeded",
+        "payload": {
+          "commandId": "cmd_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "commandType": "set",
+          "capability": "power",
+          "value": true
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001",
+        "actor": {
+          "id": "usr_01JF8Z3W5Q9V2K7M4N6P8R0001",
+          "username": "Priya"
+        }
+      },
+      "names": {
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Priya turned on a removed device",
+        "detail": "",
+        "categories": ["device", "people"]
+      }
+    },
+    {
+      "name": "device not known, first word",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0053",
+        "type": "device.state_changed",
+        "payload": {
+          "changed": ["power"],
+          "values": {
+            "power": true
+          },
+          "version": 3
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001"
+      },
+      "names": {
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "A removed device turned on",
+        "detail": "Changed at the device, not from the app",
+        "categories": ["device"]
+      }
+    },
+    {
+      "name": "removed device keeps its logged name",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0054",
+        "type": "device.registered",
+        "payload": {
+          "name": "Old heater"
+        },
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001"
+      },
+      "names": {
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Old heater was added",
+        "detail": "",
+        "categories": ["device"]
+      }
+    },
+    {
+      "name": "unknown event type",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0055",
+        "type": "device.exploded",
+        "payload": {},
+        "timestamp": "2026-12-30T18:00:00.000Z",
+        "deviceId": "dev_01JF8Z3W5Q9V2K7M4N6P8R0001"
+      },
+      "names": {
+        "device": "Desk lamp",
+        "room": "Office",
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Something happened to Desk lamp",
+        "detail": "Office",
+        "categories": ["device"]
+      }
+    },
+    {
+      "name": "unknown event type, no device",
+      "event": {
+        "id": "evt_01JF8Z3W5Q9V2K7M4N6P8R0056",
+        "type": "hub.sang",
+        "payload": {},
+        "timestamp": "2026-12-30T18:00:00.000Z"
+      },
+      "names": {
+        "rooms": {
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0001": "Office",
+          "grp_01JF8Z3W5Q9V2K7M4N6P8R0002": "Hallway"
+        }
+      },
+      "expect": {
+        "sentence": "Something happened on the hub",
+        "detail": "",
+        "categories": []
+      }
+    }
+  ]
+}

@@ -13,6 +13,8 @@ public final class GoogleMessages {
                 return UiText.res(R.string.google_cancelled);
             case NO_ACCOUNT:
                 return UiText.res(R.string.google_no_account);
+            case HUB_UNREACHABLE:
+                return UiText.res(R.string.google_hub_unreachable);
             default:
                 return UiText.res(R.string.google_failed);
         }

@@ -19,11 +19,12 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 /** {@link GoogleIdTokens} through Android's Credential Manager. */
 public final class CredentialManagerGoogle implements GoogleIdTokens {
     @Override
-    public void request(Activity activity, String serverClientId, Callback callback) {
-        GetGoogleIdOption option = new GetGoogleIdOption.Builder()
+    public void request(Activity activity, String serverClientId, String nonce, Callback callback) {
+        GetGoogleIdOption.Builder builder = new GetGoogleIdOption.Builder()
                 .setServerClientId(serverClientId)
-                .setFilterByAuthorizedAccounts(false)
-                .build();
+                .setFilterByAuthorizedAccounts(false);
+        if (nonce != null) builder.setNonce(nonce);
+        GetGoogleIdOption option = builder.build();
         GetCredentialRequest request = new GetCredentialRequest.Builder().addCredentialOption(option).build();
         CredentialManager.create(activity).getCredentialAsync(activity, request, new CancellationSignal(),
                 ContextCompat.getMainExecutor(activity),

@@ -26,10 +26,10 @@ describe('Lazy routes (UI2-04)', () => {
     const skeleton = await screen.findByRole('group', { name: 'Loading page' });
     expect(skeleton).toHaveAttribute('aria-busy', 'true');
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Events', level: 1 })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Activity', level: 1 })).not.toBeInTheDocument();
 
     gate.release();
-    expect(await screen.findByRole('heading', { name: 'Events', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Activity', level: 1 })).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Loading page' })).not.toBeInTheDocument();
   });
 });

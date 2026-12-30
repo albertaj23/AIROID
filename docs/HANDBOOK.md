@@ -141,6 +141,14 @@ The two roles are separate: making someone a hub "Admin" shows them no devices, 
 
 Whoever runs the computer can read the whole database, whatever these rules say. Traffic on your Wi-Fi is not encrypted, so someone listening on it can read passwords and codes ([threat model](security/WAVE7_THREAT_MODEL.md)).
 
+### Who can see activity
+
+Activity shows when people are home, so a network admin chooses who sees it: **Everyone** in the network (the default), **People I choose**, or **Only admins**. Admins always can, and everything is still recorded. Everyone can still see and use their devices.
+
+Set it on the network's page in the dashboard, under **Who can see activity**. A change applies at once, also for someone who has the page open. The Android app follows the setting but cannot change it. The API can too: see [Who sees activity](API_GUIDE.md#who-sees-activity).
+
+A line without a name was done at the device itself, before names were kept, or by an account that has since been deleted.
+
 ### Letting people sign themselves up
 
 Sign-up is **on by default**: anyone who can reach the hub can make an account (username, password of 10 characters or more, no email). The new account sees nothing until it uses a code. Set `NEXUS_SIGNUP=off` to allow only invited accounts. Accounts that never use a code are removed after 7 days (on the online hub, after 48 hours if the address is not confirmed).
@@ -261,6 +269,47 @@ Phone prerequisites: Developer options → **USB debugging** on; plug in, choose
 
 Connect: start the hub with `NEXUS_LAN=1`, then in the app either **Find hubs**, scan the terminal QR with the phone camera (opens the app), or type the address (e.g. `http://10.235.144.191:3000`). Sign in (new people open the join link from their invitation first). If the phone can't reach the Mac at all: `adb reverse tcp:3000 tcp:3000` and use `http://127.0.0.1:3000` in the app.
 
+### The app for the online hub
+
+Add the hub's address to `android/local.properties` (this file is never committed), or pass `-Pnexus.hubUrl=…` to Gradle:
+
+```properties
+nexus.hubUrl=https://<your hub's address>
+```
+
+The app then opens straight to sign-in on that hub; **Advanced → Use my own hub** still connects to a hub at home. Without the line, the app asks for a hub first. Someone who already chose a hub in the app keeps it.
+
+Without `https://`, the app only connects to a hub at home: a private address such as `192.168.…`, or a name ending in `.local`.
+
+### A signed release APK
+
+Make your key once, outside the repository. `keytool` asks for a password:
+
+```bash
+source scripts/env.sh
+"$JAVA17_HOME/bin/keytool" -genkeypair -v -keystore "$HOME/airoid-release.jks" -alias airoid -keyalg RSA -keysize 3072 -validity 10000
+```
+
+Keep the file and its password somewhere safe: without them, phones cannot update the app. Then create `android/keystore.properties` (also never committed):
+
+```properties
+storeFile=/Users/<you>/airoid-release.jks
+storePassword=<the password>
+keyAlias=airoid
+keyPassword=<the password>
+```
+
+Build the APK, and print its SHA-256 fingerprint:
+
+```bash
+cd android && ./gradlew :app:assembleRelease     # → app/build/outputs/apk/release/app-release.apk
+"$(sed -n 's/^sdk.dir=//p' local.properties)"/build-tools/*/apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
+```
+
+Without `keystore.properties` the file is `app-release-unsigned.apk`, which a phone will not install.
+
+**Links that open the app.** Android opens the hub's email links in the app by itself only once the hub publishes the app's fingerprint. Set `NEXUS_ANDROID_CERT_SHA256` on the hub to the SHA-256 printed above, and the hub serves it at `/.well-known/assetlinks.json` (not tried on a phone yet). Without it, on the phone open **Settings → Apps → Nexus → Open by default → Add link** and tick your hub's address, or use **Use an invitation or reset link** on the sign-in screen.
+
 More: [SETUP_ANDROID.md](SETUP_ANDROID.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 ---
@@ -275,7 +324,7 @@ More: [SETUP_ANDROID.md](SETUP_ANDROID.md), [TROUBLESHOOTING.md](TROUBLESHOOTING
 4. Open the same page in a second browser window: change brightness in one, watch the other follow within a second.
 5. **Take offline** → status goes Offline, commands are refused; **Bring online** again.
 6. **Groups** → create "Desk", tick the lamp. Dashboard → **Group** view.
-7. **Events** → filter by device.
+7. **Activity** → **Filter** by device; drag a slider → its changes are one line.
 8. **Admin › Users** → **Invite someone** (a member). Open the join link in a private window and set a password. That user sees no Admin menu.
 9. **Admin › Users** → reset that user's password → the private window is signed out at once.
 10. Stop the hub with Ctrl+C, watch the dashboard say **Reconnecting…**, start it again → **Live** with "Resynced: the hub restarted".

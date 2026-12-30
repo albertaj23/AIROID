@@ -89,7 +89,7 @@ describe('Auth UI (WEB-002)', () => {
 
   it('[FR-AUTH-03] a 401 from any call mid-session returns to login with a short message', async () => {
     renderApp('/events');
-    expect(await screen.findByRole('heading', { name: 'Events' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Activity' })).toBeInTheDocument();
     server.use(http.get(api('/devices'), unauthenticated));
     await connectRealtime(); // the snapshot fetch now answers 401
     expect(await screen.findByRole('heading', { name: 'Sign in to AIROID' })).toBeInTheDocument();

@@ -9,7 +9,6 @@ import android.widget.TextView;
 import com.google.android.material.button.MaterialButton;
 import com.nexus.android.MainActivity;
 import com.nexus.android.R;
-import com.nexus.android.system.GoogleIdTokens;
 import com.nexus.android.ui.BaseActivity;
 import com.nexus.android.ui.Secure;
 import com.nexus.android.ui.Times;
@@ -86,7 +85,8 @@ public class AccountLinkActivity extends BaseActivity {
     private void render(AccountLinkViewModel.Screen s) {
         boolean reset = s.kind == AccountUrl.Kind.RESET;
         if (s.kind != null && getSupportActionBar() != null) {
-            getSupportActionBar().setTitle(reset ? R.string.link_reset_title : R.string.link_join_title);
+            getSupportActionBar().setTitle(s.kind == AccountUrl.Kind.VERIFY ? R.string.verify_title
+                    : reset ? R.string.link_reset_title : R.string.link_join_title);
         }
         findViewById(R.id.progress).setVisibility(s.stage == AccountLinkViewModel.Stage.LOADING ? View.VISIBLE : View.GONE);
 
@@ -109,7 +109,10 @@ public class AccountLinkActivity extends BaseActivity {
 
         MaterialButton action = findViewById(R.id.action);
         action.setVisibility(View.VISIBLE);
-        if (s.stage == AccountLinkViewModel.Stage.CONFIRM_HUB) {
+        if (s.stage == AccountLinkViewModel.Stage.VERIFY) {
+            action.setText(R.string.verify_submit);
+            action.setOnClickListener(v -> vm.verifyEmail());
+        } else if (s.stage == AccountLinkViewModel.Stage.CONFIRM_HUB) {
             action.setText(R.string.link_connect);
             action.setOnClickListener(v -> vm.confirmHub());
         } else if (s.stage == AccountLinkViewModel.Stage.NO_HUB) {
@@ -130,17 +133,7 @@ public class AccountLinkActivity extends BaseActivity {
     private void continueWithGoogle() {
         AccountLinkViewModel.Screen s = vm.screen().getValue();
         if (s == null || s.googleClientId == null || !vm.startGoogle()) return;
-        container().google.request(this, s.googleClientId, new GoogleIdTokens.Callback() {
-            @Override
-            public void onToken(String idToken) {
-                vm.googleToken(idToken);
-            }
-
-            @Override
-            public void onFailure(GoogleIdTokens.Failure failure) {
-                vm.googleFailed(failure);
-            }
-        });
+        askGoogle(s.googleClientId, (idToken, nonce) -> vm.googleToken(idToken), vm::googleFailed);
     }
 
     /** Back to where the app belongs: the device list when signed in, else sign-in. */

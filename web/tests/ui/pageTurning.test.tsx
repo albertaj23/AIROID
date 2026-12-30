@@ -84,7 +84,7 @@ describe('Rail direction (UI8-01)', () => {
     await screen.findByRole('heading', { name: 'Devices' });
     const links = within(await rail());
     await user.click(links.getByRole('link', { name: 'Activity' }));
-    await screen.findByRole('heading', { name: 'Events', level: 1 });
+    await screen.findByRole('heading', { name: 'Activity', level: 1 });
     await waitFor(() => expect(route()).toHaveAttribute('data-from', '24'));
     expect(route()).toHaveAttribute('data-turn', 'y');
     expect(route().style.opacity).not.toBe('0');

@@ -79,7 +79,7 @@ describe('Command palette (UI-001)', () => {
 
     await user.keyboard('{Enter}');
     expect(screen.queryByRole('dialog', { name: 'Command palette' })).not.toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: 'Events', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Activity', level: 1 })).toBeInTheDocument();
     expect(search).toHaveFocus();
   });
 

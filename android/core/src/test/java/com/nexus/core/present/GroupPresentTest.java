@@ -70,22 +70,27 @@ class GroupPresentTest {
     }
 
     @Test
-    @DisplayName("[FR-LOG-04] device.moved reads with group names, and falls back to 'between groups'")
+    @DisplayName("[FR-LOG-04] device.moved reads with group names, and falls back to 'its room'")
     void movedText() {
-        java.util.function.Function<String, String> dev = id -> "hall".equals(id) ? "Hall light" : null;
-        java.util.function.Function<String, String> grp = id -> Map.of("k", "Kitchen", "l", "Living room").get(id);
-        assertThat(EventText.describe(moved(Map.of("fromGroupId", "k", "toGroupId", "l")), dev, grp))
-                .isEqualTo("Hall light moved from Kitchen to Living room");
-        assertThat(EventText.describe(moved(Map.of("toGroupId", "l")), dev, grp)).isEqualTo("Hall light moved into Living room");
-        assertThat(EventText.describe(moved(Map.of("fromGroupId", "k")), dev, grp)).isEqualTo("Hall light moved out of Kitchen");
-        assertThat(EventText.describe(moved(Map.of("fromGroupId", "gone", "toGroupId", "l")), dev, grp)).isEqualTo("Hall light moved between groups");
-        assertThat(EventText.describe(moved(null), dev, grp)).isEqualTo("Hall light moved between groups");
+        // The words changed with the Activity page (contracts/fixtures/activity): "moved to" and "left".
+        ActivityWords.Context ctx = new ActivityWords.Context();
+        ctx.deviceName = "Hall light";
+        ctx.rooms = Map.of("k", "Kitchen", "l", "Living room");
+        ActivityWords.Sentence both = ActivityWords.describe(moved(Map.of("fromGroupId", "k", "toGroupId", "l")), ctx);
+        assertThat(both.text).isEqualTo("Hall light moved to Living room");
+        assertThat(both.detail).isEqualTo("It was in Kitchen");
+        assertThat(ActivityWords.describe(moved(Map.of("toGroupId", "l")), ctx).text).isEqualTo("Hall light moved to Living room");
+        assertThat(ActivityWords.describe(moved(Map.of("fromGroupId", "k")), ctx).text).isEqualTo("Hall light left Kitchen");
+        assertThat(ActivityWords.describe(moved(Map.of("fromGroupId", "gone", "toGroupId", "l")), ctx).text).isEqualTo("Hall light moved to Living room");
+        assertThat(ActivityWords.describe(moved(null), ctx).text).isEqualTo("Hall light left its room");
         EventRecord unknownDevice = moved(Map.of("fromGroupId", "k", "toGroupId", "l"));
         unknownDevice.deviceId = "removed";
-        assertThat(EventText.describe(unknownDevice, dev, grp)).isEqualTo("A device moved from Kitchen to Living room");
+        ActivityWords.Context none = new ActivityWords.Context();
+        none.rooms = ctx.rooms;
+        assertThat(ActivityWords.describe(unknownDevice, none).text).isEqualTo("A removed device moved to Living room");
         EventRecord other = moved(null);
         other.type = "device.created";
-        assertThat(EventText.describe(other, dev, grp)).isNull();
+        assertThat(ActivityWords.describe(other, ctx).text).isEqualTo("Something happened to Hall light");
     }
 
     private static GroupCommandResponse response() {

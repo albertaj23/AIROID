@@ -10,11 +10,11 @@ installMockApi();
 
 const eventsRequests = () => requests.filter((r) => r.path === '/api/v1/events');
 
-describe('Events page (FR-LOG-04)', () => {
-  it('[FR-LOG-04] lists events with readable descriptions and relative times, and pages with "Load more"', async () => {
-    const page2 = {
-      items: [fixture('EventRecord.server')],
-    };
+const lines = () => [...document.querySelectorAll<HTMLElement>('.activity-line')];
+
+describe('Activity page (FR-LOG-04)', () => {
+  it('[FR-LOG-04] lists events as sentences with their time, and pages with "Load more"', async () => {
+    const page2 = { items: [fixture('EventRecord.server')] };
     server.use(
       http.get(api('/events'), ({ request }) => {
         const before = new URL(request.url).searchParams.get('before');
@@ -23,43 +23,48 @@ describe('Events page (FR-LOG-04)', () => {
     );
     const { user } = renderApp('/events');
     await connectRealtime();
-    const link = await screen.findByRole('link', { name: 'Bedroom Light: set brightness to 80' });
-    expect(link).toHaveAttribute('href', `/devices/${LIGHT_ID}`);
-    const item = link.closest('li')!;
-    expect(within(item).getByText('Command succeeded')).toBeInTheDocument();
-    expect(within(item).getByText('30 seconds ago')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(lines()[0]).toHaveTextContent('Someone changed Bedroom Light brightness to 80 %'),
+    );
+    expect(within(lines()[0]!).getByRole('link', { name: 'Bedroom Light' })).toHaveAttribute(
+      'href',
+      `/devices/${LIGHT_ID}`,
+    );
+    expect(lines()[0]!.querySelector('time')!.textContent).toMatch(/^\d\d:\d\d$/);
+    // More may follow, so the day does not claim a total.
+    expect(screen.getByText('1 shown')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Load more' }));
-    // The journey above repeats loaded events; the timeline is the precise record.
-    expect(await within(item.closest('ol')!).findByText('The hub started')).toBeInTheDocument();
+    await waitFor(() => expect(lines()).toHaveLength(2));
+    expect(lines()[1]).toHaveTextContent('The hub started');
+    expect(screen.getByText('2 things happened')).toBeInTheDocument();
     expect(eventsRequests().at(-1)!.search).toBe('?limit=50&before=evt_01JF8Z3W5Q9V2K7M4N6P8R0001');
     expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
   });
 
-  it('[FR-LOG-04] filters by device and type', async () => {
-    const { user } = renderApp('/events');
+  it('[FR-LOG-04] filters by device, and keeps a link that filters by kind', async () => {
+    const { user } = renderApp('/events?type=command.failed');
     await connectRealtime();
-    await screen.findByRole('link', { name: /set brightness/ });
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Device' }), 'Bedroom Light');
     await waitFor(() =>
-      expect(eventsRequests().at(-1)!.search).toBe(`?limit=50&deviceId=${LIGHT_ID}`),
+      expect(eventsRequests().at(-1)!.search).toBe('?limit=50&type=command.failed'),
     );
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Type' }), 'Command failed');
+    await user.click(await screen.findByRole('button', { name: 'Filter' }));
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Device' }), 'Bedroom Light');
     await waitFor(() =>
       expect(eventsRequests().at(-1)!.search).toBe(
         `?limit=50&deviceId=${LIGHT_ID}&type=command.failed`,
       ),
     );
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Device' }), 'All devices');
+    await user.click(screen.getByRole('button', { name: 'Show every kind' }));
     await waitFor(() =>
-      expect(eventsRequests().at(-1)!.search).toBe('?limit=50&type=command.failed'),
+      expect(eventsRequests().at(-1)!.search).toBe(`?limit=50&deviceId=${LIGHT_ID}`),
     );
   });
 
   it('[FR-LOG-04] shows an empty state and API errors', async () => {
     server.use(http.get(api('/events'), () => HttpResponse.json({ items: [] })));
-    renderApp('/events?type=device.removed');
-    expect(await screen.findByText('No events match these filters.')).toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Type' })).toHaveValue('device.removed');
+    const { user } = renderApp('/events?type=device.removed');
+    expect(await screen.findByText('Nothing like this has happened.')).toBeInTheDocument();
+    expect(screen.getByText(/Only showing: Device removed/)).toBeInTheDocument();
     server.use(
       http.get(api('/events'), () =>
         HttpResponse.json(
@@ -68,7 +73,7 @@ describe('Events page (FR-LOG-04)', () => {
         ),
       ),
     );
-    await screen.findByRole('button', { name: 'Refresh' }).then((b) => b.click());
+    await user.click(screen.getByRole('button', { name: 'Show every kind' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Database is busy');
   });
 });

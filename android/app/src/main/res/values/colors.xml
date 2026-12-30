@@ -4,4 +4,6 @@
     <color name="status_unknown">#FF9E9E9E</color>
     <color name="launcher_background">#FF1E3A5F</color>
     <color name="launcher_foreground">#FFFFFFFF</color>
+    <!-- A problem in Activity: the words also say so, so colour is not the only mark. -->
+    <color name="activity_problem">#FFB3261E</color>
 </resources>

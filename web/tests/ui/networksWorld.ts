@@ -48,6 +48,14 @@ export function world(networks: NetworkMembership[], userRole: 'admin' | 'member
     http.get(api('/auth/me'), () =>
       HttpResponse.json({ ...me, user, access: accessFor(current.networks) }),
     ),
+    http.get(api('/networks'), () =>
+      HttpResponse.json({
+        items: current.networks.map((n) => ({
+          ...fixture<Items>('NetworkList.basic').items[0]!,
+          ...n,
+        })),
+      }),
+    ),
     http.get(api('/devices'), () => HttpResponse.json({ items: only(devices) })),
     http.get(api('/groups'), () => HttpResponse.json({ items: only(groups) })),
   );

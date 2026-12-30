@@ -147,7 +147,7 @@ Every device, device group, user group and history record belongs to one network
 
 | Endpoint | Who |
 |---|---|
-| `GET /networks` | you: your networks, with role and status |
+| `GET /networks` | you: your networks, with role, status and `canSeeActivity` |
 | `POST /networks` `{ name, hubCode? }` | the hub owner, or anyone with a hub code. The answer carries the network's first join code, once |
 | `POST /networks/join/preview`, `POST /networks/join` `{ code }` | anyone signed in, with a join code |
 | `GET`, `POST`, `DELETE /networks/:id/join-code` | its admins |
@@ -280,7 +280,7 @@ The response:
 | 202 | `pending` | Still running after `NEXUS_COMMAND_WAIT_MS` (8 s). The outcome arrives as `command:result` over the WebSocket, or read `GET /commands/:id` |
 | 422 | (`rejected`) | Validation failed (step 1) |
 
-History: `GET /devices/:id/commands` (paged, newest first) and `GET /commands/:id`.
+History: `GET /devices/:id/commands` (paged, newest first) and `GET /commands/:id`. Both follow [Who sees activity](#who-sees-activity).
 
 ### Idempotency keys
 
@@ -313,7 +313,23 @@ curl -s "http://127.0.0.1:3000/api/v1/events?limit=50&before=evt_…" -H "Author
 
 `GET /api/v1/events?limit=&before=&deviceId=&type=&networkId=` reads the event log, limited to what you may see. `deviceId` and `type` filter and can be combined. An unknown `type` gets `400`. Events outlive their device: a removed device's history stays until retention deletes it.
 
-Each record has `id`, `type`, `timestamp`, `payload`, and `deviceId` when a device is involved. Payload keys per type:
+### Who sees activity
+
+Each network has a switch, `activityAccess`, set by its admins with `PATCH /networks/:id`:
+
+| `activityAccess` | Who may see the network's activity |
+|---|---|
+| `members` (default) | every active member, for the devices they can use |
+| `chosen` | admins, and members with `canSeeActivity` (`PATCH /networks/:id/members/:userId`) |
+| `admins` | admins only |
+
+- `GET /networks` says `canSeeActivity` for you. In `GET /networks/:id/members` it is that member's switch for `chosen`.
+- Without it: `GET /events` leaves the network's events out (pages stay full), `GET /devices/:id/commands` answers an empty list, and `GET /commands/:id` and `command:result` cover only commands you sent. Live device state is not activity and is not affected.
+- A change applies at once: open connections get `access.changed`. Both kinds of change appear in account activity as `network.activity_access_changed`.
+
+**Who did it.** Commands and events caused by a person carry `actor: { id, username }`. It is absent for what devices or the hub did, for older records, and once the account is deleted.
+
+Each record has `id`, `type`, `timestamp`, `payload`, `deviceId` when a device is involved, and `actor` as above. Payload keys per type:
 
 | `type` | `payload` keys |
 |---|---|
@@ -419,7 +435,7 @@ Each group only moves forward, so duplicate or late messages never overwrite new
 | `device:updated` | `state` (DeviceState), `changed` (names of reported values that changed) | subscribers of that device |
 | `device:status` | `deviceId`, `status`, `version` | subscribers of that device |
 | `group:changed` | `groupId`, `group` (absent when deleted), `deleted` | every subscriber, whatever its scope |
-| `command:result` | `command` (CommandRecord) | subscribers of that device |
+| `command:result` | `command` (CommandRecord) | subscribers of that device who sent it or may [see activity](#who-sees-activity) |
 | `server:status` | `status` (`ok`, `degraded`, `shutting_down`), `urls` | every connection, subscribed or not |
 | `pong` | `nonce` (echoed, if sent) | the sender of `client:ping` |
 

@@ -60,6 +60,12 @@ const SETUPS: Record<string, () => Promise<Prepared>> = {
     return prepared;
   },
   AccessIT: () => withAdmin({ NEXUS_UDP_PORT: '0' }),
+  /** Sends its mail to files, so sign-up asks for an address and links can be read. */
+  AccountPagesIT: async () => {
+    const prepared = await withAdmin({ NEXUS_ENV: 'test', NEXUS_MAIL_TRANSPORT: 'file' });
+    prepared.props.nexusDataDir = prepared.hub.dataDir;
+    return prepared;
+  },
 };
 
 const setupCode = (logs: string) => /^\s+([0-9A-Z]{5}-[0-9A-Z]{5})$/m.exec(logs)?.[1];

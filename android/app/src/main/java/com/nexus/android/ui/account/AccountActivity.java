@@ -2,7 +2,6 @@ package com.nexus.android.ui.account;
 
 import com.nexus.core.dto.GoogleAccountStatus;
 import com.nexus.android.ui.admin.UserGroupsActivity;
-import com.nexus.android.system.GoogleIdTokens;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -22,6 +21,7 @@ import com.nexus.android.ui.TwoLineAdapter;
 import com.nexus.android.ui.UiText;
 import com.nexus.android.ui.admin.UsersActivity;
 import com.nexus.core.dto.SessionSummary;
+import com.nexus.core.dto.User;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
@@ -101,7 +101,51 @@ public class AccountActivity extends BaseActivity {
                 .setPositiveButton(R.string.account_sign_out_others, (d, w) -> vm.revokeOthers())
                 .show());
         findViewById(R.id.sign_out).setOnClickListener(v -> vm.signOut());
+        TextView email = findViewById(R.id.email);
+        TextView emailNote = findViewById(R.id.email_note);
+        View emailSet = findViewById(R.id.email_set);
+        Runnable renderEmail = () -> {
+            User u = vm.user().getValue();
+            boolean canSend = Boolean.TRUE.equals(vm.canSendMail().getValue());
+            String confirmed = u == null ? null : u.email;
+            String pending = u == null ? null : u.pendingEmail;
+            StringBuilder lines = new StringBuilder(
+                    confirmed == null ? getString(R.string.account_email_none) : getString(R.string.account_email, confirmed));
+            if (pending != null) lines.append('\n').append(getString(R.string.account_email_pending, pending));
+            email.setText(lines.toString());
+            emailNote.setVisibility(vm.canSendMail().getValue() != null && !canSend ? View.VISIBLE : View.GONE);
+            emailSet.setVisibility(canSend ? View.VISIBLE : View.GONE);
+            ((TextView) emailSet).setText(confirmed == null && pending == null ? R.string.email_add : R.string.email_change);
+        };
+        vm.user().observe(this, u -> renderEmail.run());
+        vm.canSendMail().observe(this, c -> renderEmail.run());
+        emailSet.setOnClickListener(v -> changeEmail());
+        bindEmailBanner();
+        findViewById(R.id.delete_account).setOnClickListener(v -> deleteAccount());
         vm.load();
+    }
+
+    /** Says what goes, then asks for the password; an account without one chooses Google again. */
+    private void deleteAccount() {
+        GoogleAccountStatus g = vm.google().getValue();
+        boolean googleOnly = g != null && Boolean.FALSE.equals(g.hasPassword);
+        String clientId = vm.googleClientId().getValue();
+        View form = getLayoutInflater().inflate(R.layout.dialog_delete_account, null);
+        TextView current = form.findViewById(R.id.current);
+        form.findViewById(R.id.password_layout).setVisibility(googleOnly ? View.GONE : View.VISIBLE);
+        MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.delete_title)
+                .setView(form)
+                .setNegativeButton(R.string.cancel, null);
+        if (!googleOnly) {
+            dialog.setPositiveButton(R.string.delete_confirm, (d, w) -> vm.deleteWithPassword(text(current)));
+        } else if (hasText(clientId)) {
+            dialog.setPositiveButton(R.string.delete_with_google, (d, w) ->
+                    askGoogle(clientId, (idToken, nonce) -> vm.deleteWithGoogle(idToken), vm::googleFailed));
+        } else {
+            ((TextView) form.findViewById(R.id.delete_body)).setText(R.string.delete_needs_password_first);
+        }
+        Secure.show(dialog);
     }
 
     private void renderGoogle() {
@@ -143,17 +187,7 @@ public class AccountActivity extends BaseActivity {
     }
 
     private void chooseGoogle(String clientId, String currentPassword) {
-        container().google.request(this, clientId, new GoogleIdTokens.Callback() {
-            @Override
-            public void onToken(String idToken) {
-                vm.linkGoogle(idToken, currentPassword);
-            }
-
-            @Override
-            public void onFailure(GoogleIdTokens.Failure failure) {
-                vm.googleFailed(failure);
-            }
-        });
+        askGoogle(clientId, (idToken, nonce) -> vm.linkGoogle(idToken, currentPassword), vm::googleFailed);
     }
 
     public static String roleLabel(android.content.Context c, String role) {

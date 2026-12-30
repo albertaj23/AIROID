@@ -168,7 +168,7 @@ test.describe('GSAP on Overview (UI8-03)', () => {
     await expect(greeting.locator('[data-greeting] *')).toHaveCount(0);
 
     await page.getByRole('link', { name: 'Activity' }).first().click();
-    await expect(page.getByRole('heading', { name: 'Events', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Activity', level: 1 })).toBeVisible();
     await page.getByRole('link', { name: 'Overview' }).first().click();
     await expect(cell(page, 1)).toBeAttached();
     await page.waitForTimeout(600);

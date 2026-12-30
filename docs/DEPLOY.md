@@ -2,18 +2,19 @@
 
 This guide puts the hub on the internet with Railway, so the dashboard and the Android app can reach it from anywhere. It is written for someone who has not done this before. Each step says what to click and what value to type. Where a menu name is not confirmed, the step describes what you are trying to reach.
 
-Each step below is marked **[tried]** or **[not tried]**. Only what has been run on the real service counts as tried. At the time of writing, **nothing in this guide has been run on Railway, Google or Brevo yet.**
+Each step below is marked **[tried]** or **[not tried]**. Only what has been run on the real service counts as tried. On 2026-12-30 the hub was running on Railway. **Google and Brevo have not been run yet.**
 
 | Part | Status |
 |---|---|
-| Image build (`Dockerfile`) | Not tried: the image has not been built. CI builds it first. What goes into it was checked on the Mac with `pnpm deploy`, without Docker. |
-| CI workflow (`.github/workflows/ci.yml`) | Not tried: the workflow file is checked, but has not run on GitHub yet. |
-| Image smoke test (`scripts/smoke-image.sh`) | Both modes tested only against a stand-in for Docker. Not tried on a real image. |
-| Hosted mode (`NEXUS_HOSTED`, `NEXUS_PUBLIC_URL`, `NEXUS_SETUP_CODE`) | Built and tested on the Mac, the built hub included. Not tried on Railway. |
+| Image build (`Dockerfile`) | Tried: built by CI and by Railway. |
+| CI workflow (`.github/workflows/ci.yml`) | Tried: all four jobs pass on GitHub. |
+| Image smoke test (`scripts/smoke-image.sh`) | Plain mode: tried by CI on the real image. Hosted mode: only against a stand-in for Docker. |
+| Hosted mode (`NEXUS_HOSTED`, `NEXUS_PUBLIC_URL`, `NEXUS_SETUP_CODE`) | Tried on Railway: the owner account was made, plain HTTP is redirected, address limits hold. |
 | Brevo email (`NEXUS_MAIL_TRANSPORT=brevo`) | Built, tested against a stand-in only. Not tried with Brevo. |
 | Google sign-in | Built, tested against a local stand-in only. Not tried with Google. |
 | Daily database copy and restoring it | Tested on the Mac. Not tried on Railway. |
-| Railway, Google Cloud, Brevo steps | Not tried. Menus change, so the steps describe the goal and link the official docs. |
+| Railway steps | Steps 1 to 6, 8 and 9 tried. Health check, restart, backups, going back and restoring: not tried. |
+| Google Cloud and Brevo steps | Not tried. Menus change, so the steps describe the goal and link the official docs. |
 
 ---
 
@@ -27,14 +28,14 @@ Each step below is marked **[tried]** or **[not tried]**. Only what has been run
 
 ## 1. Put the code on GitHub (your decision)
 
-**[not tried]** Only you can do this. The Mac copy stays as it is. One earlier commit is missing from this local copy and must be merged first (plan section 10).
+**[tried]** Only you can do this. The Mac copy stays as it is.
 
 1. Create a private repository on GitHub.
 2. Push the `main` branch. CI runs on every push to `main` and on every pull request.
 
 ## 2. Wait for CI to pass
 
-**[not tried]**
+**[tried]**
 
 1. Open the repository on GitHub, then the **Actions** tab.
 2. Wait for the workflow named **CI** to show a green tick. It has four jobs: Node packages, Android, Secret scan, Docker image.
@@ -42,7 +43,7 @@ Each step below is marked **[tried]** or **[not tried]**. Only what has been run
 
 ## 3. Create a Railway account
 
-**[not tried]**
+**[tried]**
 
 1. Go to [railway.com](https://railway.com) and sign up. Signing in with your GitHub account is the simplest, because Railway then reads your repositories.
 2. Do not add a card. The trial starts without one. Source: [Quick start](https://docs.railway.com/quick-start).
@@ -50,7 +51,7 @@ Each step below is marked **[tried]** or **[not tried]**. Only what has been run
 
 ## 4. Create an empty project and service
 
-**[not tried]** Start empty and connect the code last (step 9), so that the first start already has its settings. Railway recommends the same order. Source: [Deploying a monorepo](https://docs.railway.com/deployments/monorepo).
+**[tried]** Start empty and connect the code last (step 9), so that the first start already has its settings. Railway recommends the same order. Source: [Deploying a monorepo](https://docs.railway.com/deployments/monorepo).
 
 1. In Railway, create a new project and choose **Empty project**.
 2. On the project canvas, add an **Empty Service** and rename it, for example `airoid`.
@@ -60,7 +61,7 @@ This step and steps 5 to 8 do not need the code on GitHub.
 
 ## 5. Add the volume at /data
 
-**[not tried]**
+**[tried]**
 
 1. Create a volume and connect it to this service. Railway's volume docs show creating one from the right-click menu on the project canvas.
 2. Set its mount path to **`/data`**. Source: [Volumes](https://docs.railway.com/volumes).
@@ -68,7 +69,7 @@ This step and steps 5 to 8 do not need the code on GitHub.
 
 ## 6. Set the variables
 
-**[not tried]** Open the service's **Variables** tab. Use **New Variable** for each row, or paste them all into the **RAW Editor**.
+**[tried]** Open the service's **Variables** tab. Use **New Variable** for each row, or paste them all into the **RAW Editor**.
 
 | Variable | What it is | How to make the value |
 |---|---|---|
@@ -81,6 +82,7 @@ This step and steps 5 to 8 do not need the code on GitHub.
 | `NEXUS_MAIL_FROM` | The sender of the password-reset email, for example `AIROID <you@example.com>`. | The address you verify in step 11. |
 | `NEXUS_MAIL_TRANSPORT` | Which mail service to use. | Type `brevo`. With none, nobody can confirm an email address or reset a password. |
 | `NEXUS_BREVO_API_KEY` | Brevo's key for sending mail. | From step 11. |
+| `NEXUS_ANDROID_CERT_SHA256` | Optional. Lets links to your hub open the Android app. | The SHA-256 fingerprint of the certificate the app is signed with, shown by `keytool -list -v -keystore <your keystore>` (32 pairs such as `AB:CD`). It is public, not a secret. Two or more: separate with a comma. The hub then answers `/.well-known/assetlinks.json`; a mistyped value stops it from starting. |
 | `PORT` | The port inside the container. The public address (step 8) points at it. | Type `3000`. |
 | `RAILWAY_RUN_UID` | Lets the hub (which runs as a normal user) write to the root-owned volume. | Type `0`. Railway's docs describe this as the workaround for non-root images. Source: [Volumes, Permissions](https://docs.railway.com/volumes). |
 
@@ -94,7 +96,7 @@ Keep the setup code and the secret key in a password manager. Do not commit them
 
 ## 8. Get the public address
 
-**[not tried]**
+**[tried]**
 
 1. In the service's **Settings**, under **Networking**, **Public Networking**, click **Generate Domain**. If it asks for a port, type `3000`, the same as `PORT`. Railway shows a name ending in `.up.railway.app`.
 2. Go back to **Variables** and set `NEXUS_PUBLIC_URL` to `https://` followed by that name, with nothing after it.
@@ -102,7 +104,7 @@ Keep the setup code and the secret key in a password manager. Do not commit them
 
 ## 9. Connect the repository and deploy
 
-**[not tried]** Needs steps 1 and 2.
+**[tried]** Needs steps 1 and 2.
 
 1. In the service's **Settings**, under its source, select **Connect Repo**, allow Railway to read this one repository, and choose the `main` branch. Leave the root directory empty. Railway finds the `Dockerfile` by itself; its build log says `Using detected Dockerfile!`. Source: [Dockerfiles](https://docs.railway.com/builds/dockerfiles).
 2. Turn on **Wait for CI**. Railway then holds each deploy until every GitHub Actions run for that commit has finished. Source: [GitHub autodeploys](https://docs.railway.com/deployments/github-autodeploys).

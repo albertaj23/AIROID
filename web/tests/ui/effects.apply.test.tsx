@@ -114,7 +114,7 @@ describe('navigation and waiting states', () => {
     serve([]);
     renderApp('/');
     await connectRealtime();
-    const link = await screen.findByRole('link', { name: 'All events' });
+    const link = await screen.findByRole('link', { name: 'All activity' });
     expect(link).toHaveClass('navbtn');
   });
 });
@@ -132,7 +132,7 @@ describe('warp (20.2)', () => {
     expect(await screen.findByTestId('warp-page')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByTestId('warp-page')).toBeNull(), { timeout: 5000 });
     await user.click(screen.getAllByRole('link', { name: 'Activity' })[0]!);
-    await screen.findByRole('heading', { name: 'Events' });
+    await screen.findByRole('heading', { name: 'Activity' });
     await new Promise((r) => setTimeout(r, 400));
     expect(screen.queryByTestId('warp-page')).toBeNull();
     // The warp plays in real time (3 s), so a busy machine needs more than the usual limit.

@@ -9,7 +9,7 @@ import com.nexus.android.R;
 import com.nexus.android.ui.BaseActivity;
 import com.nexus.android.ui.Secure;
 
-/** Create an account on a hub with open sign-up: username and password, no email. */
+/** Create an account on a hub with open sign-up; with an email address when the hub asks for one. */
 public class SignupActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,6 +40,14 @@ public class SignupActivity extends BaseActivity {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
             finish();
         });
-        submit.setOnClickListener(v -> vm.submit(text(username), text(password), text(confirm)));
+        TextView email = findViewById(R.id.signup_email);
+        vm.emailRequired().observe(this, required -> {
+            boolean yes = Boolean.TRUE.equals(required);
+            findViewById(R.id.signup_email_layout).setVisibility(yes ? View.VISIBLE : View.GONE);
+            findViewById(R.id.no_email).setVisibility(yes ? View.GONE : View.VISIBLE);
+        });
+        submit.setOnClickListener(v -> vm.submit(text(username), text(email), text(password), text(confirm)));
+        findViewById(R.id.have_account).setOnClickListener(v -> startActivity(new Intent(this, ForgotPasswordActivity.class)));
+        vm.load();
     }
 }

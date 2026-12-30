@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ADR-0006: the hub lives on arbitrary private LAN IPs over plain HTTP in the MVP. -->
+<!--
+  ADR-0006: a home hub lives on an arbitrary private address over plain HTTP. This file cannot name
+  address ranges, so it permits cleartext and ServerConfig (:core) refuses it for anything that is
+  not a private or loopback address or a .local name; redirects are never followed.
+-->
 <network-security-config>
     <base-config cleartextTrafficPermitted="true" />
 </network-security-config>

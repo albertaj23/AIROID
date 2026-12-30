@@ -277,7 +277,7 @@ public class NetworkRepositoryTest {
     @Test
     public void FR_AUTH_01_joiningRemembersWhoApprovesAndAccessChangedLetsInOrOut() throws Exception {
         networks = list();
-        repo.signup("sam", "not-a-real-password");
+        repo.signup("sam", "not-a-real-password", null);
         repo.refreshMe();
         assertNull(chosen());
 

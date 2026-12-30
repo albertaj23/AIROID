@@ -52,7 +52,7 @@ describe('Overview journey (design 18.5)', () => {
     const panel = await screen.findByRole('region', { name: 'Recent activity' });
     const bedroom = await within(panel).findByRole('list', { name: 'Bedroom activity' });
     const item = within(bedroom).getAllByRole('listitem')[0]!;
-    expect(item).toHaveTextContent('Bedroom Light: set brightness to 2');
+    expect(item).toHaveTextContent('Someone changed Bedroom Light brightness to 2 %');
     expect(item.querySelector('time')).toHaveTextContent('20 seconds ago');
     expect(within(panel).getByRole('list', { name: 'Ungrouped activity' })).toHaveTextContent(
       'Hall Sensor',
@@ -63,7 +63,7 @@ describe('Overview journey (design 18.5)', () => {
     expect(within(panel).getByText("Lanes show each device's current group")).toBeInTheDocument();
     // A mini Object of the device as it is now.
     await waitFor(() => expect(bedroom.querySelector('svg[data-size="dock"]')).not.toBeNull());
-    expect(within(panel).getByRole('link', { name: 'All events' })).toHaveAttribute(
+    expect(within(panel).getByRole('link', { name: 'All activity' })).toHaveAttribute(
       'href',
       '/events',
     );
@@ -85,14 +85,16 @@ describe('Overview journey (design 18.5)', () => {
     await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(2));
     const [head, older] = within(list).getAllByRole('listitem');
     // Server order is kept: the newest event first, marked as the head of the lane.
-    expect(head).toHaveTextContent('set brightness to 2');
+    expect(head).toHaveTextContent('brightness to 2 %');
     expect(head).toHaveAttribute('data-head', 'true');
     expect(head).toHaveAttribute('data-new', 'true');
     expect(head!.querySelector('.journey-step__glow')).not.toBeNull();
-    expect(older).toHaveTextContent('set brightness to 1');
+    expect(older).toHaveTextContent('brightness to 1 %');
     expect(older).not.toHaveAttribute('data-new');
     const live = panel.querySelector('[aria-live="polite"]')!;
-    await waitFor(() => expect(live).toHaveTextContent('Bedroom Light: set brightness to 2'));
+    await waitFor(() =>
+      expect(live).toHaveTextContent('Someone changed Bedroom Light brightness to 2 %'),
+    );
   });
 
   it('reduced motion: the step appears in place, with no glow, and compaction still applies', async () => {
@@ -120,7 +122,7 @@ describe('Overview journey (design 18.5)', () => {
     expect(pill).toHaveAttribute('href', `/events?group=${GROUP_ID}`);
     const dot = list.querySelector('.journey-dot')!;
     expect(dot).toHaveAccessibleName(/^1 earlier event around /);
-    expect(dot).toHaveAccessibleDescription(/Bedroom Light: set brightness to/);
+    expect(dot).toHaveAccessibleDescription(/changed Bedroom Light brightness to/);
   });
 
   it('keeps the empty and error states of the panel', async () => {

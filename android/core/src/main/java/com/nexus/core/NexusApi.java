@@ -1,5 +1,11 @@
 package com.nexus.core;
 
+import com.nexus.core.dto.DeleteAccountRequest;
+import com.nexus.core.dto.ForgotPasswordRequest;
+import com.nexus.core.dto.GoogleNonce;
+import com.nexus.core.dto.GoogleSignInResponse;
+import com.nexus.core.dto.GoogleSignupRequest;
+import com.nexus.core.dto.SetEmailRequest;
 import com.nexus.core.dto.AddNetworkAdminRequest;
 import com.nexus.core.dto.CreateNetworkRequest;
 import com.nexus.core.dto.CreateNetworkResponse;
@@ -80,6 +86,7 @@ import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.HTTP;
+import retrofit2.http.HTTP;
 import retrofit2.http.PATCH;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
@@ -132,6 +139,28 @@ public interface NexusApi {
     // ---- sign-up (contract 2.3.0, public) ----
     @POST("auth/signup")
     Call<LoginResponse> signup(@Body SignupRequest body);
+
+    // ---- forgotten password, own email, deleting the account, Google sign-up (contract 2.4.0) ----
+    @POST("auth/forgot")
+    Call<Void> forgotPassword(@Body ForgotPasswordRequest body);
+
+    @POST("auth/email")
+    Call<Void> setEmail(@Body SetEmailRequest body);
+
+    @POST("auth/email/resend")
+    Call<Void> resendVerification();
+
+    @POST("auth/email/verify")
+    Call<Void> verifyEmail(@Body AccountTokenRequest body);
+
+    @HTTP(method = "DELETE", path = "auth/me", hasBody = true)
+    Call<Void> deleteAccount(@Body DeleteAccountRequest body);
+
+    @POST("auth/google/nonce")
+    Call<GoogleNonce> googleNonce();
+
+    @POST("auth/google/signup")
+    Call<LoginResponse> googleSignUp(@Body GoogleSignupRequest body);
 
     // ---- networks and codes (contract 2.2.0, 2.3.0) ----
     @GET("networks")
@@ -232,7 +261,7 @@ public interface NexusApi {
     Call<Void> completePasswordReset(@Body CompletePasswordResetRequest body);
 
     @POST("auth/google/token")
-    Call<LoginResponse> googleSignIn(@Body GoogleTokenRequest body);
+    Call<GoogleSignInResponse> googleSignIn(@Body GoogleTokenRequest body);
 
     // ---- your own Google link (ADR-0014) ----
     @POST("auth/google/link")

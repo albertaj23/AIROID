@@ -28,6 +28,8 @@ import com.nexus.android.ui.discovery.DiscoveryActivity;
 import com.nexus.android.ui.devices.DeviceListAdapter;
 import com.nexus.android.ui.devices.DeviceListViewModel;
 import com.nexus.android.ui.events.EventsActivity;
+import com.nexus.core.present.ActivityAccessRules;
+import java.util.Set;
 import com.nexus.android.ui.groups.GroupsActivity;
 import com.nexus.android.ui.login.LoginActivity;
 import com.nexus.android.ui.setup.ServerSetupActivity;
@@ -65,6 +67,7 @@ public class MainActivity extends BaseActivity {
         setContentView(R.layout.activity_main);
         setupToolbar(R.string.devices_title, false);
         bindConnectionBanner();
+        bindEmailBanner();
         vm = viewModel(DeviceListViewModel.class);
 
         RecyclerView list = findViewById(R.id.devices);
@@ -109,6 +112,7 @@ public class MainActivity extends BaseActivity {
             empty.setText(emptyText());
             invalidateOptionsMenu();
         });
+        repository().hiddenActivityNetworks().observe(this, h -> invalidateOptionsMenu());
     }
 
     private NetworkMembership chosen() {
@@ -177,7 +181,10 @@ public class MainActivity extends BaseActivity {
         visible(menu, R.id.action_users, owner);
         visible(menu, R.id.action_hub_codes, owner);
         visible(menu, R.id.action_groups, !isPending());
-        visible(menu, R.id.action_events, !isPending());
+        // Activity is hidden while the network on screen hides it from this account (contract 2.4.0).
+        Set<String> hidden = repository().hiddenActivityNetworks().getValue();
+        boolean activity = ActivityAccessRules.allowed(repository().selectedNetwork().getValue(), hidden);
+        visible(menu, R.id.action_events, !isPending() && activity);
         Access access = repository().access().getValue();
         visible(menu, R.id.action_network, chosen() != null && !isPending());
         visible(menu, R.id.action_add_network, access != null && access.networks != null);

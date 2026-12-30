@@ -62,7 +62,7 @@ This is the intended composition for `/` as it evolves from the current device l
 
 - **Device Explorer:** search matches loaded device name, type and existing metadata only. Filters and category/group mode must be removable in one action and keep the active result count truthful. Device cards use the same state vocabulary as detail pages. Add, edit, delete and discovery retain their existing confirmation and server-error behavior.
 - **Device Intelligence:** put device name/type/status in the page header. Separate “Reported” (confirmed) from “Desired” (requested/pending) using labels and values, not just color. List capabilities from the device contract; read-only capabilities are not rendered as controls. Show metadata and per-device command history below current state. A sensor value is current unless a real timestamp/history proves otherwise.
-- **Activity Centre:** begin with filter controls and a chronological list. Each row shows event type, relevant device, event time, and a concise result when provided. Keep cursor paging explicit. Failures and rejections should be easy to find by type/status only when represented in the returned event data. Do not add arbitrary date-range controls unsupported by the endpoint.
+- **Activity:** the last hour as a picture, chips (All, Devices, Problems, By people), then lines grouped by day. Technical data only under Details; charts only when Trends is opened. Admins choose who can see it on the network page.
 - **Hub and Network:** distinguish three facts visually: hub process status, advertised hub URLs, and this browser's synchronization status. Copy URL actions confirm the copied value. Never expose secrets or claim that another client is connected. A LAN-off state explains why no LAN URL is shown rather than presenting a broken address.
 - **Administration:** keep account/security tasks visually calm and separate from admin-only user management. Show permissions and destructive consequences before the action. User and invitation data comes from existing routes; theme is local preference. Adapter configuration/system diagnostics are not clickable placeholders.
 
@@ -105,7 +105,7 @@ The six product sections map onto the current routes below; they are not six new
 | Control a device | `/devices/:id` — `DeviceDetailPage` | Contract-described capabilities, current/desired values, command lifecycle, device history and server errors. |
 | Edit a device | `/devices/:id/edit` — `EditDevicePage` | Metadata, group membership and confirmed delete. |
 | Manage groups | `/groups` — `GroupsPage` | Existing group create/edit/member/delete operations. |
-| Inspect activity | `/events` — `EventsPage` | Existing event types, filters, cursor paging and timestamps. No fabricated chart. |
+| Inspect activity | `/events` — `EventsPage`, titled Activity | Plain sentences from `lib/activity/sentence.ts`, checked against `contracts/fixtures/activity/cases.json` (the table other clients run too). Folding and day groups in `lib/activity/feed.ts`. Shown only where `canSeeActivity` is true; decide from that flag, never from an empty list. No fabricated totals. |
 | Connect a phone | `/connect` — `ConnectPage` | Hub addresses and QR only when returned by `/server/info`; QR never contains credentials. |
 | Manage own access | `/account` — `AccountPage` | Existing account and session endpoints. |
 | Administer the hub | `/admin/users` | Hub owner only: accounts, invitations, hub codes, and the list of networks (names and counts, never devices). |

@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Activity page mock-up</title>
+    <style>
+      /*
+ * AIROID design tokens ("Lumen Field", docs/design/AIROID_DESIGN.md section 3, 4, 7.1, 9.2).
+ * The only file in web/ that holds raw colour values. Night is the default; Daylight follows the
+ * OS until the user picks a theme (.light / .dark on <html>). The two blocks below that repeat a
+ * palette must stay identical (checked by tests/unit/contrast.test.ts).
+ */
+
+      /* Night */
+      :root,
+      :root.dark {
+        --ink-0: #07090d;
+        --ink-1: #0d1117;
+        --ink-2: #141a22;
+        --ink-3: #1c2430;
+        --line: rgb(160 180 210 / 12%);
+        --line-strong: rgb(160 180 210 / 24%);
+        --text: #e9edf2;
+        --text-muted: #93a0af;
+        --text-faint: #64707f;
+        --ember: #ff7444;
+        --ember-hover: #ff8f66;
+        --ember-ink: #1a0a04;
+        --ember-glow: rgb(255 116 68 / 32%);
+        --phosphor: #3ddcb4;
+        --phosphor-glow: rgb(61 220 180 / 28%);
+        --saffron: #f4c24f;
+        --rose: #ff5c77;
+        --sky: #8db8ff;
+        --fog: #818d9b;
+        --glass: rgb(13 17 23 / 62%);
+        --shadow-1: 0 1px 0 rgb(255 255 255 / 4%) inset, 0 8px 24px -12px rgb(0 0 0 / 60%);
+        --shadow-2: 0 24px 64px -24px rgb(0 0 0 / 75%);
+        --scrim: rgb(0 0 0 / 55%);
+        --grain-opacity: 0.035;
+        --fog-mid: #1a2a33;
+        --fog-opacity: 1;
+        --fog-scrim: 56%;
+        color-scheme: dark;
+      }
+
+      /* Daylight, chosen explicitly */
+      :root.light {
+        --ink-0: #efebe3;
+        --ink-1: #f7f4ee;
+        --ink-2: #ffffff;
+        --ink-3: #ece7dd;
+        --line: rgb(40 32 20 / 12%);
+        --line-strong: rgb(40 32 20 / 24%);
+        --text: #15181d;
+        --text-muted: #5a6270;
+        --text-faint: #8a919c;
+        --ember: #b63c16;
+        --ember-hover: #9a3212;
+        --ember-ink: #ffffff;
+        --ember-glow: rgb(182 60 22 / 22%);
+        --phosphor: #0a745b;
+        --phosphor-glow: rgb(10 116 91 / 20%);
+        --saffron: #8b5e00;
+        --rose: #c4233f;
+        --sky: #1f55c7;
+        --fog: #5f6772;
+        --glass: rgb(255 255 255 / 66%);
+        --shadow-1: 0 1px 2px rgb(40 32 20 / 6%), 0 10px 24px -14px rgb(40 32 20 / 25%);
+        --shadow-2: 0 28px 64px -28px rgb(40 32 20 / 40%);
+        --scrim: rgb(20 14 6 / 45%);
+        --grain-opacity: 0.025;
+        --fog-mid: #d8cbb8;
+        --fog-opacity: 0.85;
+        --fog-scrim: 56%;
+        color-scheme: light;
+      }
+
+      /* Daylight, OS preference before a choice is made */
+      @media (prefers-color-scheme: light) {
+        :root:not(.dark) {
+          --ink-0: #efebe3;
+          --ink-1: #f7f4ee;
+          --ink-2: #ffffff;
+          --ink-3: #ece7dd;
+          --line: rgb(40 32 20 / 12%);
+          --line-strong: rgb(40 32 20 / 24%);
+          --text: #15181d;
+          --text-muted: #5a6270;
+          --text-faint: #8a919c;
+          --ember: #b63c16;
+          --ember-hover: #9a3212;
+          --ember-ink: #ffffff;
+          --ember-glow: rgb(182 60 22 / 22%);
+          --phosphor: #0a745b;
+          --phosphor-glow: rgb(10 116 91 / 20%);
+          --saffron: #8b5e00;
+          --rose: #c4233f;
+          --sky: #1f55c7;
+          --fog: #5f6772;
+          --glass: rgb(255 255 255 / 66%);
+          --shadow-1: 0 1px 2px rgb(40 32 20 / 6%), 0 10px 24px -14px rgb(40 32 20 / 25%);
+          --shadow-2: 0 28px 64px -28px rgb(40 32 20 / 40%);
+          --scrim: rgb(20 14 6 / 45%);
+          --grain-opacity: 0.025;
+          --fog-mid: #d8cbb8;
+          --fog-opacity: 0.85;
+          --fog-scrim: 56%;
+          color-scheme: light;
+        }
+      }
+
+      /* Non-theme tokens */
+      :root {
+        /* semantic aliases (components use these) */
+        --bg: var(--ink-0);
+        --surface: var(--ink-1);
+        --surface-raised: var(--ink-2);
+        --surface-hover: var(--ink-3);
+        --border: var(--line);
+        --border-strong: var(--line-strong);
+        --action: var(--ember);
+        --action-hover: var(--ember-hover);
+        --action-text: var(--ember-ink);
+        --ok: var(--phosphor);
+        --warn: var(--saffron);
+        --danger: var(--rose);
+        --info: var(--sky);
+        --unknown: var(--fog);
+        --focus: var(--sky);
+        --danger-tint: color-mix(in srgb, var(--danger) 13%, var(--surface));
+        --unlock-tint: color-mix(in srgb, var(--phosphor) 13%, var(--surface));
+        --white: #ffffff;
+
+        /* fonts */
+        --font-display: 'Unbounded Variable', 'Unbounded', ui-sans-serif, system-ui, sans-serif;
+        --font-body:
+          'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, -apple-system,
+          'Segoe UI', sans-serif;
+        --font-mono:
+          'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo,
+          monospace;
+
+        /* type scale */
+        --t-hero: clamp(2.6rem, 1.6rem + 4vw, 4.5rem);
+        --t-h1: clamp(1.9rem, 1.4rem + 2vw, 2.75rem);
+        --t-h2: 1.375rem;
+        --t-h3: 1.0625rem;
+        --t-body: 0.9375rem;
+        --t-small: 0.8125rem;
+        --t-label: 0.75rem;
+        --t-metric: clamp(2rem, 1.5rem + 1.6vw, 3rem);
+        --t-unit: 0.45em;
+        --t-mono: 0.8125rem;
+
+        /* motion */
+        --d-instant: 80ms;
+        --d-quick: 160ms;
+        --d-base: 280ms;
+        --d-slow: 520ms;
+        --d-scene: 900ms;
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+        --ease-in: cubic-bezier(0.5, 0, 0.75, 0);
+
+        /* spacing, radius */
+        --s-1: 4px;
+        --s-2: 8px;
+        --s-3: 12px;
+        --s-4: 16px;
+        --s-5: 24px;
+        --s-6: 32px;
+        --s-7: 48px;
+        --s-8: 72px;
+        --r-sm: 10px;
+        --r-md: 16px;
+        --r-lg: 24px;
+        --r-pill: 999px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 16px/1.45 var(--font-body);
+      }
+      button,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .demo {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        padding: 10px 20px;
+        border-bottom: 1px dashed var(--border-strong);
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+      .demo b {
+        color: var(--text);
+      }
+      .wrap {
+        max-width: 60rem;
+        margin: 0 auto;
+        padding: 32px 20px 72px;
+      }
+      h1 {
+        font: 500 var(--t-h1)/1.1 var(--font-display);
+        margin: 0;
+      }
+      h2 {
+        font: 500 1.05rem/1.2 var(--font-display);
+        margin: 0;
+      }
+      .sub {
+        color: var(--text-muted);
+        margin: 8px 0 0;
+      }
+      .head {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+      .who {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: var(--r-pill);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        font-size: 0.9rem;
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        box-shadow: var(--shadow-1);
+      }
+      .journey {
+        padding: 20px;
+        margin: 24px 0;
+        overflow-x: auto;
+      }
+      .lane {
+        position: relative;
+        display: grid;
+        grid-template-columns: 5.5rem repeat(6, minmax(6.6rem, 1fr));
+        min-width: 46rem;
+        margin-top: 12px;
+      }
+      .lane:before {
+        content: '';
+        position: absolute;
+        left: 5.5rem;
+        right: 0;
+        top: 20px;
+        height: 1px;
+        background: var(--border-strong);
+      }
+      .lane h3 {
+        margin: 0;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        align-self: start;
+        padding-top: 10px;
+      }
+      .step {
+        display: grid;
+        justify-items: center;
+        text-align: center;
+        gap: 4px;
+        font-size: 0.82rem;
+        line-height: 1.25;
+        padding: 0 6px;
+        position: relative;
+      }
+      .orb {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--surface-raised);
+        border: 1px solid var(--border-strong);
+        color: var(--text-muted);
+      }
+      .orb.on {
+        color: var(--ok);
+        box-shadow: 0 0 0 6px var(--phosphor-glow);
+      }
+      .orb.bad {
+        color: var(--danger);
+        border-color: var(--danger);
+      }
+      .orb.hot {
+        color: var(--ember);
+        box-shadow: 0 0 0 6px var(--ember-glow);
+      }
+      .step time {
+        color: var(--text-muted);
+      }
+      .tools {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 0 0 8px;
+      }
+      .chip {
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: var(--r-pill);
+        border: 1px solid var(--border);
+        background: transparent;
+      }
+      .chip[aria-pressed='true'] {
+        background: var(--text);
+        color: var(--bg);
+        border-color: var(--text);
+        font-weight: 600;
+      }
+      .chip .n {
+        color: var(--danger);
+        font-weight: 600;
+        margin-left: 6px;
+      }
+      .chip[aria-pressed='true'] .n {
+        color: inherit;
+      }
+      .spacer {
+        flex: 1;
+      }
+      .filters {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 16px;
+        margin: 8px 0;
+      }
+      .filters label {
+        display: grid;
+        gap: 4px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        flex: 1 1 12rem;
+      }
+      select {
+        min-height: 44px;
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        border-radius: var(--r-sm);
+        padding: 0 12px;
+        color: var(--text);
+      }
+      .day {
+        margin: 32px 0 8px;
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+      }
+      .day span {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+      ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 40px 1fr auto;
+        gap: 14px;
+        align-items: center;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      ol.panel > li:last-child .row:last-child {
+        border-bottom: 0;
+      }
+      .row p {
+        margin: 0;
+      }
+      .row .meta {
+        color: var(--text-muted);
+        font-size: 0.88rem;
+      }
+      .row time {
+        color: var(--text-muted);
+        font-size: 0.88rem;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .ic {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: color-mix(in srgb, var(--c, var(--info)) 14%, transparent);
+        color: var(--c, var(--info));
+        font-weight: 600;
+      }
+      .problem .row {
+        background: var(--danger-tint);
+      }
+      .link {
+        background: none;
+        border: 0;
+        padding: 4px 0;
+        min-height: 32px;
+        color: var(--text);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: var(--border-strong);
+        font-size: 0.88rem;
+        margin-right: 16px;
+      }
+      .btn {
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: var(--r-pill);
+        border: 0;
+        background: var(--action);
+        color: var(--action-text);
+        font-weight: 600;
+      }
+      .sub-list {
+        padding: 0 16px 14px 70px;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .sub-list div {
+        display: flex;
+        justify-content: space-between;
+        padding: 4px 0;
+        max-width: 24rem;
+      }
+      .trends {
+        margin-top: 32px;
+        padding: 0 20px;
+      }
+      .trends summary {
+        min-height: 56px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .trends summary span {
+        color: var(--text-muted);
+        font-weight: 400;
+      }
+      .bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        height: 110px;
+        padding-bottom: 20px;
+      }
+      .bars i {
+        flex: 1;
+        background: var(--info);
+        border-radius: 6px 6px 0 0;
+        opacity: 0.75;
+      }
+      .set {
+        padding: 20px;
+        margin-top: 16px;
+      }
+      .opt {
+        display: flex;
+        gap: 14px;
+        padding: 12px;
+        border-radius: var(--r-md);
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+      .opt:has(input:checked) {
+        border-color: var(--border-strong);
+        background: var(--surface-raised);
+      }
+      .opt input {
+        margin-top: 4px;
+        width: 18px;
+        height: 18px;
+        accent-color: var(--action);
+      }
+      .opt p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+      .people {
+        margin: 4px 0 0 44px;
+        padding: 0;
+      }
+      .people label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 48px;
+        border-top: 1px solid var(--border);
+      }
+      .people input {
+        width: 22px;
+        height: 22px;
+        accent-color: var(--phosphor);
+      }
+      section[hidden],
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 40rem) {
+        .wrap {
+          padding: 24px 14px 60px;
+        }
+        .row {
+          grid-template-columns: 40px 1fr;
+          padding: 12px;
+        }
+        .row time {
+          grid-column: 2;
+        }
+        .sub-list {
+          padding-left: 66px;
+        }
+        .chip {
+          padding: 0 14px;
+        }
+        .journey {
+          overflow: visible;
+        }
+        .lane {
+          display: block;
+          min-width: 0;
+        }
+        .lane:before {
+          left: 19px;
+          top: 44px;
+          bottom: 20px;
+          right: auto;
+          width: 1px;
+          height: auto;
+        }
+        .step {
+          grid-template-columns: 40px 1fr auto;
+          justify-items: start;
+          text-align: left;
+          align-items: center;
+          padding: 6px 0;
+          gap: 12px;
+        }
+        .people {
+          margin-left: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="demo">
+      <b>Mock-up</b> made-up data.<button class="chip" id="theme">Day / night</button
+      ><button class="chip" data-v="page" aria-pressed="true">Activity page</button
+      ><button class="chip" data-v="settings" aria-pressed="false">Who can see it</button>
+    </div>
+    <main class="wrap">
+      <section id="page">
+        <div class="head">
+          <div>
+            <h1>Activity</h1>
+            <p class="sub">What happened at Home, newest first.</p>
+          </div>
+          <button class="who" data-go="settings">Everyone in Home can see this</button>
+        </div>
+        <div class="panel journey" aria-label="The last hour">
+          <h2>The last hour</h2>
+          <div id="lanes"></div>
+        </div>
+        <div class="tools" role="group" aria-label="Show">
+          <button class="chip f" data-f="all" aria-pressed="true">All</button
+          ><button class="chip f" data-f="device" aria-pressed="false">Devices</button
+          ><button class="chip f" data-f="problem" aria-pressed="false">
+            Problems<span class="n">2</span></button
+          ><button class="chip f" data-f="people" aria-pressed="false">By people</button
+          ><span class="spacer"></span
+          ><button class="chip" id="fb" aria-expanded="false">Filter</button>
+        </div>
+        <div class="panel filters" id="fl" hidden>
+          <label
+            >Device<select>
+              <option>All devices</option>
+              <option>Desk lamp</option>
+              <option>Front door</option>
+            </select></label
+          ><label
+            >Room<select>
+              <option>All rooms</option>
+              <option>Office</option>
+              <option>Hallway</option>
+            </select></label
+          >
+        </div>
+        <div id="days"></div>
+        <details class="panel trends">
+          <summary>Trends <span>How busy the week was</span></summary>
+          <div class="bars">
+            <i style="height: 35%"></i><i style="height: 52%"></i><i style="height: 41%"></i
+            ><i style="height: 80%"></i><i style="height: 64%"></i><i style="height: 92%"></i
+            ><i style="height: 48%"></i>
+          </div>
+        </details>
+      </section>
+      <section id="settings" hidden>
+        <h1>Home</h1>
+        <p class="sub">Network settings, for admins</p>
+        <div class="panel set">
+          <h2>Who can see activity</h2>
+          <p class="sub" style="margin-bottom: 12px">
+            Activity shows when people are home or away. Admins can always see it, and it is always
+            recorded.
+          </p>
+          <label class="opt"
+            ><input type="radio" name="a" value="e" /><span
+              >Everyone in Home
+              <p>People see activity for the devices they can use.</p></span
+            ></label
+          >
+          <label class="opt"
+            ><input type="radio" name="a" value="c" checked /><span
+              >People I choose
+              <p>Pick them below.</p></span
+            ></label
+          >
+          <div class="people" id="ppl">
+            <label>Sam<input type="checkbox" checked /></label
+            ><label>Mei<input type="checkbox" /></label
+            ><label>Tomás<input type="checkbox" /></label>
+          </div>
+          <label class="opt"
+            ><input type="radio" name="a" value="o" /><span
+              >Only admins
+              <p>Others can still see and control their devices.</p></span
+            ></label
+          >
+          <p class="sub" id="say" role="status"></p>
+        </div>
+      </section>
+    </main>
+    <script>
+      const ic = {
+        lamp: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3',
+        lock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
+        temp: 'M12 4a2 2 0 0 0-2 2v8a4 4 0 1 0 4 0V6a2 2 0 0 0-2-2',
+        plug: 'M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5',
+        person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0',
+      };
+      const svg = (k) =>
+        `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ic[k]}"/></svg>`;
+      document.querySelector('#lanes').innerHTML = [
+        [
+          'Office',
+          [
+            ['lamp', '', 'Desk lamp off', '18:02'],
+            ['plug', 'on', 'Printer on', '18:09'],
+            ['lamp', 'on', 'Desk lamp on', '18:21'],
+            ['lamp', 'hot', 'Brightness 70', '18:24'],
+          ],
+        ],
+        [
+          'Hallway',
+          [
+            ['lock', '', 'Front door locked', '18:05'],
+            ['lock', 'bad', 'Front door didn’t respond', '18:31'],
+            ['lock', 'on', 'Front door unlocked', '18:33'],
+          ],
+        ],
+      ]
+        .map(
+          ([n, s]) =>
+            `<div class="lane"><h3>${n}</h3>${s.map(([k, c, t, h]) => `<div class="step"><span class="orb ${c}">${svg(k)}</span><span>${t}</span><time>${h}</time></div>`).join('')}</div>`,
+        )
+        .join('');
+      const D = [
+        [
+          'Today',
+          '14 things happened',
+          [
+            {
+              k: 'lock',
+              c: '--ok',
+              g: 'device people',
+              t: '<b>Sam</b> unlocked <b>Front door</b>',
+              m: 'Hallway',
+              h: '18:33',
+            },
+            {
+              k: 'lock',
+              c: '--danger',
+              g: 'device problem',
+              t: '<b>Front door</b> didn’t respond',
+              m: 'Sam tried to unlock it',
+              h: '18:31',
+              b: 1,
+              d: 'Error code: TIMEOUT. The hub waited 5 seconds. Command cmd_01JF8Z',
+            },
+            {
+              k: 'lamp',
+              c: '--ember',
+              g: 'device people',
+              t: '<b>Priya</b> changed <b>Desk lamp</b> brightness to 70',
+              m: '12 changes in 20 seconds',
+              h: '18:24',
+              s: [
+                ['Brightness 70', '18:24:31'],
+                ['Brightness 64', '18:24:29'],
+                ['Brightness 52', '18:24:26'],
+                ['9 more', ''],
+              ],
+            },
+            {
+              k: 'lamp',
+              c: '--ok',
+              g: 'device people',
+              t: '<b>Priya</b> turned on <b>Desk lamp</b>',
+              m: 'Office',
+              h: '18:21',
+            },
+            {
+              k: 'plug',
+              c: '--info',
+              g: 'device people',
+              t: '<b>Priya</b> moved <b>Printer</b> to Office',
+              m: 'It was in Hallway',
+              h: '09:12',
+            },
+          ],
+        ],
+        [
+          'Yesterday',
+          '31 things happened',
+          [
+            {
+              k: 'temp',
+              c: '--danger',
+              g: 'device problem',
+              t: '<b>Garden sensor</b> went offline',
+              m: 'It came back after 14 minutes',
+              h: '22:47',
+            },
+            {
+              k: 'plug',
+              c: '--fog',
+              g: 'device',
+              t: '<b>Printer</b> turned off',
+              m: 'Changed at the device, not from the app',
+              h: '19:03',
+            },
+          ],
+        ],
+        [
+          'Monday 28 December',
+          '8 things happened',
+          [
+            {
+              k: 'lamp',
+              c: '--ok',
+              g: 'device',
+              t: '<b>Someone</b> turned on <b>Hall light</b>',
+              m: 'It isn’t known who',
+              h: '20:15',
+            },
+          ],
+        ],
+      ];
+      let f = 'all';
+      const open = new Set();
+      function draw() {
+        document.querySelector('#days').innerHTML = D.map(([n, c, r], i) => {
+          const v = r
+            .map((x, j) => [x, i + '-' + j])
+            .filter(([x]) => f == 'all' || x.g.includes(f));
+          return v.length
+            ? `<div class="day"><h2>${n}</h2><span>${f == 'all' ? c : v.length + ' shown'}</span></div><ol class="panel">${v.map(([x, id]) => `<li class="${x.b ? 'problem' : ''}"><div class="row"><span class="ic" style="--c:var(${x.c})">${svg(x.k)}</span><div><p>${x.t}</p><p class="meta">${x.m}</p>${x.s ? `<button class="link" data-o="${id}" aria-expanded="${open.has(id)}">${open.has(id) ? 'Hide' : 'Show'} each change</button>` : ''}${x.d ? `<button class="link" data-o="${id}" aria-expanded="${open.has(id)}">Details</button>` : ''}${x.b ? '<div style="margin-top:8px"><button class="btn">Try again</button></div>' : ''}</div><time>${x.h}</time></div>${open.has(id) ? `<div class="sub-list">${x.s ? x.s.map((a) => `<div><span>${a[0]}</span><span>${a[1]}</span></div>`).join('') : x.d}</div>` : ''}</li>`).join('')}</ol>`
+            : '';
+        }).join('');
+      }
+      draw();
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.o) {
+          open.has(b.dataset.o) ? open.delete(b.dataset.o) : open.add(b.dataset.o);
+          draw();
+        }
+        if (b.dataset.f) {
+          f = b.dataset.f;
+          document.querySelectorAll('.f').forEach((x) => x.setAttribute('aria-pressed', x == b));
+          draw();
+        }
+        if (b.id == 'fb') {
+          const l = document.querySelector('#fl');
+          l.hidden = !l.hidden;
+          b.setAttribute('aria-expanded', !l.hidden);
+        }
+        if (b.id == 'theme')
+          document.documentElement.className =
+            document.documentElement.className == 'dark' ? 'light' : 'dark';
+        const v = b.dataset.v || b.dataset.go;
+        if (v) {
+          for (const s of ['page', 'settings']) document.getElementById(s).hidden = s != v;
+          document
+            .querySelectorAll('[data-v]')
+            .forEach((x) => x.setAttribute('aria-pressed', x.dataset.v == v));
+        }
+      });
+      const say = () => {
+        const v = document.querySelector('[name=a]:checked').value;
+        document.querySelector('#ppl').hidden = v != 'c';
+        document.querySelector('#say').textContent = {
+          e: 'All 4 people in Home can see activity.',
+          c: 'You, and the people switched on, can see activity.',
+          o: 'Only admins can see activity.',
+        }[v];
+      };
+      document.querySelectorAll('[name=a]').forEach((x) => (x.onchange = say));
+      say();
+    </script>
+  </body>
+</html>

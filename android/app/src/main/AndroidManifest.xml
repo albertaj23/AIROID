@@ -40,7 +40,16 @@
         </activity>
         <activity
             android:name=".ui.account.SignupActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.account.ChooseUsernameActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.account.ForgotPasswordActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.network.WelcomeActivity"
             android:exported="false" />
@@ -85,16 +94,27 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <!--
-          Join and reset links (ADR-0014). Exported for the links only: the screen asks before using
-          a hub other than the configured one. The hub's address is not known at build time, so the
-          http(s) filter is not a verified app link; Android 12+ opens those in the browser unless
-          the user allows it, and sign-in offers "paste the link" for that case.
+          Join, reset and email confirmation links (ADR-0014, ADR-0019). Exported for the links only:
+          the screen asks before using a hub other than the configured one. Links to the online hub
+          named at build time are app links (verified). A home hub's address is not known then, so
+          its filter cannot be verified; Android 12+ opens those in the browser unless the user
+          allows it, and sign-in offers "paste the link" for that case.
         -->
         <activity
             android:name=".ui.account.AccountLinkActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="${hubHost}" />
+                <data android:pathPrefix="/join/" />
+                <data android:pathPrefix="/reset/" />
+                <data android:pathPrefix="/verify/" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

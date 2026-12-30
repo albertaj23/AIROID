@@ -11,7 +11,9 @@ import com.nexus.android.ui.GoogleMessages;
 import com.nexus.android.ui.Errors;
 import com.nexus.android.ui.OneShot;
 import com.nexus.android.ui.UiText;
+import com.nexus.core.NexusApiException;
 import com.nexus.core.NexusException;
+import com.nexus.core.dto.GoogleSignupOffer;
 import com.nexus.core.dto.SetupStatus;
 import java.util.concurrent.Executor;
 
@@ -29,6 +31,7 @@ public final class LoginViewModel extends ViewModel {
     private final MutableLiveData<OneShot<Boolean>> needsSetup = new MutableLiveData<>();
     private final MutableLiveData<String> googleClientId = new MutableLiveData<>();
     private final MutableLiveData<Boolean> signupOpen = new MutableLiveData<>(false);
+    private final MutableLiveData<OneShot<GoogleSignupOffer>> chooseUsername = new MutableLiveData<>();
     private boolean setupChecked;
 
     public LoginViewModel(NexusRepository repository, Executor io) {
@@ -109,8 +112,36 @@ public final class LoginViewModel extends ViewModel {
         return true;
     }
 
-    public void googleToken(String idToken) {
-        signIn(() -> repository.googleSignIn(idToken));
+    /** A Google account with no account here: go on to choose a username. */
+    public LiveData<OneShot<GoogleSignupOffer>> chooseUsername() {
+        return chooseUsername;
+    }
+
+    public void googleToken(String idToken, String nonce) {
+        busy.setValue(true);
+        error.setValue(null);
+        io.execute(() -> {
+            try {
+                GoogleSignupOffer offer = repository.googleSignIn(idToken, nonce);
+                if (offer != null) {
+                    Live.set(chooseUsername, new OneShot<>(offer));
+                } else {
+                    repository.startRealtime();
+                    Live.set(loggedIn, new OneShot<>(true));
+                }
+            } catch (NexusException e) {
+                Live.set(error, googleError(e));
+            } finally {
+                Live.set(busy, false);
+            }
+        });
+    }
+
+    private static UiText googleError(NexusException e) {
+        if (e instanceof NexusApiException api && "email_in_use".equals(api.reason())) {
+            return UiText.res(R.string.google_email_in_use);
+        }
+        return Errors.of(e);
     }
 
     public void googleFailed(GoogleIdTokens.Failure failure) {
