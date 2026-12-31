@@ -82,7 +82,8 @@ g2_static() {
   if has_ts; then
     pnpm $(pnpm_filter) --if-present typecheck
     pnpm exec eslint . --max-warnings=0
-    pnpm exec prettier --check .
+    # A second git worktree kept inside this folder is checked on its own, not from here.
+    pnpm exec prettier --check . '!**/worktrees/**'
     pnpm exec depcruise --config .dependency-cruiser.cjs contracts/src backend/src web/src harness/src packages/udp-protocol/src relay/src devices/node/src
   fi
   gitleaks dir --redact --no-banner --exit-code 1 \
